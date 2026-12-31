@@ -1,0 +1,67 @@
+name: fossantir
+
+services:
+  postgres:
+    image: postgres:17
+    command: ["postgres", "-c", "max_connections=500"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fossantir
+      POSTGRES_PASSWORD: fossantir
+      POSTGRES_DB: fossantir
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fossantir"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    profiles: ["clickhouse"]
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: fossantir
+      CLICKHOUSE_PASSWORD: fossantir
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:18124:8123"
+    volumes:
+      - chdata:/var/lib/clickhouse
+    ulimits:
+      nofile: 262144
+
+  flink-jobmanager:
+    image: flink:1.20.3-scala_2.12-java17
+    profiles: ["flink"]
+    command: jobmanager
+    ports:
+      - "127.0.0.1:18081:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        web.submit.enable: true
+        web.cancel.enable: true
+    volumes:
+      - flink-state:/opt/flink/state
+
+  flink-taskmanager:
+    image: flink:1.20.3-scala_2.12-java17
+    profiles: ["flink"]
+    command: taskmanager
+    depends_on:
+      - flink-jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 2
+    volumes:
+      - flink-state:/opt/flink/state
+
+volumes:
+  flink-state:
+  pgdata:
+  chdata:

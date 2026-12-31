@@ -1,0 +1,14 @@
+{
+	"name": "osdk-smoke",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"smoke": "bun run smoke.ts",
+		"generated": "bun run generated.ts"
+	},
+	"dependencies": {
+		"@osdk/client": "^2.94.0",
+		"@osdk/foundry": "^2.88.0",
+		"@osdk/oauth": "^1.15.0"
+	}
+}

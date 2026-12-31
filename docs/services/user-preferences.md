@@ -1,0 +1,10 @@
+# UserPreferencesService
+
+`UserPreferencesService` spans two backend prefixes:
+
+- **Backpack** (`server/services/backpack.ts`, `/backpack-rest/api`): serves cross-app and per-app preference categories and configurations from `kv` (`backpack-configurations`), caller-scoped and delegated overrides (`PUT /user-preferences/overrides`, `PUT /user-preferences/overrides/apps/{appId}`, `PUT /user-preferences/overrides/on-behalf-of`) from `kv` (`backpack-overrides`), runtime evaluation (`POST /user-preferences/evaluate`), and rule/default preview against stored group memberships (`POST /user-preferences/test-evaluate`). See [backpack.md](backpack.md).
+- **Hubble** (`server/services/hubble.ts`, `/hubble-server/api`): serves caller-scoped and admin-gated global v1/v2 table preferences (`GET`/`POST`/`DELETE /user-preferences`, `GET`/`POST /user-preferences/global`, `GET`/`PUT /user-preferences/v2`, `GET`/`PUT /user-preferences/v2/global`, `GET /user-preferences/ping`, and `GET /user-preferences/global/hasWritePermissions`) backed by `kv` (`hubble`, key `preferences`).
+
+`server/test/user-preferences-operations.test.ts` and `server/test/backpack.test.ts` cover all 16 `UserPreferencesService` operations through both direct service calls and full `router.dispatch` requests, verifying underlying `kv` persistence in `hubble` (`preferences`) and `backpack-overrides`.
+
+The ops-080 verification reran the twelve assigned operations with the operation tracer: each successful path records PostgreSQL state, and rule preview also records computation. Tests read override rows directly from `backpack-overrides` after app and delegated writes, and reject member writes to both global preference versions. These routes already existed despite the unresolved endpoint inventory entries. The extractor now binds the table preference paths to Hubble and the configuration, override, and evaluation paths to Backpack. The delete test verifies that both versions are cleared for the caller without touching another user's saved values.

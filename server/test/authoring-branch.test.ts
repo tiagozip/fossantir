@@ -1,0 +1,72 @@
+import { expect, test } from "bun:test";
+import { kvGet, pg } from "../db";
+import { commitToBranch, createBranch, filesAt } from "../lib/code-repo";
+import { me, resources } from "../lib/store";
+import type { Service } from "../router";
+import branchService from "../services/authoring-branch";
+import branches from "../services/branch";
+import pulls from "../services/stemma-pull-request";
+
+const call = async (service: Service, method: string, path: string, data: unknown = {}) => {
+ const url = new URL(path, "http://localhost");
+ const response = await service.handle({ req: new Request(url, { method }), url, path: url.pathname, method, body: async () => data });
+ if (!response) throw new Error(`unhandled ${method} ${path}`);
+ return response;
+};
+
+test("authoring branches share persistent resource membership and repository tags", async () => {
+ const rid = `ri.stemma.main.repository.${crypto.randomUUID()}`;
+ const stamp = new Date().toISOString();
+ resources.push({ rid, name: "branch repository", type: "code-repository", parent: "ri.compass.main.folder.home", createdBy: me.id, createdAt: stamp, updatedAt: stamp });
+ const original = await commitToBranch(rid, "master", "initial", new Map([["functions/a.ts", "export const a = 1;"]]));
+ const response = await call(branches, "POST", "/branch-service/api/branch/create", { name: `feature-${crypto.randomUUID()}` });
+ expect(response.status).toBe(200);
+ const branchRid = (await response.json()).branchRecord.rid;
+ const added = await call(branchService, "POST", `/ai-fde/api/branching/${rid}/add-to-branch`, { branchRid });
+ expect(added.status).toBe(200);
+ const load = async () => (await (await call(branches, "PUT", `/branch-service/api/branch/load/${branchRid}`)).json()).branchRecord;
+ expect((await load()).resourceRids).toEqual([rid]);
+ const stored = await kvGet<any>("branch-service", "state");
+ expect(stored.branches.find((branch: any) => branch.rid === branchRid).resourceRids).toEqual([rid]);
+ const tag = await call(branchService, "POST", `/ai-fde/api/branching/${rid}/create-tag`, { name: "v2.3.4", commitHash: original.hash, message: "release" });
+ expect(tag.status).toBe(200);
+ expect((await tag.json()).hash).toBe(original.hash);
+ const [ref] = await pg`select hash, message from code_refs where repo_rid = ${rid} and kind = 'tag' and name = 'v2.3.4'`;
+ expect(ref).toMatchObject({ hash: original.hash, message: "release" });
+ expect((await call(branchService, "POST", `/ai-fde/api/branching/${rid}/create-tag`, { name: "v2.3.4" })).status).toBe(409);
+ expect((await call(branchService, "POST", `/ai-fde/api/branching/${rid}/create-tag`, { name: "bad", commitHash: "missing" })).status).toBe(404);
+ expect((await call(branchService, "DELETE", `/ai-fde/api/branching/${rid}`, { branchRid })).status).toBe(200);
+ expect((await load()).resourceRids).toEqual([]);
+ const removed = await kvGet<any>("branch-service", "state");
+ expect(removed.branches.find((branch: any) => branch.rid === branchRid).resourceRids).toEqual([]);
+ expect((await call(branchService, "POST", `/ai-fde/api/branching/${rid}/add-to-branch`, { branchRid: "missing" })).status).toBe(404);
+});
+
+test("authoring branch checks and rebases use repository history and pull requests", async () => {
+ const rid = `ri.stemma.main.repository.${crypto.randomUUID()}`;
+ const branch = `feature-${crypto.randomUUID()}`;
+ const original = await commitToBranch(rid, "master", "initial", new Map([["functions/a.ts", "export const a = 1;"]]));
+ await createBranch(rid, branch, original.hash);
+ const source = await commitToBranch(rid, branch, "add function", new Map([["functions/a.ts", "export const a = 1;"], ["functions/b.ts", "export const b = 2;"]]));
+ const pr = await (await call(pulls, "POST", "/stemma-pull-request/api/pulls", { baseRepositoryRid: rid, baseBranchName: "master", headRepositoryRid: rid, headCommitish: branch, title: "feature" })).json();
+ expect((await (await call(branchService, "GET", `/ai-fde/api/branching/check-deployable/repository/pull-request/${pr.rid}`)).json()).isDeployable).toBe(true);
+ expect(await (await call(branchService, "GET", `/ai-fde/api/branching/get-stemma-pull-request-for-branch/repository/${rid}/branch/${branch}`)).json()).toBe(pr.rid);
+ expect((await (await call(branchService, "GET", `/ai-fde/api/branching/get-stemma-pull-requests-for-branch/branch/${branch}`)).json()).pullRequests).toEqual([pr.rid]);
+ const path = `/ai-fde/api/branching/version-target/repository/${rid}/branch/${branch}`;
+ expect((await (await call(branchService, "GET", path)).json()).versionTarget).toBe("0.1.0");
+ await call(branchService, "POST", `/ai-fde/api/branching/${rid}/create-tag`, { name: "v2.3.4", commitHash: source.hash });
+ expect((await (await call(branchService, "GET", path)).json()).versionTarget).toBe("2.3.5");
+ const target = await commitToBranch(rid, "master", "target function", new Map([["functions/a.ts", "export const a = 3;"]]));
+ const rebasePath = `/ai-fde/api/branching/functions-rebase/repository/${rid}/branch/${branch}`;
+ const rebased = await (await call(branchService, "POST", rebasePath)).json();
+ expect(rebased.status).toBe("SUCCESS");
+ expect(rebased.targetCommit).toBe(target.hash);
+ expect(rebased.changed).toBe(true);
+ expect((await (await call(branchService, "POST", rebasePath)).json()).changed).toBe(false);
+ const stored = await kvGet<any>("authoring-function-rebases", JSON.stringify([rid, branch]));
+ expect(stored.functions).toEqual({ "functions/a.ts": "export const a = 3;", "functions/b.ts": "export const b = 2;" });
+ expect(filesAt(rid, branch).get("functions/a.ts")).toBe("export const a = 1;");
+ await pg`update stemma_pull_requests set status = 'CLOSED' where rid = ${pr.rid}`;
+ expect((await (await call(branchService, "GET", `/ai-fde/api/branching/check-deployable/repository/pull-request/${pr.rid}`)).json()).isDeployable).toBe(false);
+ expect((await (await call(branchService, "GET", `/ai-fde/api/branching/get-stemma-pull-requests-for-branch/branch/${branch}`)).json()).pullRequests).toEqual([]);
+});

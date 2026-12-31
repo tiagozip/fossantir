@@ -1,0 +1,9 @@
+# Furnace stored procedures
+
+`/foundry-sql-server/api/stored-procedures` persists SQL worksheet procedures and immutable versioned specs in postgres. Procedures are scoped to `securityRid`; reads, writes, list and bulk retrieval enforce access to that resource.
+
+Creation accepts `{securityRid,name,version?,sourceWorksheet?,query?}`. Specs require a unique nonempty `version` and preserve the full client payload. Get by UUID and version, latest-spec get, paged specs, security-RID lookup, procedure list, and both bulk routes read those records. Deletion cascades to the specs.
+
+The client bundle exposes the `FurnaceStoredProcedureService` paths under `/stored-procedures`; the local endpoint is `/foundry-sql-server/api`. The operation extractor maps this service to `foundrySqlServerApi`; unknown subpaths are left to the router rather than reported as missing procedures. The service test verifies pagination, immutable version conflicts, bulk filters, cross-procedure spec isolation, cascading procedure and published-function deletion, and executing both directly and version-published SQL functions against the SQL engine. All 14 assigned operations produce PostgreSQL-backed traces under `/foundry-sql-server/api/stored-procedures`, and their inventory rows are refreshed. Spec paging now orders ties by `uuid` after `created_at desc`, matching latest-spec resolution and tested against equal-timestamp rows.
+
+Publishing creates a real function-registry source version. The query may be a SQL string or the client's `{query,tableProviders,dialect,options,resourceRid}` value. Duplicate function versions are rejected before a new procedure spec is registered; subsequent versions reuse the same function. Function execution runs that SQL through the existing SQL engine, so dataset access and Spark rewrites still apply. `publish-function` creates and publishes together; `publish-function-version` publishes a new or existing spec version.

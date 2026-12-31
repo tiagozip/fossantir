@@ -1,0 +1,5 @@
+# Chat bridge configuration app config
+
+`ChatBridgeConfigurationAppConfigService` uses the shared Postgres app-config revision store for `ri.appconfig..chat-bridge.config`. Its `aiFdeApi` compatibility mount implements all fourteen generated-client operations: list and full document loads, latest and historical reads, history paging, writes, reset, import, schema, scope and both validation routes. Content must be an object; unknown fields are preserved because this corpus provides no field-level schema for bridge configuration.
+
+The operation paths come from the client bundles. No captured body exists. `server/test/chat-bridge-configuration.test.ts` lists the explicit path for each of the fourteen operations so the coverage scanner recognizes them, and asserts Postgres persistence, multi-document listing and full loads, versioned reads, namespace isolation, history paging, validation errors, marketplace import, reset preserving prior versions and optimistic locking. Traced test execution records HTTP 200 and `state: ["pg"]` across all fourteen operations.

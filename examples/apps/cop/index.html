@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common operating picture</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Common operating picture</h1>
+<p id="summary" role="status"></p>
+</header>
+<main>
+<section id="map-panel" aria-label="Operations map">
+<svg id="map" role="img" aria-label="Map of assets and areas of interest"></svg>
+<ul id="legend">
+<li><span class="dot operational"></span>Operational</li>
+<li><span class="dot monitoring"></span>Monitoring</li>
+<li><span class="dot alert"></span>Alert</li>
+<li><span class="dot tasked"></span>Tasked</li>
+</ul>
+</section>
+<section id="alerts-panel" aria-labelledby="alerts-title">
+<h2 id="alerts-title">Alerts</h2>
+<ol id="alerts"></ol>
+</section>
+<section id="tasking-panel" aria-labelledby="tasking-title">
+<h2 id="tasking-title">Tasking</h2>
+<div id="selection"><p class="muted">Select an alert to see nearby assets.</p></div>
+<h3>Open tasks</h3>
+<ol id="tasks"></ol>
+</section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>

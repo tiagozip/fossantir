@@ -1,0 +1,209 @@
+[
+	{
+		"boardType": "filter",
+		"boardState": {
+			"@type": "FilterBoardStateV2",
+			"filterGroup": {
+				"filterTypes": [
+					{
+						"columns": [
+							{
+								"@class": "latitude.api.column.basic.BasicColumnInfoV2",
+								"identifier": "status",
+								"name": "status",
+								"icon": "",
+								"attributes": [
+									"selectable",
+									"statsable",
+									"comparable",
+									"low-cardinality"
+								],
+								"fieldType": {
+									"foundryFieldType": "STRING"
+								},
+								"dataType": "string",
+								"type": "STRING",
+								"joinMetadataList": []
+							}
+						],
+						"contains": false,
+						"isCaseSensitive": true,
+						"isWildcardEscapeEnabled": false,
+						"terms": [
+							{
+								"type": "concrete",
+								"value": "delivered"
+							}
+						],
+						"type": "alpha-filter",
+						"wildcard": false
+					}
+				],
+				"operation": "ALL",
+				"type": "filter-group"
+			},
+			"inverted": false,
+			"selectDistinct": false,
+			"isDisabled": false
+		},
+		"boardViewState": null
+	},
+	{
+		"boardType": "pivot-table",
+		"boardState": {
+			"@type": "PivotTableBoardStateV2",
+			"aggregates": [
+				{
+					"@type": "PivotTableAggregateInfoV1",
+					"aggregateTitle": "AGG_TYPE_OF_COL_NAME",
+					"column": null,
+					"type": "COUNT"
+				}
+			],
+			"childSetMode": "PIVOT_DATA",
+			"columnAggregates": [],
+			"computeGrandTotals": false,
+			"computeRowTotals": false,
+			"computeRowSubtotals": false,
+			"displayStyle": "VALUE",
+			"inverted": false,
+			"rowAggregates": [
+				{
+					"@class": "latitude.api.column.aliased.AliasedColumnV1",
+					"column": {
+						"@class": "latitude.api.column.basic.BasicColumnInfoV2",
+						"identifier": "customer_id",
+						"name": "customer_id",
+						"icon": "",
+						"attributes": [
+							"selectable",
+							"statsable",
+							"comparable",
+							"numeric",
+							"summable"
+						],
+						"fieldType": {
+							"foundryFieldType": "INTEGER"
+						},
+						"dataType": "integer",
+						"type": "INTEGER",
+						"joinMetadataList": []
+					},
+					"identifier": "customer_id",
+					"joinMetadataList": []
+				}
+			],
+			"selected": [],
+			"isDisabled": false
+		},
+		"boardViewState": {
+			"@type": "PivotTableBoardViewStateV1",
+			"columnOrder": [],
+			"columnSortOrder": [],
+			"numFrozenColumns": 0,
+			"numFrozenRows": 0,
+			"numberFormatByColumnKey": {},
+			"renamedColumns": {},
+			"rowSortOrder": [],
+			"showGrandTotalRow": true,
+			"widthByColumn": {},
+			"conditionalFormattingRulesByColumn": {}
+		}
+	},
+	{
+		"boardType": "custom",
+		"boardState": {
+			"@type": "CustomBoardStateV1",
+			"childSetDescription": {
+				"type": "parentPlaceholder"
+			},
+			"columnsUsedByBoard": ["[customer_id]", "[count]"],
+			"customBoardId": "chart",
+			"externalSetsByName": {
+				"layerDataSources": {}
+			},
+			"internalState": {
+				"childSetMode": "PARENT_DATA",
+				"layers": [
+					{
+						"chartType": "BAR",
+						"displayName": "Layer 1",
+						"layerId": "layer0",
+						"selections": [],
+						"groupByColumn": {
+							"bucketType": "EXACT",
+							"column": {
+								"@class": "latitude.api.column.basic.BasicColumnInfoV2",
+								"identifier": "[customer_id]",
+								"name": "[customer_id]",
+								"icon": "",
+								"attributes": [
+									"selectable",
+									"statsable",
+									"comparable",
+									"numeric",
+									"summable"
+								],
+								"fieldType": {
+									"foundryFieldType": "INTEGER"
+								},
+								"dataType": "integer",
+								"type": "INTEGER",
+								"joinMetadataList": []
+							},
+							"groupByType": "NUMERIC",
+							"numBuckets": 10
+						},
+						"sortColumnIdentifier": "[customer_id]",
+						"sortDirection": "ASCENDING",
+						"dependentAxisColumns": [
+							{
+								"column": {
+									"@class": "latitude.api.column.basic.BasicColumnInfoV2",
+									"identifier": "[count]",
+									"name": "[count]",
+									"icon": "",
+									"attributes": [
+										"selectable",
+										"statsable",
+										"comparable",
+										"numeric",
+										"summable"
+									],
+									"fieldType": {
+										"foundryFieldType": "LONG"
+									},
+									"dataType": "long",
+									"type": "LONG",
+									"joinMetadataList": []
+								},
+								"aggregateType": "SUM"
+							}
+						]
+					}
+				],
+				"version": "4.0.0"
+			}
+		},
+		"boardViewState": {
+			"@type": "CustomBoardViewStateV1",
+			"internalState": {
+				"layerViewState": {
+					"layer0": {
+						"dependentAxisViewState": {
+							"numberFormat": {
+								"numDigits": 0,
+								"currencySymbol": "",
+								"showAsPercent": false,
+								"useGrouping": true,
+								"type": "DECIMAL"
+							}
+						},
+						"dependentAxisViewStates": [{}]
+					}
+				},
+				"version": "3.0.0"
+			}
+		}
+	}
+]

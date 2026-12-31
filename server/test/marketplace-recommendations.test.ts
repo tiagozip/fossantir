@@ -1,0 +1,51 @@
+import { expect, test } from "bun:test";
+import { kvGet } from "../db";
+import blockSets from "../services/block-sets";
+
+const call = async (method: string, path: string, input?: unknown, status = 200) => {
+	const url = new URL(`http://localhost/marketplace/api${path}`);
+	const response = await blockSets.handle({ path: url.pathname, url, method, req: new Request(url, { method }), body: async () => input ?? {} });
+	expect(response?.status).toBe(status);
+	return (response as Response).json();
+};
+
+test("manual recommendations persist metadata and support pending finalized between and downstream reads", async () => {
+	const marketplace = `ri.marketplace.main.marketplace.${crypto.randomUUID()}`;
+	const upstream = await call("POST", `/block-sets/v2/${marketplace}/version`, { metadata: { name: "source" } });
+	const target = await call("POST", `/block-sets/v2/${marketplace}/version`, { metadata: { name: "consumer" } });
+	const manualPath = `/recommendations-v2/pending/${target.blockSetVersionId}/manual-recommendations/${upstream.blockSetId}`;
+	const pendingPath = `/recommendations-v2/pending/${marketplace}/${target.blockSetVersionId}`;
+	expect((await call("GET", pendingPath)).recommendationStatus.complete).toEqual([]);
+	await call("POST", manualPath, { mappings: [{ input: "input1", fulfilledBy: "output1" }] });
+	const pending = (await call("GET", pendingPath)).recommendationStatus;
+	expect(pending.type).toBe("complete");
+	expect(pending.complete[0].manualConfiguration.mappings).toEqual([{ input: "input1", fulfilledBy: "output1" }]);
+	await call("POST", "/recommendations-v2/update-metadata", { targetMarketplaceRid: marketplace, targetBlockSetVersion: target.blockSetVersionId, upstreamBlockSet: upstream.blockSetId, displayMetadata: { installationVisibility: { type: "featured", featured: {} } } });
+	const general = await call("GET", `/recommendations-v2/${marketplace}/${target.blockSetVersionId}`);
+	expect(general.recommendations[0].displayMetadata.installationVisibility.type).toBe("featured");
+	const foreignMarketplace = `${marketplace}-other`;
+	const foreignUpstream = await call("POST", `/block-sets/v2/${foreignMarketplace}/version`, {});
+	await call("GET", `/recommendations-v2/${foreignMarketplace}/${target.blockSetVersionId}`, undefined, 404);
+	expect((await call("GET", `/recommendations-v2/${marketplace}/${target.blockSetVersionId}/fulfilled-by/${foreignUpstream.blockSetVersionId}`)).recommendations).toEqual([]);
+	await call("POST", `/recommendations-v2/pending/${target.blockSetVersionId}/manual-recommendations/${foreignUpstream.blockSetId}`, {}, 404);
+	await call("GET", `/recommendations-v2/finalized/${marketplace}/${target.blockSetVersionId}`, undefined, 409);
+	expect((await call("GET", `/recommendations-v2/${marketplace}/${target.blockSetVersionId}/fulfilled-by/${upstream.blockSetVersionId}`)).recommendations).toEqual(general.recommendations);
+	const unrelated = await call("POST", `/block-sets/v2/${marketplace}/version`, {});
+	expect((await call("GET", `/recommendations-v2/${marketplace}/${target.blockSetVersionId}/fulfilled-by/${unrelated.blockSetVersionId}`)).recommendations).toEqual([]);
+	await call("DELETE", manualPath);
+	expect((await call("GET", pendingPath)).recommendationStatus.complete).toEqual([]);
+	await call("POST", manualPath, { mappings: [{ input: "input1", fulfilledBy: "output2" }] });
+	await call("POST", `/block-sets/v2/pending/version/${target.blockSetVersionId}/finalize`, {});
+	await call("POST", `/block-sets/v2/pending/version/${upstream.blockSetVersionId}/finalize`, {});
+	const finalized = await call("GET", `/recommendations-v2/finalized/${marketplace}/${target.blockSetVersionId}`);
+	expect(finalized.recommendations[0].manualConfiguration.mappings[0].fulfilledBy).toBe("output2");
+	const downstream = await call("GET", `/recommendations-v2/downstream/${marketplace}/${upstream.blockSetVersionId}`);
+	expect(downstream.recommendations[0].targetBlockSet).toBe(target.blockSetId);
+	expect((await call("GET", `/recommendations-v2/downstream/${marketplace}/${unrelated.blockSetVersionId}`)).recommendations).toEqual([]);
+	await call("POST", manualPath, {}, 409);
+	await call("DELETE", manualPath, undefined, 409);
+	await call("POST", "/recommendations-v2/update-metadata", { targetMarketplaceRid: marketplace, targetBlockSetVersion: target.blockSetVersionId, upstreamBlockSet: upstream.blockSetId, displayMetadata: { installationVisibility: { type: "hidden", hidden: {} } } }, 409);
+	expect(await call("GET", `/recommendations-v2/finalized/${marketplace}/${target.blockSetVersionId}`)).toEqual(finalized);
+	const state = await kvGet<{ versions: Record<string, { recommendations: Record<string, unknown> }> }>("block-set-service", "state");
+	expect(state?.versions[target.blockSetVersionId].recommendations[upstream.blockSetId]).toBeDefined();
+});

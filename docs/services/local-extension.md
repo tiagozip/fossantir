@@ -1,0 +1,3 @@
+# Local extension
+
+`/code/api/extension` serves a valid local VSIX containing a small VS Code command that opens a repository in fossantir. Releases, minimum versions and archive bytes are stored by track in postgres; stable is bootstrapped on first use. Version endpoints read that release, and `is-supported` checks a supplied semantic version against the release range. `publishLocalExtension` accepts a ZIP artifact for another track. This is a local compatibility extension, not the upstream editor extension or its full editing/integration feature set. The Conjure response shapes are inferred.

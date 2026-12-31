@@ -1,0 +1,5 @@
+# OntologyEntityMetadataService
+
+The `/ai-fde/api` and `/ontology-metadata/api` bases expose the same `/entityMetadata` operations. `POST /load` looks up the requested `objectTypes: [{objectTypeRid}]` and `linkTypes: [{linkTypeRid}]` in the existing ontology definitions, and overlays system metadata persisted in PostgreSQL KV. With `includeSystemEntityMetadata: true`, the corresponding `objectTypeSystemEntityMetadata` and `linkTypeSystemEntityMetadata` values are returned as well. `POST /system/modify` persists per-RID metadata maps and optional `streamingProfileConfigs`; `GET /profile-configs/streaming` returns the stored configs. The fallback object-storage backend and patches-enabled flag come from existing ontology definitions and dataset sources. No captured success bodies exist for these operations; modification response fields are inferred.
+
+The streaming profile configuration currently has no dedicated public writer other than `/system/modify`, so local profile settings are only changeable through that operation. Tests: `server/test/ontology-entity-metadata.test.ts`.

@@ -1,0 +1,5 @@
+# Object view configuration v7
+
+`/hubble-server/api/object-views/v7/configuration` stores object view versions and publish defaults in the shared object-view PostgreSQL state. Both object type IDs and v2 RIDs address the same history by type ID and branch. Load and manifest requests return saved configurations and paginated, optionally published-only history; version descriptions and publication are persisted. Publish-by-default accepts a JSON boolean and controls publication of subsequent saves. Permission checks resolve object types to their datasets and check edit grants.
+
+Conflict computation compares the submitted original and edited configurations with the latest saved version. It preserves independent tab additions, applies edited additions and removals, and returns tab/section diffs in the v7 union response. Concurrent edits to the same tab resolve in favor of the submitted edit. The exact merge policy and response shapes are inferred from the client; no API response capture is available.

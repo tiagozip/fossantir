@@ -1,0 +1,11 @@
+# UsageAccountsV2Service
+
+Usage accounts and project assignments use the existing resource-policy-manager service and are now persisted in PostgreSQL kv under `resource-policy-manager/accounts`. Create, edit, delete and single/bulk assignment update that state. Project lookups, bulk project lookups, visible-account batches, paged assigned-project listing and deletion eligibility derive from the same state. An assigned account is not deletable; the default account is never deletable.
+
+Resource-management enrollments are persisted separately under `resource-policy-manager/enrollments`. The legacy and v2 permission listings return VIEW_USAGE/EDIT_USAGE grants and RID batches filter this stored list. The enabled operation reads the persisted `usage-accounts-v2` feature setting instead of returning an unconditional constant.
+
+Request wrappers accept the field variants visible across client call sites (`projectRid`, `projectRids`, `usageAccountRid`, `usageAccountRids`, `enrollmentRids`, `rids`, `values`). Enrollment-specific and bulk enrollment account listings now filter the persisted accounts by `enrollmentRid`, while namespace results derive from persisted project assignments. Partial updates retain the account's existing enrollment and other omitted fields.
+
+Success shapes are inferred because no captured body exists. `usage-accounts-v2.test.ts` names every concrete and templated Conjure path and meaningfully calls all 22 operations, including create/update/read/delete, assignment readback, enrollment filtering, paging, namespace derivation and changed deletion eligibility; tracer output records PostgreSQL work for every operation.
+
+The legacy enrollment operations live below `/resource-policy-manager/api/usage-accounts/`. The extractor pins `UsageAccountsV2Service` to the bundle's `resourcePolicyManagerApi` base. The tests exercise the router at that base, including the bare array of RIDs sent by the legacy batch client and omission of unknown RIDs. Legacy permission listings track newly stored enrollments, empty RID batches return no enrollments, and a batch lookup reads an enrollment's renamed display name from PostgreSQL rather than a cached response. Repeated requested RIDs do not duplicate results, and all three legacy listings reflect a subsequently emptied enrollment store.

@@ -1,0 +1,54 @@
+import { expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { createObjective, createSubmission, objectives, removeSubmission } from "../lib/objectives";
+import { commitVersion, registerVersion } from "../services/models";
+import service from "../services/deployment-catalog";
+
+const call = async (method: string, suffix: string, payload?: unknown) => {
+	const url = new URL(`http://localhost/foundry-ml/api${suffix}`);
+	const response = await service.handle({ req: new Request(url, { method }), url, path: url.pathname, method, body: async () => payload ?? {} });
+	if (!response) throw new Error(`unhandled ${method} ${suffix}`);
+	return response;
+};
+
+test("objective releases are created from trained submissions, tagged, listed and downloaded", async () => {
+	const objective = createObjective({ name: "release objective", parentRid: "ri.compass.main.folder.proj-demo" });
+	const artifact = { kind: "linear" as const, task: "regression" as const, target: "y", features: ["x"], time: null, means: [0], scales: [1], intercept: 1, weights: [2], horizon: 0, rows: 2, metrics: { rmse: 0 } };
+	const version = await commitVersion(registerVersion({ modelRid: "ri.models.main.model.release", runRid: "run", trainerType: "linearRegression", runner: "builtin", metrics: { rmse: 0 }, trainedRows: 2, artifact }));
+	const submission = createSubmission(objective.rid, { name: "candidate", modelRid: version.modelRid, modelVersionRid: version.rid });
+	const root = `/deployment/catalog/v1/objective/${objective.rid}/releases`;
+	const createdResponse = await call("POST", `/deployment/catalog/v1/objective/${objective.rid}/releases/v2`, { submissionRid: submission.rid, releaseName: "first", releaseDescription: "tested", configuration: { cpu: 2 } });
+	expect(createdResponse.status).toBe(200);
+	const created = await createdResponse.json();
+	expect(created.releaseRid).toMatch(/^ri\.foundry-ml\.main\.release\./);
+	expect((await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/v2?pageSize=10`)).json()).values[0].releaseName).toBe("first");
+	expect((await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/${created.releaseRid}/v2`)).json()).submissionRid).toBe(submission.rid);
+	expect((await call("POST", `/deployment/catalog/v1/objective/${objective.rid}/releases/tag/${created.releaseRid}`, { tagId: "PRODUCTION" })).status).toBe(200);
+	expect((await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/tag/PRODUCTION/latest/v2`)).json()).releaseRid).toBe(created.releaseRid);
+	expect(await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/${created.releaseRid}/environmentConfigurations`)).json()).toEqual({ cpu: 2 });
+	expect((await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/${created.releaseRid}/execution-plan`)).json()).modelVersionRid).toBe(version.rid);
+	const releaseBytes = await (await call("GET", `/deployment/catalog/v1/objective/${objective.rid}/releases/${created.releaseRid}/download`)).text();
+	expect(releaseBytes).toContain('"weights":[2]');
+	const modelBytes = await (await call("POST", "/deployment/catalog/v1/download/model", { modelVersionRid: version.rid })).text();
+	expect(JSON.parse(modelBytes)).toEqual(artifact);
+	expect((await call("POST", "/deployment/catalog/v1/download/model", { modelVersionRid: "missing" })).status).toBe(404);
+	expect((await call("POST", `${root}/v2`, { submissionRid: submission.rid, releaseName: "first" })).status).toBe(409);
+	await Bun.sleep(5);
+	const secondResponse = await call("POST", `${root}/v2`, { submissionRid: submission.rid, releaseName: "second", configuration: { cpu: 4 } });
+	expect(secondResponse.status).toBe(200);
+	const second = await secondResponse.json();
+	expect((await call("POST", `${root}/tag/${second.releaseRid}`, { tagId: "PRODUCTION" })).status).toBe(200);
+	const latest = await call("GET", `${root}/tag/PRODUCTION/latest/v2`);
+	expect(latest.status).toBe(200);
+	expect((await latest.json()).releaseRid).toBe(second.releaseRid);
+	const page = await (await call("GET", `${root}/v2?pageSize=1`)).json();
+	expect(page.values.map((item: { releaseRid: string }) => item.releaseRid)).toEqual([second.releaseRid]);
+	expect(page.nextPageStartToken).toBe("1");
+	expect((await (await call("GET", `${root}/v2?pageSize=1&pageStartToken=1`)).json()).values[0].releaseRid).toBe(created.releaseRid);
+	expect(await (await call("GET", `${root}/${second.releaseRid}/environmentConfigurations`)).json()).toEqual({ cpu: 4 });
+	expect((await call("GET", `/deployment/catalog/v1/objective/missing/releases/${created.releaseRid}/v2`)).status).toBe(404);
+	const stored = await kvGet<{ entries: [string, { releaseName: string; tags: string[] }][] }>("deployment-catalog", "releases");
+	expect(stored?.entries.find(([rid]) => rid === created.releaseRid)?.[1]).toMatchObject({ releaseName: "first", tags: ["PRODUCTION"] });
+	removeSubmission(submission);
+	objectives.splice(objectives.indexOf(objective), 1);
+});

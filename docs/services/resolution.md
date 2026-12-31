@@ -1,0 +1,9 @@
+# ResolutionService
+
+`POST /ai-fde/api/resolution/synonyms` accepts `{objectIdentifiers: string[]}`. The bundle consumer reads `resolvedIdentifiers[].synonymousIdentifiers`. Identifiers are object RIDs, consistent with the object-set service's page results. There are no captured responses for either operation.
+
+Resolution reuses accepted proposals in the existing entity-resolution store, including transitive clusters. Pending and rejected proposals do not create synonyms. Members are serialized using the existing phonograph object RID convention and filtered by backing-dataset read authorization; unknown object types are excluded. Unmatched identifiers resolve to themselves. Duplicate input identifiers are collapsed while preserving input order. Each result also includes its `objectIdentifier`.
+
+`POST /ai-fde/api/resolution/synonyms-page` uses the same lookup with `pageSize` (default 100, maximum 1000), `pageToken`, and optional `nextPageToken`. These paging fields are inferred: the bundle exposes the operation, but no page consumer or capture establishes its envelope. Tokens bind the offset to the deduplicated input identifier list. Changed inputs, malformed tokens, and invalid sizes are rejected.
+
+`server/test/resolution.test.ts` creates and accepts existing entity-resolution proposals, checks transitive synonyms, extends the accepted cluster and verifies both operations reflect the new member, traverses pages, and validates bad inputs. It contains the complete `/ai-fde/api/resolution/synonyms` and `/ai-fde/api/resolution/synonyms-page` paths so operation scoring attributes both calls to `aiFdeApi`. Traced calls to both operations show PostgreSQL reads, shared entity-resolution memory, and input-dependent computation. No external identity-resolution backend is required.

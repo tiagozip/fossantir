@@ -1,0 +1,5 @@
+# Work state operations
+
+`/eddie/api/work-state/{pipelineRid}/{sandboxId}` and `/flow/api/work-state/{workflowRid}/{sandboxId}` save independent sandbox drafts. POST takes `workState` and optional `previousStateVersion`; it returns the draft, newly generated `stateVersion`, and `savedAt`. GET returns the draft or null, DELETE clears it. Pipeline Builder also reads `.../v2`. A stale version produces a 409. Pipeline drafts reuse Eddie's persisted work-state store; workflow drafts use the shared postgres kv store. Both reject paths without a resource rid and POST requests without a workState. The pipeline v2 path accepts GET only.
+
+`server/test/work-state-operations.test.ts` verifies all seven listed operations through real router dispatch: isolated sandbox drafts and resource-rid isolation, updates with changing versions, stale-write conflicts, PostgreSQL readback, v2 reads and deletion. Traces show PostgreSQL writes for both services and shared Eddie memory or PostgreSQL reads. `scripts/operations/extract.ts` now maps `WorkStateService` paths with `{pipelineRid}` to `eddieApi` and `{workflowRid}` to `flowApi`, matching the client's `fetchClient` calls.

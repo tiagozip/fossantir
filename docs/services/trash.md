@@ -1,0 +1,5 @@
+# Compass trash
+
+`server/test/trash.test.ts` calls the loaded router. Unregister coverage asserts the success result, removal from the shared resource store, and PostgreSQL tombstone readback for both the unregistered folder and its child through the tracking API. Repeating unregister returns a per-RID `notFound` result.
+
+Trash and restore use the shared Compass resource and trash stores. Service-project permanent deletion, ordinary deletion, and unregister-from-compass remove resources and descendants from Compass and retain tombstones in postgres, including their owning project and namespace. The permanent-deletion lookup and paginated project/namespace lists read those tombstones. Registration and unregistration persist separate namespace, project and resource deletion registrations. The registration request accepts RID arrays or `namespaceRids`, `projectRids`, `resourceRids`, and `rids` objects. Registration records are coordination state, not an automatic deletion job. The list response and registration body shapes are inferred; no captured response exists.

@@ -1,0 +1,3 @@
+# Speedtest service
+
+The `/ai-fde/api/speedtest` routes generate deterministic seeded download bytes (up to 1 MiB), consume upload and sink bodies, and persist transfer metadata and submitted benchmark/network measurements in the shared PostgreSQL key-value store under a per-key advisory transaction lock. `GET /ping` checks database reachability, `GET /info` reports the local transfer limit and number of stored measurements, and `PUT /remote-network-diagnostics` returns locally submitted network metrics without probing external networks. Request and response shapes beyond the bundle's method, query, and binary content types are inferred.

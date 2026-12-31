@@ -1,0 +1,50 @@
+import { expect, test } from "bun:test";
+import { migrate } from "../db";
+import { resources, transactions } from "../lib/store";
+import service from "../services/data-lifetime-policy";
+
+await migrate();
+const tag = crypto.randomUUID();
+const namespace = `ri.compass.main.folder.${tag}`;
+const dataset = `ri.foundry.main.dataset.${tag}`;
+const tx1 = `ri.foundry.main.transaction.${tag}-1`;
+const tx2 = `ri.foundry.main.transaction.${tag}-2`;
+const now = new Date().toISOString();
+resources.push({ rid: namespace, name: "namespace", type: "compass-folder", parent: null, createdAt: now, updatedAt: now, createdBy: "test" });
+resources.push({ rid: dataset, name: "dataset", type: "dataset", parent: namespace, createdAt: now, updatedAt: now, createdBy: "test" });
+transactions.push({ rid: tx1, datasetRid: dataset, branchId: "master", status: "COMMITTED", type: "APPEND", startedAt: "2024-01-01T00:00:00Z", closedAt: now });
+transactions.push({ rid: tx2, datasetRid: dataset, branchId: "master", status: "COMMITTED", type: "APPEND", startedAt: "2024-01-02T00:00:00Z", closedAt: now });
+const call = async (path: string, method = "GET", data?: unknown, status = 200) => {
+	const url = new URL(`http://localhost/ai-fde/api${path}`);
+	const response = await service.handle({ path: url.pathname, method, url, req: new Request(url, { method }), body: async () => data });
+	if (!response) throw new Error(`unhandled ${method} ${path}`);
+	expect(response.status).toBe(status);
+	return response;
+};
+
+test("lifetime policies persist, assign to datasets and transaction ranges, and clean up", async () => {
+	const policy = { type: "timeToLivePolicy", timeToLivePolicy: { durationMillis: 3600000 } };
+	const created = await (await call("/policy/create", "POST", { namespaceRid: namespace, policyName: "short", policy })).json();
+	const rid = created.policyRid;
+	expect(rid).toStartWith("ri.retention.main.data-lifetime-policy.");
+	expect((await (await call(`/policy/get/${rid}`)).json()).policy).toEqual(policy);
+	expect((await (await call(`/policy/available/namespace/${namespace}`)).json()).policies).toEqual([created]);
+	expect((await (await call(`/policy/available/namespace/${tag}`)).json()).policies).toEqual([]);
+	expect((await (await call(`/policy/enabled/namespace/${namespace}`)).json()).enabledDataLifetimePolicyTypes).toContain("TIME_TO_LIVE");
+	expect((await (await call(`/policy/enabled/namespace/${tag}`)).json()).enabledDataLifetimePolicyTypes).toEqual([]);
+	expect((await (await call("/policy/get/bulk", "PUT", { policyRids: [rid, "missing"] })).json()).policies).toEqual({ [rid]: created });
+	await call(`/policy/edit/${rid}`, "PUT", { policyName: "long" });
+	expect((await (await call(`/policy/get/${rid}`)).json()).policyName).toBe("long");
+	await call(`/policy/set/${rid}/resource`, "POST", { datasetRid: dataset });
+	expect((await (await call(`/policy/dataset/${dataset}`)).json()).policyRids).toEqual([rid]);
+	expect((await (await call("/policy/datasets/policy", "POST", { policyRid: rid })).json()).datasetRids).toEqual([dataset]);
+	expect((await (await call("/policy/update/transactions", "POST", { datasetRid: dataset, policyRid: rid, earliestTransactionRid: tx1, latestTransactionRid: tx2 })).json()).transactionRids).toEqual([tx1, tx2]);
+	await call(`/policy/remove/${rid}/resource`, "PUT", { datasetRid: dataset });
+	expect((await (await call(`/policy/dataset/${dataset}`)).json()).policyRids).toEqual([]);
+	expect((await (await call(`/policy/dataset/${dataset}/transaction/${tx1}`)).json()).policyRid).toBe(rid);
+	expect((await (await call(`/policy/dataset/${dataset}/earliestTransaction/${tx1}/latestTransaction/${tx2}`)).json()).transactionPolicies).toEqual({ [tx1]: rid, [tx2]: rid });
+	expect((await (await call(`/policy/refresh/dataset/${dataset}`)).json()).transactionPolicies).toEqual({ [tx1]: rid, [tx2]: rid });
+	await call(`/policy/delete/${rid}`, "DELETE", undefined, 204);
+	await call(`/policy/get/${rid}`, "GET", undefined, 404);
+	expect((await (await call(`/policy/dataset/${dataset}/transaction/${tx1}`)).json()).policyRid).toBeNull();
+});

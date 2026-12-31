@@ -1,0 +1,85 @@
+import { expect, test } from "bun:test";
+import admin from "../services/artifact-admin";
+import { contourArtifacts } from "../services/artifact-service";
+import { fallbackUser, userContext } from "../lib/current-user";
+import type { Service } from "../router";
+
+const base = "/ai-fde/api";
+const call = async (path: string, method: string, input: unknown = {}, service: Service = admin) => {
+ const url = new URL(path, "http://localhost");
+ const response = await service.handle({ path: url.pathname, url, method, req: new Request(url, { method }), body: async () => input });
+ if (!response) throw new Error(`unhandled ${method} ${path}`);
+ return response;
+};
+const adminCall = (path: string, method: string, input: unknown = {}) => call(`${base}${path}`, method, input);
+
+test("administration updates artifacts, security, jobs, graveyard and settings", async () => {
+ const id = `artifact-${crypto.randomUUID()}`;
+ const ids = { artifactIds: [id] };
+ await call("/contour/api/artifact/store_many", "POST", { artifacts: [{ id, name: "Initial", type: "analysis", security: { discretionary: ["reader"], sensitive: "secret" } }] }, contourArtifacts);
+ expect((await (await adminCall("/admin-artifact/search", "PUT", { query: "initial", artifactIds: [id] })).json()).artifacts[0].id).toBe(id);
+ expect((await (await adminCall("/admin-artifact/search", "PUT", { query: "absent", artifactIds: [id] })).json()).artifacts).toEqual([]);
+ expect((await (await adminCall("/admin-artifact/load_for_debugging", "PUT", ids)).json()).artifacts[id].name).toBe("Initial");
+ expect((await (await adminCall("/admin-artifact/artifact-security", "PUT", ids)).json()).artifactSecurities[id].sensitive).toBe("secret");
+ expect((await (await adminCall("/admin-artifact/load-lost-access", "PUT", { ...ids, userId: "other" })).json()).artifacts[id].id).toBe(id);
+ expect((await (await adminCall("/admin-artifact/load-lost-access", "PUT", { ...ids, userId: "reader" })).json()).artifacts).toEqual({});
+ expect((await adminCall("/admin-artifact/add-admin-to-discretionary", "PUT", ids)).status).toBe(204);
+ const withAdmin = (await (await adminCall("/admin-artifact/artifact-security", "PUT", ids)).json()).artifactSecurities[id];
+ expect(withAdmin.discretionary).toContain(fallbackUser.id);
+ await adminCall("/admin-artifact/redact-security-as-admin", "PUT", { ...ids, fields: ["sensitive"] });
+ expect((await (await adminCall("/admin-artifact/artifact-security", "PUT", ids)).json()).artifactSecurities[id].sensitive).toBeUndefined();
+ const job = await (await adminCall("/admin-artifact/bulk-edit", "PUT", { ...ids, edit: { security: { discretionary: "bad" }, name: "Renamed" } })).json();
+ expect((await (await adminCall("/admin-artifact/bulk-edit-jobs", "GET")).json()).jobs.find((x: { id: string }) => x.id === job.id).status).toBe("PENDING");
+ expect((await adminCall("/admin-artifact/run-bulk-edit", "PUT")).status).toBe(204);
+ expect((await (await adminCall("/admin-artifact/bulk-edit-jobs", "GET")).json()).jobs.find((x: { id: string }) => x.id === job.id).updated).toBe(1);
+ expect((await (await adminCall("/admin-artifact/load_for_debugging", "PUT", ids)).json()).artifacts[id].name).toBe("Renamed");
+ expect((await (await call(`/contour/api/artifact/load/${id}`, "GET", {}, contourArtifacts)).json()).name).toBe("Renamed");
+ await adminCall("/admin-artifact/fix-invalid-artifact-security", "PUT", ids);
+ expect((await (await adminCall("/admin-artifact/artifact-security", "PUT", ids)).json()).artifactSecurities[id].discretionary).toEqual(["bad"]);
+ await adminCall("/admin-artifact/analysis-locale", "PUT", { analysisLocale: "fr-FR" });
+ expect((await (await adminCall("/admin-artifact/settings", "GET")).json()).analysisLocale).toBe("fr-FR");
+ expect((await adminCall("/admin-artifact/analysis-locale", "PUT", { analysisLocale: "invalid_locale" })).status).toBe(400);
+ await adminCall("/admin-artifact/bulk-edit", "PUT", { ...ids, edit: { delete: true } });
+ await adminCall("/admin-artifact/run-bulk-edit", "PUT");
+ expect((await (await adminCall("/admin-artifact/load_for_debugging", "PUT", ids)).json()).artifacts[id].deleted).toBe(true);
+ expect((await (await adminCall("/admin-artifact/reindex_graveyard", "POST")).json()).indexedArtifacts).toBeGreaterThan(0);
+ expect((await (await adminCall("/admin-artifact/search", "PUT", { ...ids, deleted: true })).json()).artifacts[0].id).toBe(id);
+ expect((await adminCall("/admin-artifact/undelete-artifact", "PUT", ids)).status).toBe(204);
+ expect((await (await adminCall("/admin-artifact/load_for_debugging", "PUT", ids)).json()).artifacts[id].deleted).toBe(false);
+ expect((await adminCall("/admin-artifact/hard-delete", "POST", ids)).status).toBe(204);
+ expect((await (await adminCall("/admin-artifact/load_for_debugging", "PUT", ids)).json()).artifacts[id]).toBeUndefined();
+ await userContext.run({ ...fallbackUser, isAdmin: false }, async () => {
+  expect((await adminCall("/admin-artifact/search", "PUT", {})).status).toBe(403);
+ });
+});
+
+test("quarantine and retry maintenance operates on the shared artifact store", async () => {
+ const id = `queue-${crypto.randomUUID()}`;
+ const store = () => call("/contour/api/artifact/store_many", "POST", { artifacts: [{ id, name: "Queued", rtp: { quarantine: ["system-a", "system-b"], "retry-queue": ["system-a"] } }] }, contourArtifacts);
+ const contains = async (path: string) => (await (await adminCall(path, "GET")).json()).artifacts.some((item: { artifactId: string }) => item.artifactId === id);
+ await store();
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-quarantine")).toBe(true);
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-quarantine-v2")).toBe(true);
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-retry-queue")).toBe(true);
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-retry-queue-v2")).toBe(true);
+ const systemCheck = await (await adminCall("/admin-artifact/check-artifacts-in-rtp-quarantine-for-systems", "PUT", { systemIds: ["system-a", "other"], artifactIds: [id] })).json();
+ expect(systemCheck["system-a"]).toEqual([id]);
+ expect(systemCheck.other).toEqual([]);
+ const peerCheck = await (await adminCall("/admin-artifact/check-artifacts-in-rtp-quarantine-for-systems-v2", "PUT", { peerRids: ["system-b"] })).json();
+ expect(peerCheck["system-b"]).toContain(id);
+ await adminCall("/admin-artifact/remove-artifacts-from-rtp-quarantine", "PUT", { artifactIds: [id], systemIds: ["system-a"] });
+ expect((await (await adminCall("/admin-artifact/check-artifacts-in-rtp-quarantine-for-systems", "PUT", { systemIds: ["system-a"] })).json())["system-a"]).not.toContain(id);
+ await adminCall("/admin-artifact/remove-artifacts-from-rtp-quarantine-v2", "PUT", { artifactIds: [id], peerRids: ["system-b"] });
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-quarantine-v2")).toBe(false);
+ await store();
+ await adminCall("/admin-artifact/clear-artifacts-rtp-quarantine", "DELETE");
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-quarantine")).toBe(false);
+ await adminCall("/admin-artifact/clear-artifacts-rtp-retry-queue", "DELETE");
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-retry-queue")).toBe(false);
+ await store();
+ await adminCall("/admin-artifact/clear-artifacts-rtp-quarantine-v2", "DELETE");
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-quarantine-v2")).toBe(false);
+ await adminCall("/admin-artifact/clear-artifacts-rtp-retry-queue-v2", "DELETE");
+ expect(await contains("/admin-artifact/get-artifacts-in-rtp-retry-queue-v2")).toBe(false);
+ await adminCall("/admin-artifact/hard-delete", "POST", { artifactIds: [id] });
+});

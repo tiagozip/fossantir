@@ -1,0 +1,124 @@
+import { expect, test } from "bun:test";
+import { chromium } from "playwright";
+
+const root = new URL("../../", import.meta.url);
+
+test("search result keyboard navigation focuses, selects and imports the intended object", async () => {
+	const bundle = await Bun.build({ entrypoints: [new URL("web/gotham/main.tsx", root).pathname], target: "browser", format: "iife", define: { "process.env.NODE_ENV": '"production"', "import.meta.url": "document.baseURI" } });
+	const js = await bundle.outputs.find((output) => output.path.endsWith(".js"))?.text();
+	if (!js) throw new Error("Missing graph bundle");
+	const css = await Bun.file(new URL("node_modules/@blueprintjs/core/lib/css/blueprint.css", root)).text();
+	const own = await bundle.outputs.find((output) => output.path.endsWith(".css"))?.text();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		const type = { apiName: "City", displayName: "Municipality", primaryKey: "id", properties: {} };
+		let fail = true;
+		let failTypes = true;
+		let reversed = false;
+		const objects = ["Boston", "Boulder", "Boise"].map((name, i) => ({ __apiName: "City", __primaryKey: String(i), __title: name }));
+		await page.route("http://localhost:8907/**", (route) => {
+			const path = new URL(route.request().url()).pathname;
+			if (path === "/workspace/graph") return route.fulfill({ contentType: "text/html", body: '<html class="bp6-dark"><head><meta charset="utf-8"></head><body class="bp6-dark"><div id="root"></div></body></html>' });
+			if (path.endsWith("/objectTypes")) {
+				if (failTypes) return route.fulfill({ status: 503, json: {} });
+				if (!new URL(route.request().url()).searchParams.has("pageToken")) return route.fulfill({ json: { data: [], nextPageToken: "metadata-next" } });
+				return route.fulfill({ json: { data: [type] } });
+			}
+			if (path.endsWith("/objects/City")) {
+				if (fail) return route.fulfill({ status: 503, json: {} });
+				if (!new URL(route.request().url()).searchParams.has("pageToken")) return route.fulfill({ json: { data: [{ __apiName: "City", __primaryKey: "unused", name: "Zurich" }], nextPageToken: "next" } });
+				return route.fulfill({ json: { data: reversed ? [...objects].reverse() : objects } });
+			}
+			return route.fulfill({ json: { data: [] } });
+		});
+		await page.goto("http://localhost:8907/workspace/graph");
+		await page.addStyleTag({ content: `${css}\n${own}` });
+		await page.addScriptTag({ content: js });
+		await page.getByRole("navigation", { name: "Helpers" }).getByRole("button", { name: "History" }).click();
+		await page.getByRole("button", { name: "Could not load object types. Retry" }).waitFor();
+		await page.getByRole("navigation", { name: "Helpers" }).getByRole("button", { name: "Histogram" }).click();
+		const input = page.getByPlaceholder("Find artifacts, objects and links…");
+		await input.fill("Bo");
+		await page.getByText("Could not search for objects.", { exact: true }).waitFor();
+		expect(await page.getByText("No matching objects.", { exact: true }).count()).toBe(0);
+		await input.press("Enter");
+		expect(await input.getAttribute("aria-expanded")).toBe("true");
+		await page.getByRole("button", { name: "Retry", exact: true }).press("Escape");
+		await page.locator(".gg-import").waitFor({ state: "detached" });
+		expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
+		failTypes = false;
+		await input.click();
+		await page.getByText("Could not search for objects.", { exact: true }).waitFor({ timeout: 5000 });
+		expect(await input.inputValue()).toBe("Bo");
+		const failedPage = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/objects/City") && response.status() === 503);
+		await page.getByRole("button", { name: "Retry", exact: true }).click();
+		await failedPage;
+		await page.getByText("Could not search for objects.", { exact: true }).waitFor();
+		fail = false;
+		await page.getByRole("button", { name: "Retry", exact: true }).focus();
+		await page.keyboard.press("Enter");
+		const rows = page.locator(".gg-import-results button");
+		await rows.nth(2).waitFor();
+		expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
+		await input.press("ArrowDown");
+		expect(await rows.nth(0).evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.keyboard.press("End");
+		expect(await rows.nth(2).evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.keyboard.press("ArrowUp");
+		expect(await rows.nth(1).evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.keyboard.press("Space");
+		expect(await page.getByText("1 selected", { exact: true }).count()).toBe(1);
+		await page.keyboard.press("Escape");
+		await page.locator(".gg-import").waitFor({ state: "detached" });
+		reversed = true;
+		await page.getByRole("navigation", { name: "Helpers" }).getByRole("button", { name: "History" }).click();
+		const retryTypes = page.getByRole("button", { name: "Could not load object types. Retry" });
+		await retryTypes.focus();
+		await page.keyboard.press("Enter");
+		await retryTypes.waitFor({ state: "hidden" });
+		expect(await page.getByRole("button", { name: "Close helper" }).evaluate((el) => el === document.activeElement)).toBe(true);
+		await input.focus();
+		await page.getByText("0 selected", { exact: true }).waitFor();
+		expect(await page.getByRole("button", { name: "Import", exact: true }).isDisabled()).toBe(true);
+		await page.locator(".gg-import-results button").filter({ hasText: "Boulder" }).click();
+		await page.getByRole("button", { name: "Import", exact: true }).click();
+		expect(await page.locator('[data-node="City:1"]').count()).toBe(1);
+		expect(await page.locator('[data-node="City:1"]').getAttribute("aria-pressed")).toBe("true");
+		expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.getByRole("navigation", { name: "Helpers" }).getByRole("button", { name: "Histogram" }).click();
+		await page.locator("aside.gg-panel").getByText("Municipality", { exact: true }).waitFor();
+		await input.fill("Bo");
+		await rows.nth(0).waitFor();
+		await input.press("ArrowDown");
+		await page.keyboard.press("Escape");
+		expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.locator(".gg-import-results").waitFor({ state: "hidden" });
+		expect(await page.locator(".gg-import-results:visible").count()).toBe(0);
+		await input.press("ArrowDown");
+		await rows.nth(0).waitFor({ timeout: 5000 });
+		await input.press("ArrowDown");
+		expect(await rows.nth(0).evaluate((el) => el === document.activeElement)).toBe(true);
+		await page.keyboard.press("Escape");
+		await page.locator(".gg-import-results").waitFor({ state: "hidden" });
+		await page.getByRole("button", { name: "Close helper" }).focus();
+		await input.click();
+		await rows.nth(0).waitFor({ timeout: 5000 });
+		await input.click();
+		expect(await input.getAttribute("aria-expanded")).toBe("true");
+		await input.press("End");
+		await input.press("Space");
+		expect(await input.inputValue()).toBe("Bo ");
+		expect(await input.getAttribute("aria-expanded")).toBe("true");
+		await rows.first().waitFor();
+		await input.dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true });
+		expect(await input.getAttribute("aria-expanded")).toBe("true");
+		await input.dispatchEvent("keydown", { key: "Escape", keyCode: 229, bubbles: true, cancelable: true });
+		expect(await input.getAttribute("aria-expanded")).toBe("true");
+		await input.press("Escape");
+		await rows.first().waitFor({ state: "hidden" });
+		expect(await input.getAttribute("aria-expanded")).toBe("false");
+	} finally {
+		await browser.close();
+	}
+});

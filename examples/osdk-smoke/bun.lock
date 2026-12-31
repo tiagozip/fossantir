@@ -1,0 +1,197 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "osdk-smoke",
+      "dependencies": {
+        "@osdk/client": "^2.94.0",
+        "@osdk/foundry": "^2.88.0",
+        "@osdk/oauth": "^1.15.0",
+      },
+    },
+  },
+  "packages": {
+    "@osdk/api": ["@osdk/api@2.94.0", "", { "dependencies": { "@types/geojson": "^7946.0.16", "fetch-retry": "^6.0.0", "tiny-invariant": "^1.3.3", "type-fest": "^4.41.0" } }, "sha512-ctByz3f86JsRThJv1unYev7/4kwcZdPY2Ez8AOyfrCzmEOyU2Cq6bqGCDu+IgVMAzHRJN6MY4MKWgeO+OaHpDQ=="],
+
+    "@osdk/client": ["@osdk/client@2.94.0", "", { "dependencies": { "@osdk/api": "~2.94.0", "@osdk/client.unstable": "2.94.0", "@osdk/foundry.agents": "2.87.0", "@osdk/foundry.core": "2.87.0", "@osdk/foundry.functions": "2.87.0", "@osdk/foundry.mediasets": "2.87.0", "@osdk/foundry.ontologies": "2.87.0", "@osdk/generator-converters": "2.94.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client.impl": "~1.15.0", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.errors": "~2.13.0", "@osdk/shared.net.fetch": "~1.13.0", "@types/geojson": "^7946.0.16", "@wry/trie": "^0.5.0", "big.js": "^5.1.2", "conjure-lite": "0.7.3", "fast-deep-equal": "^3.1.3", "isomorphic-ws": "^5.0.0", "p-defer": "^4.0.1", "rxjs": "^7.8.2", "tiny-invariant": "^1.3.3", "type-fest": "^4.41.0", "ws": "^8.20.1" }, "peerDependencies": { "@osdk/shared.test": "^2.64.0" }, "optionalPeers": ["@osdk/shared.test"] }, "sha512-jpDSyZlKho4U7N12vXEVZv0dDsSCDsHwp7egfnlV+GMY+63HlxuKbxI3/JYFbt8g3DcMVI0gHJ+gbOlvaWTW7A=="],
+
+    "@osdk/client.unstable": ["@osdk/client.unstable@2.94.0", "", { "dependencies": { "conjure-lite": "^0.4.4" } }, "sha512-BimdfkjT6uxtQCc/Ksk8o66vhLMoh1skmefue7FO/RxJ9q9lu3n1FQRT6fiDqpMsIjnmHeApiyqHyLWaC8WBMg=="],
+
+    "@osdk/foundry": ["@osdk/foundry@2.88.0", "", { "dependencies": { "@osdk/foundry.admin": "2.88.0", "@osdk/foundry.agents": "2.88.0", "@osdk/foundry.aipagents": "2.88.0", "@osdk/foundry.audit": "2.88.0", "@osdk/foundry.checkpoints": "2.88.0", "@osdk/foundry.connectivity": "2.88.0", "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datahealth": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/foundry.functions": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/foundry.geojson": "2.88.0", "@osdk/foundry.languagemodels": "2.88.0", "@osdk/foundry.mediasets": "2.88.0", "@osdk/foundry.models": "2.88.0", "@osdk/foundry.notepad": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/foundry.operations": "2.88.0", "@osdk/foundry.orchestration": "2.88.0", "@osdk/foundry.pack": "2.88.0", "@osdk/foundry.publicapis": "2.88.0", "@osdk/foundry.sqlqueries": "2.88.0", "@osdk/foundry.streams": "2.88.0", "@osdk/foundry.thirdpartyapplications": "2.88.0", "@osdk/foundry.widgets": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-t7ED+XNeoS6n/5S4y0exv6g1Nag+jENtMAlDI/bUddUBMf0+6AJ87Ir4l5HZ+LLwFPRC8hxi1abuP47Rh39HGw=="],
+
+    "@osdk/foundry.admin": ["@osdk/foundry.admin@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-wfmfcNY/CdNO6CgE9T3slf+GPhbE5QUIcm/OLzrQMZPqycLwmluyNYA3jlzFmbyePxGMlEB13/0TzEy2YHLy2w=="],
+
+    "@osdk/foundry.agents": ["@osdk/foundry.agents@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/foundry.ontologies": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-NvRmNwTMatYZAwijRchD0dLugZ0RPIHTiVtsuYwsjdZLKtEgqY7Nf4qONZexodKtf0qGT7TzHybdpvtRgnmquA=="],
+
+    "@osdk/foundry.aipagents": ["@osdk/foundry.aipagents@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.functions": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-rn6QMqiBspqRtEBAcD1VZil24Gld+6ChqfDbVpo6P5bF9aJePU4zwshIhh4AMClzFilXxHd/HZkk0mwyNvGotg=="],
+
+    "@osdk/foundry.audit": ["@osdk/foundry.audit@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1t2oiiCBL3kFPFuUEA/6e2OKUpDF82uSF1pNq+NMp6bN+jG84bqI3iRN+fTsaL66upH7sOd6mTtfiK7H0C1R+w=="],
+
+    "@osdk/foundry.checkpoints": ["@osdk/foundry.checkpoints@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-nx7nD+ZgBu9WsHT8o9VqyqiqXT3zZpXRFlyK8a6RTuNzh+Td6tDB/JpjIPjpob/WdUjC3+pcEUk5tubqea0UVQ=="],
+
+    "@osdk/foundry.connectivity": ["@osdk/foundry.connectivity@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-ngA2S8G15II+D4M+Ibacgj2f6i2NHrmGcXVLWn+cPPyTX/oJ0Vxd7UvfceHydyftnYj8N5ifkv91NhPb8Vpe2Q=="],
+
+    "@osdk/foundry.core": ["@osdk/foundry.core@2.87.0", "", { "dependencies": { "@osdk/foundry.geo": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-QweNTHxwk7fUCdT4vwhsu8lELDCmjU1GGEqzxW7brPKQ2s+XqWhrRjleO6zzBsj6uLL7CnP4BLhDvb+dBXuKJA=="],
+
+    "@osdk/foundry.datahealth": ["@osdk/foundry.datahealth@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-t1muPhGE9f09M4ss1NuGeblEbmrodpbf/Fr1xGVyb0UBQu01KD52pxYu/14CQ18A08IC6tOoCji1lDn6ycJOJg=="],
+
+    "@osdk/foundry.datasets": ["@osdk/foundry.datasets@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datahealth": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-j3iXyB6KnrSyk8d+A6FyfPvu6lQ62oNNoqMsxdFVQmAJX8r1JsP0Dw5tFqANexAyKHFYS673AWlAXaWtyrBZwA=="],
+
+    "@osdk/foundry.filesystem": ["@osdk/foundry.filesystem@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-DW1arAhxz042q2NeSyn2l8sC6mS5WuxnZW3gQjFbIp+37xbWT1+WSQzKK1vzOzTKzy9HxGTFU72r1cizt0HZUg=="],
+
+    "@osdk/foundry.functions": ["@osdk/foundry.functions@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/foundry.ontologies": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-uT6SJFqVxeyRDn5EGIFCczZTBXrDSiaePuyRklqiX5Z44t64d7AKK+mQSveWw6GZt3twXDzFPu8FS6WAWDfUBw=="],
+
+    "@osdk/foundry.geo": ["@osdk/foundry.geo@2.88.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kbaCzRhVE2HtvXSZ5owpMK+tw3Hx1jP+2cb+bQG4UeouIYOkftLuHqJvvU5Hf7O/s9n8yG+6Y9AQH7ymhgy4Hw=="],
+
+    "@osdk/foundry.geojson": ["@osdk/foundry.geojson@2.88.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-NbIi4FHUNJd/qWA5wuvDCkc2vJCBKU7QqKUudnz3gmW27fhiIslJKs7P3M3chTH7SLk98I7hf/Bc9ftNh9u2KQ=="],
+
+    "@osdk/foundry.languagemodels": ["@osdk/foundry.languagemodels@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-aJZULcfoP39fbCKvczfCk5ObcGdw18Q03Rda2q1d559xsc5JXo04ETskNXe5W1VZsnksh6xUDXg3c2DByh9xSg=="],
+
+    "@osdk/foundry.mediasets": ["@osdk/foundry.mediasets@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-EZHpsmf64aBQ0TnGh052+TBsQ9M3LYamiTCYhopS0ILOiXlcs4Ga+rHQv1WnraCw7dH0FkUbkGIBG9KY0cXlbw=="],
+
+    "@osdk/foundry.models": ["@osdk/foundry.models@2.88.0", "", { "dependencies": { "@osdk/foundry.connectivity": "2.88.0", "@osdk/foundry.core": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/foundry.orchestration": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-XJiaVWEGsTO2qnH/fY1EYr4eTE9Np57rcfkIWmVHYM3doJybc+hU9QoMtKLdk/fSZpVbDAySy4ZXJUbPx9CqFQ=="],
+
+    "@osdk/foundry.notepad": ["@osdk/foundry.notepad@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-jvmNuXaJUr8PCBW2vqa8YeXGiM3S8ESnDpNOonkGNdHP9MQmVNFHapQJL5rEjh4Xin4QYkSQVJwPgCAwJSEOuA=="],
+
+    "@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/foundry.datasets": "2.87.0", "@osdk/foundry.geo": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-u/q3XRyW4WLrA8takYiJte0nbd4ZbmKTQlLt445v8MaLMnmzLloYZYHYR0pJhoUyz0tJGsH2nyjnSYnxcVFS+w=="],
+
+    "@osdk/foundry.operations": ["@osdk/foundry.operations@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-Cjfsi4Aoe9lCNlPcEQQ2FQFwA8SdmT/yGif3VlWwIBJno/uQasnKG3hsFHJEowY/50BuO823E5HcNXA6SHwqmA=="],
+
+    "@osdk/foundry.orchestration": ["@osdk/foundry.orchestration@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-ehNQ/2oZoJNyPE38HxUdBiqnyjmiqX/J73jwgYprig0P3iIBt4Cm+fxa/LTu3vRmFqTD4J6KuV9TfyGOUkb8zQ=="],
+
+    "@osdk/foundry.pack": ["@osdk/foundry.pack@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-xXSfV8ER92+YfpfXG8YC80ZH37P8PH4+6xAe4WpSJRN97D8+cjff5G76R4Sh5bfzN21K7iywbTtIleFxihaPVg=="],
+
+    "@osdk/foundry.publicapis": ["@osdk/foundry.publicapis@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-TemmOp3kl89D+OQI+j1JsjVwZ32b/aBKbmlV8oYUWpj3+loMTvpBQ5XGBWLwUODY8zObEidRxJHgExHNFN3SVA=="],
+
+    "@osdk/foundry.sqlqueries": ["@osdk/foundry.sqlqueries@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-NIZhoFm6Y3dIb9DIbOFw9geEOkWpr36YNrGqcbQFM2BV9tREfM8Fw+RtU0NbkJ4Y1SUqS/wEHmd8UhNwWjWgvQ=="],
+
+    "@osdk/foundry.streams": ["@osdk/foundry.streams@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.filesystem": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-uC/8iC+5YbLqoXloZAwmhWQrw42itYgt0Bn2QPvibR5ogl6xJGhN6giVm2N1ZiBP0evYiBeZdOiQOOitAzB0qA=="],
+
+    "@osdk/foundry.thirdpartyapplications": ["@osdk/foundry.thirdpartyapplications@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-XusCRL5eoj0bk8x227UKrW7P54Xqdv7dHROhIZsFZe56SWh332jZrhK6FHLUfci38D6e92A9XgGsPWXq02DQOw=="],
+
+    "@osdk/foundry.widgets": ["@osdk/foundry.widgets@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-AvqLueU+1ymZPsZwm/nX+9RsBNMIqEvEqpiAD42XDX43r6t8FToYt3X7JyNc/ekge5aZWWeJPHCobf4s5LtrYg=="],
+
+    "@osdk/generator-converters": ["@osdk/generator-converters@2.94.0", "", { "dependencies": { "@osdk/api": "~2.94.0", "@osdk/foundry.ontologies": "2.87.0" } }, "sha512-l3Me4USlpBi9qbRCCFHa5ykFT516aHEvxzMFBuC0Kqq1g4iYMAfTxitZRXucC5PDofxfJ/bR7M3R1N9RJQ63iA=="],
+
+    "@osdk/oauth": ["@osdk/oauth@1.15.0", "", { "dependencies": { "oauth4webapi": "^2.17.0", "tiny-invariant": "^1.3.3", "typescript-event-target": "^1.1.1" } }, "sha512-tbMMNORA2zIBC/rpV8itRBPUM4O9bvp3+c4kwy+9BAE1KsPviTZjsDwkq6aSHErJtksRdqZbmo/XkSzIGwUu9Q=="],
+
+    "@osdk/shared.client": ["@osdk/shared.client@1.0.1", "", {}, "sha512-yTH9nOn46SV2Vh8gtHI1DkNa7VatIaQdb3lp7LLREqviY7bjAQI9+IYK/oMSUYkHgB8uU1JIP1qgVETamhS7VA=="],
+
+    "@osdk/shared.client.impl": ["@osdk/shared.client.impl@1.15.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.errors": "~2.13.0", "@osdk/shared.net.fetch": "~1.13.0" } }, "sha512-PSZvY4MdmoVdvQmS1ag41HjCUEVXWF/TE+7Kojwy2aeaTw2hO7jmi2KPmBWubIZyIupjbzUHX7qJHP1STsBBbQ=="],
+
+    "@osdk/shared.client2": ["@osdk/shared.client2@1.0.0", "", {}, "sha512-AZiDypfNrsH/men2mB12KDQM8t5iGyUI7QO2BTpgQ1pNKgwdILUY/xBsNEAUCnp0eYqSuPI1puJuJB2xogMDHA=="],
+
+    "@osdk/shared.net.errors": ["@osdk/shared.net.errors@2.13.0", "", {}, "sha512-FQ5WKtBj+fUsXLel/sAR67qcexo4yhkSW3tPd05FZMGbm5y9v0s+8UJq7gXup5M131JTyV4ZaZaq3IV8V83uaA=="],
+
+    "@osdk/shared.net.fetch": ["@osdk/shared.net.fetch@1.13.0", "", { "dependencies": { "@osdk/shared.net.errors": "~2.13.0", "fetch-retry": "^6.0.0" } }, "sha512-Z5M9IJjeKMT6DYwyfB3mlTll1FqJgoQVJzt8b5AZg/1MpwYnFCW05piU+YBSCNSBuE1ZokkEYKcNwIZHIUFHEA=="],
+
+    "@osdk/shared.net.platformapi": ["@osdk/shared.net.platformapi@1.9.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.errors": "2.5.0-beta.2", "eventsource-parser": "^3.1.1" } }, "sha512-hq+99YkeLc1bcoXVMXROfZeqBnf13vX+hnTp/4nqgsGuVBDXHXCzKcGcaEA8ncSrqF1OljvZ/5ZFOeFs/MF70A=="],
+
+    "@types/geojson": ["@types/geojson@7946.0.16", "", {}, "sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg=="],
+
+    "@wry/trie": ["@wry/trie@0.5.0", "", { "dependencies": { "tslib": "^2.3.0" } }, "sha512-FNoYzHawTMk/6KMQoEG5O4PuioX19UbwdQKF44yw0nLfOypfQdjtfZzo/UIJWAJ23sNIFbD1Ug9lbaDGMwbqQA=="],
+
+    "big.js": ["big.js@5.2.2", "", {}, "sha512-vyL2OymJxmarO8gxMr0mhChsO9QGwhynfuu4+MHTAW6czfq9humCB7rKpUjDd9YUiDPU4mzpyupFSvOClAwbmQ=="],
+
+    "conjure-lite": ["conjure-lite@0.7.3", "", { "bin": { "conjure-lite": "dist/conjure-lite.mjs" } }, "sha512-bqCie+lQDTstzqVs3/nE9oVMzHytBIJ1AZsNxU9XuOwVIDl2VdZ7AySOWIeEQsUjuKVkhoM03zbkxqeKSH8Izg=="],
+
+    "eventsource-parser": ["eventsource-parser@3.1.1", "", {}, "sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ=="],
+
+    "fast-deep-equal": ["fast-deep-equal@3.1.3", "", {}, "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q=="],
+
+    "fetch-retry": ["fetch-retry@6.0.0", "", {}, "sha512-BUFj1aMubgib37I3v4q78fYo63Po7t4HUPTpQ6/QE6yK6cIQrP+W43FYToeTEyg5m2Y7eFUtijUuAv/PDlWuag=="],
+
+    "isomorphic-ws": ["isomorphic-ws@5.0.0", "", { "peerDependencies": { "ws": "*" } }, "sha512-muId7Zzn9ywDsyXgTIafTry2sV3nySZeUDe6YedVd1Hvuuep5AsIlqK+XefWpYTyJG5e503F2xIuT2lcU6rCSw=="],
+
+    "oauth4webapi": ["oauth4webapi@2.17.0", "", {}, "sha512-lbC0Z7uzAFNFyzEYRIC+pkSVvDHJTbEW+dYlSBAlCYDe6RxUkJ26bClhk8ocBZip1wfI9uKTe0fm4Ib4RHn6uQ=="],
+
+    "p-defer": ["p-defer@4.0.1", "", {}, "sha512-Mr5KC5efvAK5VUptYEIopP1bakB85k2IWXaRC0rsh1uwn1L6M0LVml8OIQ4Gudg4oyZakf7FmeRLkMMtZW1i5A=="],
+
+    "rxjs": ["rxjs@7.8.2", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA=="],
+
+    "tiny-invariant": ["tiny-invariant@1.3.3", "", {}, "sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg=="],
+
+    "tslib": ["tslib@2.9.1", "", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
+
+    "type-fest": ["type-fest@4.41.0", "", {}, "sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA=="],
+
+    "typescript-event-target": ["typescript-event-target@1.1.2", "", {}, "sha512-TvkrTUpv7gCPlcnSoEwUVUBwsdheKm+HF5u2tPAKubkIGMfovdSizCTaZRY/NhR8+Ijy8iZZUapbVQAsNrkFrw=="],
+
+    "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
+
+    "@osdk/client.unstable/conjure-lite": ["conjure-lite@0.4.4", "", { "bin": { "conjure-lite": "dist/conjure-lite.mjs" } }, "sha512-WHmOLegM2L7WOxsDaNfobjLdKc0uzYWXvDTRZrnqkK58W/A+m4kkH/QVsyUdHhLA7ayRhAcoovuKJNfS/SKmqQ=="],
+
+    "@osdk/foundry/@osdk/foundry.agents": ["@osdk/foundry.agents@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-8uRwib8vvDAntaumgnBJMviln2un8+Vi4oOgV3XGkFTycPFTpMfpcfhinRNhvZS72uFX7iwYZgteuutywiypoQ=="],
+
+    "@osdk/foundry/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry/@osdk/foundry.functions": ["@osdk/foundry.functions@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-N7+LylI3kixyCUeaDD0mn3KA2tzmEIuQ9XdrrilBIZNr2tL6+Odmu3BD0I2Fdzqft65uwpXtIvy07c7hP4C1jw=="],
+
+    "@osdk/foundry/@osdk/foundry.mediasets": ["@osdk/foundry.mediasets@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-Hc9Jui22gC4B9n90llFefRGNMHAKk7lFyDR9Fnv2bJBQugChHrZ7l/VkHYmQEhuNzcy/hfqReXSQv8z1Ou55PA=="],
+
+    "@osdk/foundry/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.admin/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.aipagents/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.aipagents/@osdk/foundry.functions": ["@osdk/foundry.functions@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.ontologies": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-N7+LylI3kixyCUeaDD0mn3KA2tzmEIuQ9XdrrilBIZNr2tL6+Odmu3BD0I2Fdzqft65uwpXtIvy07c7hP4C1jw=="],
+
+    "@osdk/foundry.aipagents/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.audit/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.checkpoints/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.connectivity/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.core/@osdk/foundry.geo": ["@osdk/foundry.geo@2.87.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-ktJ7dVFlZz1c/2qzrX0K5hy+1qr+TNyxvv+TqpOROUZo0uWdVaDAmhwuNA/XkneaXgfiR134G3prV+zaFsBb4Q=="],
+
+    "@osdk/foundry.datahealth/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.datasets/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.filesystem/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.languagemodels/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.models/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.models/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.notepad/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.notepad/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.ontologies/@osdk/foundry.datasets": ["@osdk/foundry.datasets@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/foundry.datahealth": "2.87.0", "@osdk/foundry.filesystem": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-zC1a+v3hahjw0X83Ps+fJsgWX+z/YVIRhQ1A/6xwOleHH/WJ7q2Ksb/M7cmyzNfHJp+LXy7zpC6BZdDuC2BR1w=="],
+
+    "@osdk/foundry.ontologies/@osdk/foundry.geo": ["@osdk/foundry.geo@2.87.0", "", { "dependencies": { "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-ktJ7dVFlZz1c/2qzrX0K5hy+1qr+TNyxvv+TqpOROUZo0uWdVaDAmhwuNA/XkneaXgfiR134G3prV+zaFsBb4Q=="],
+
+    "@osdk/foundry.operations/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.operations/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.orchestration/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.pack/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.publicapis/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.sqlqueries/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.sqlqueries/@osdk/foundry.ontologies": ["@osdk/foundry.ontologies@2.88.0", "", { "dependencies": { "@osdk/foundry.core": "2.88.0", "@osdk/foundry.datasets": "2.88.0", "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-kpderO26j2iU9+5hEVptMjWnpM62TZ20ADtz7JCP3NvlBdo5XEPlvZUJ88QkDU6M8Hi0Npi2JfobzSc4ZBxuSg=="],
+
+    "@osdk/foundry.streams/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.thirdpartyapplications/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/foundry.widgets/@osdk/foundry.core": ["@osdk/foundry.core@2.88.0", "", { "dependencies": { "@osdk/foundry.geo": "2.88.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-1SA9kmGJ+1nj9VBlJL+xVFl0mGD9YdiF3C2WxU0Hhuoqifj9ByN+iViNnBZolKtjkJ3g3dSOYD4uj0oXUgjL7Q=="],
+
+    "@osdk/shared.net.platformapi/@osdk/shared.net.errors": ["@osdk/shared.net.errors@2.5.0-beta.2", "", {}, "sha512-AlsMiED7KvvBD/z5fITxC9ftbdyZ4xZgVYx0rc3RWbUexDQfFpaa7PBHa1itDesGvG1zWKDZkBhNVzgDowN+Og=="],
+
+    "@osdk/foundry.ontologies/@osdk/foundry.datasets/@osdk/foundry.datahealth": ["@osdk/foundry.datahealth@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-GgPjzVcZPJKtVPbfcc0c4CH0yE5JaExu9AYUGZUvEYF+/AQ1rZrhjq1cGn3oJj2Z3CsBAlmZQhhk+/OpjJP6qA=="],
+
+    "@osdk/foundry.ontologies/@osdk/foundry.datasets/@osdk/foundry.filesystem": ["@osdk/foundry.filesystem@2.87.0", "", { "dependencies": { "@osdk/foundry.core": "2.87.0", "@osdk/shared.client": "^1.0.1", "@osdk/shared.client2": "^1.0.0", "@osdk/shared.net.platformapi": "~1.9.0" } }, "sha512-90rnO2dQpwt35s1/15LhiYOGAFTCy7m5Z3LEN9VTMebx3hchcSOz3KYSMbB+iKLEWWo/wu7OL/xoI2U75p1Mng=="],
+  }
+}

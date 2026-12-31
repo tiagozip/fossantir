@@ -1,0 +1,35 @@
+import { expect, test } from "bun:test";
+import { pg } from "../db";
+import { operationDispatch as call } from "./operation-dispatch";
+
+test("issue templates create, list, update, fetch and delete persisted templates", async () => {
+	const name = `Template ${crypto.randomUUID()}`;
+	const created = await call("PUT", "/issues/api/templates", { name, description: "First version", scopeId: "team-a" });
+	expect(created.status).toBe(200);
+	const rid = created.data.rid;
+	expect(rid).toStartWith("ri.issues.main.template.");
+	const second = await call("PUT", "/issues/api/templates", { name: `Other ${crypto.randomUUID()}`, description: "Second version", scopeId: "team-b" });
+	expect(second.status).toBe(200);
+	const listed = await call("GET", "/issues/api/templates");
+	expect(listed.data).toContainEqual(expect.objectContaining({ rid, name }));
+	expect(listed.data).toContainEqual(expect.objectContaining({ rid: second.data.rid }));
+	const updated = await call("POST", `/issues/api/templates/${rid}`, { description: "Revised" });
+	expect(updated.status).toBe(200);
+	expect(updated.data).toMatchObject({ rid, name, description: "Revised", scopeId: "team-a" });
+	expect((await call("GET", `/issues/api/templates/${rid}`)).data).toMatchObject({ rid, name, description: "Revised" });
+	expect((await call("GET", `/issues/api/templates/${second.data.rid}`)).data.description).toBe("Second version");
+	const protectedRid = await call("POST", `/issues/api/templates/${rid}`, { rid: second.data.rid, name: `${name} revised` });
+	expect(protectedRid.status).toBe(200);
+	expect(protectedRid.data.rid).toBe(rid);
+	expect((await call("POST", `/issues/api/templates/${rid}`, [])).status).toBe(400);
+	expect((await call("GET", `/issues/api/templates/${rid}`)).data.name).toBe(`${name} revised`);
+	expect((await call("GET", `/issues/api/templates/${second.data.rid}`)).data.description).toBe("Second version");
+	const rows = await pg`select value from kv where namespace = 'issue-templates' and key = 'state'`;
+	expect(rows[0].value[rid].description).toBe("Revised");
+	expect((await call("DELETE", `/issues/api/templates/${rid}`)).status).toBe(204);
+	expect((await call("GET", `/issues/api/templates/${rid}`)).status).toBe(404);
+	const remaining = (await call("GET", "/issues/api/templates")).data;
+	expect(remaining).not.toContainEqual(expect.objectContaining({ rid }));
+	expect(remaining).toContainEqual(expect.objectContaining({ rid: second.data.rid }));
+	expect((await call("DELETE", `/issues/api/templates/${second.data.rid}`)).status).toBe(204);
+});

@@ -1,0 +1,11 @@
+# foundryml model dataset
+
+`server/services/foundryml-model-dataset.ts` owns ModelDatasetService paths under `/foundry-ml/api/model/dataset`, `/model/function` and `/model/update/function`.
+
+- The eight GET transaction sections (`inputDatasets`, `metricSets`, `submissions`, `metadata`, `customMetadata`, `stages`, `modelViewId`, `execution-plan`) and five stage detail sections (`featureImportances`, `hyperparameters`, `executionParameters`, `trainingData`, `serializationFiles`) validate the dataset/transaction against the catalog store. They read transaction metadata from the shared PostgreSQL KV namespace if present or parse the committed `model_metadata.json` catalog file. Serialization files can be discovered from stage artifact paths. Missing transactions or stages return 404 rather than the former fixed empty values.
+- POST replacement accepts the model asset RID string used by the client and persists it by model dataset in PostgreSQL. GET reads it back as `{modelAssetRid}`; different datasets remain isolated and invalid replacement bodies are rejected.
+- PUT `/model/function` and `/model/update/function` publish versioned source functions through the shared function registry. The update requires an existing `functionRid`; new versions preserve the supplied source and inputs. Responses use `{functionRid,version}`.
+
+The section names and method contracts were checked against ModelDatasetService in the frontend bundle. The field shapes within metadata and the function source fields are inferred; no matching API capture is available. `server/test/foundryml-model-dataset.test.ts` checks all sections against two different transaction-file contents, replacement write/read/isolation, and publishes two source versions, asserting the shared registry preserves both. The training/serialization endpoints only expose recorded metadata; they do not train a model.
+
+stages carry `uuid`, `name`, `type: {type, algorithm, implementation}` and boolean `supportedMetadata`. `inputDatasets` items are `{datasetRid}`, `submissions` items are `{submissionId}`, serialization files are `{file: {file, transactionRid}}` and training data is `[{dataset: {datasetRid}}]`. stored strings are converted to these shapes on read.

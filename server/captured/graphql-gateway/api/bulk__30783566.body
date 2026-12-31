@@ -1,0 +1,10 @@
+data:{"data":{"__typename":"Query","me":{"__typename":"User","firstName":"Admin","_id":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},"extensions":{"requestIndex":4}}
+
+data:{"data":{"__typename":"Query","notifications":{"__typename":"UserNotificationPage","values":[]}},"extensions":{"requestIndex":2}}
+
+data:{"data":{"__typename":"Query","me":{"__typename":"User","isAipEnabled":true,"firstName":"Admin","_id":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},"extensions":{"requestIndex":3}}
+
+data:{"data":{"__typename":"Query","me":{"__typename":"User","organization":{"__typename":"Organization","enrollment":{"__typename":"Enrollment","customerDataStatus":{"__typename":"EnrollmentCustomerDataStatus_Allowed"},"_id":"NeEQKFUIS1BMDDrMUGq5VUOjz67cY0OdoHgP5DrtZog="},"_id":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="},"_id":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},"extensions":{"requestIndex":0}}
+
+data:{"data":{"__typename":"Query","favoriteApplications":[],"favoriteObjects":[],"favoriteObjectTypes":[],"favoriteObjectTypeGroups":[],"favoriteResources":[],"favoriteFunctions":[],"favoriteProjectPortfolios":[],"me":{"__typename":"User","fullName":"Admin","imageUrl":null,"initials":"A","permissions":{"__typename":"UserPermissions","isCurrentUser":true},"username":"admin@example.com","_id":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","organization":{"__typename":"Organization","enrollment":{"__typename":"Enrollment","privacySettings":{"__typename":"EnrollmentPrivacySettings","generalUserFeedback":"ENABLED","_id":"hoK0g4FkHSIiJQOEIon30rXxR249blP1f0JqqrW/x9w="},"_id":"NeEQKFUIS1BMDDrMUGq5VUOjz67cY0OdoHgP5DrtZog=","statusPageUrl":"https://status.example.com"},"_id":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="}},"currentUserPrivacySettingsV2":{"__typename":"UserPrivacySettings","generalUserFeedback":"ENABLED","_id":"FHWUUJKn3m86Gn9OYCbN+1TsFWiWK5W2vsHDJgGFNCU="},"currentUserEnablementOpportunities":[],"currentUserRosettaDocumentationMetadata":{"__typename":"RosettaDocumentationMetadataPage","values":[]}},"extensions":{"requestIndex":1}}
+

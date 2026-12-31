@@ -1,0 +1,17 @@
+html.bp6-dark body.bp6-dark .gx-ch-favorites .gx-ch-section-head {
+	height: 27px;
+	padding-left: 11px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-favorites .gx-ch-section-toggle {
+	gap: 11px;
+	font-size: 12px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-multiview .gx-ch-favorites .gx-ch-section-head {
+	padding-bottom: 1px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-multiview .gx-ch-favorites .gx-ch-section-toggle .bp6-icon svg {
+	transform: scale(0.8);
+}

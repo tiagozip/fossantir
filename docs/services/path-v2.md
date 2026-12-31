@@ -1,0 +1,3 @@
+# Workbook paths
+
+`PathV2Service` is exposed under `/ai-fde/api/workbooks/{workbookRid}/branches/{branch}` and uses the Vector workbook store. Create accepts a name, description and node IDs; update accepts name, description or `nodes`; add and remove accept `{node, index?}`. Mutations return `{path}` with `logicNodeIds`. Ordering accepts `{pathOrdering}` and validates that every existing path occurs exactly once. `paths-batchGet` returns the branch paths and optional ID filtering. The branch snapshot persists paths and ordering. `server/test/vector-path-ops.test.ts` calls the AI FDE routes with complete operation paths, checks node order and updates, rejects incomplete ordering, checks Postgres ordering, and reads after deletion.

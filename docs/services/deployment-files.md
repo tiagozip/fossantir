@@ -1,0 +1,9 @@
+# deployment files
+
+`/foundry-container-service/api/deployments/{deploymentRid}/files` stores deployment-scoped file snapshots in postgres. On first access a snapshot is derived from the container repository branch; later edits stay isolated from the repository and other deployments. Reads and writes require access to the container.
+
+- `POST`, `GET`, and `DELETE /contents/{path}` write binary bytes, read them, and delete them. `doNotOverride=true` rejects an existing file. Paths are literal file names, including names such as `__proto__`; file bytes need not be UTF-8.
+- `GET /files?paths=...` returns a `files` map keyed by path (the client checks `response.files[path]` before fetching bytes); missing paths are omitted. It returns metadata for selected paths; `/files/list?regex=...` filters names. `code-files-in-data-directories` lists code under the client's `data-checkpoint/` and `data-tmp/` directories as well as the local `data/` prefix. `data-files-in-synchronous-checkpoint` lists non-code files outside the asynchronous checkpoint and temporary directories. These two support `limit` and numeric `pageToken`.
+- `POST /search/{path}` accepts `{query, caseSensitive?}` and returns line matches. `/move` and `/move-dry-run` accept `{moves:[{sourcePath,destinationPath}]}` and check all moves before applying them atomically.
+
+The bundle gives the routes and query names but not these response or move/search body shapes. The checkpoint listing currently represents the deployment snapshot, not a distinct checkpoint, because checkpoint persistence is not yet implemented. The test reads the persisted binary map before and after move/delete, proving that all ten listed `FilesService` operations share the deployment snapshot rather than returning request-derived shapes. An isolated traced router run verifies PostgreSQL work and 2xx responses for all ten operations.

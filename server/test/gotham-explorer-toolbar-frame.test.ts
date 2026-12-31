@@ -1,0 +1,79 @@
+import { expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+test("bounds long type names inside the exploration toolbar", async () => {
+	const root = `${import.meta.dir}/../..`;
+	const built = await Bun.build({ entrypoints: [`${import.meta.dir}/fixtures/explorer-detail.tsx`], target: "browser" });
+	expect(built.success).toBe(true);
+	const output = built.outputs.find((file) => file.path.endsWith(".js"));
+	if (!output) throw new Error("Missing Explorer build output");
+	const js = await output.text();
+	const fonts = [[400, "63597cf8ff61996a7b945498413fbf409d8eedf759d382cc67bedd370d7adb23"], [600, "a21d2ad8d5bb69e81d1f6fd0e3f84c27bd7bc5558ce6baadd520a913b26a9c11"], [700, "9853e7ee2f1807d61ea20cd49da857438509e4097c8e46cc417a79cd7ccb1885"]] as const;
+	const css = await Bun.file(`${root}/node_modules/@blueprintjs/core/lib/css/blueprint.css`).text() + await Bun.file(`${root}/web/gotham/gotham.css`).text() + fonts.map(([weight, hash]) => `@font-face{font-family:source-sans-pro;font-weight:${weight};src:url(/fonts/${hash}.woff2)}`).join("");
+	const title = "VeryLongObjectTypeName".repeat(14);
+	const type = { apiName: "people", displayName: title, pluralDisplayName: title, primaryKey: "id", titleProperty: "name", properties: { name: { dataType: { type: "string" } } } };
+	const server = Bun.serve({ port: 0, fetch: (request) => {
+		const path = new URL(request.url).pathname;
+		if (path === "/app.js") return new Response(js, { headers: { "content-type": "application/javascript" } });
+		if (path === "/app.css") return new Response(css, { headers: { "content-type": "text/css" } });
+		const font = fonts.find(([, hash]) => path === `/fonts/${hash}.woff2`);
+		if (font) return new Response(Bun.file(`${root}/bundles/frontend/${font[1]}.woff2`), { headers: { "content-type": "font/woff2" } });
+		if (path.endsWith("/objectTypes")) return Response.json({ data: [type] });
+		if (path.endsWith("/outgoingLinkTypes")) return Response.json({ data: [] });
+		if (path.includes("/objects/")) return Response.json({ data: [{ __apiName: "people", __primaryKey: "one", name: "Example" }], totalCount: "1" });
+		if (path.startsWith("/gotham/api/")) return Response.json({ data: [] });
+		return new Response('<html class="bp6-dark"><head><link rel="stylesheet" href="/app.css"></head><body class="bp6-dark"><div id="root" style="height:100vh"></div><script type="module" src="/app.js"></script></body></html>', { headers: { "content-type": "text/html" } });
+	} });
+	const browser = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+	try {
+		const page = await browser.newPage({ viewport: { width: 1161, height: 653 } });
+		await page.goto(`http://localhost:${server.port}/workspace/objectExplorer?type=people`);
+		expect(await page.evaluate(async () => {
+			await document.fonts.ready;
+			return Promise.all([400, 600, 700].map(async (weight) => (await document.fonts.load(`${weight} 14px source-sans-pro`)).length));
+		})).toEqual([1, 1, 1]);
+		await page.locator(".gx-table tbody tr").first().waitFor();
+		for (const width of [1161, 480]) {
+			await page.setViewportSize({ width, height: 653 });
+			const measurements = await page.locator(".gx-explorer .gx-toolbar").evaluate((bar) => {
+				const title = bar.querySelector(".gx-object-title");
+				const tag = bar.querySelector(".bp6-tag");
+				const commands = bar.querySelector(".gx-xp-commands");
+				if (!title || !tag || !commands) throw new Error("Missing toolbar content");
+				const name = title.getBoundingClientRect();
+				const count = tag.getBoundingClientRect();
+				const actions = commands.getBoundingClientRect();
+				return { scroll: bar.scrollWidth, client: bar.clientWidth, title: name.width, nameEnd: name.right, tagStart: count.left, commandsEnd: actions.right, top: bar.getBoundingClientRect().top, height: bar.clientHeight, scrollHeight: bar.scrollHeight, fullTitle: title.textContent, icon: title.querySelector("svg")?.getBoundingClientRect().width ?? 0 };
+			});
+			expect(measurements.fullTitle).toContain(title);
+			expect(measurements.title).toBeLessThanOrEqual(320);
+			expect(measurements.title).toBeGreaterThanOrEqual(24);
+			expect(measurements.icon).toBeGreaterThan(0);
+			expect(measurements.nameEnd).toBeLessThanOrEqual(measurements.tagStart);
+			expect(measurements.scroll).toBeLessThan(1150);
+			expect(measurements.scrollHeight).toBeLessThanOrEqual(measurements.height + 1);
+			expect(measurements.commandsEnd).toBeLessThan(1250);
+			const toolbar = page.locator(".gx-explorer .gx-toolbar");
+			const save = page.getByRole("button", { name: "Save as", exact: true });
+			await save.scrollIntoViewIfNeeded();
+			const toolbarBounds = await toolbar.boundingBox();
+			const saveBounds = await save.boundingBox();
+			if (!toolbarBounds || !saveBounds) throw new Error("Missing scrolled toolbar action");
+			expect(saveBounds.x).toBeGreaterThanOrEqual(toolbarBounds.x);
+			expect(saveBounds.x + saveBounds.width).toBeLessThanOrEqual(toolbarBounds.x + toolbarBounds.width);
+			await save.click();
+			expect(await page.getByRole("textbox", { name: "Exploration name" }).isVisible()).toBe(true);
+			const popover = page.locator(".gx-xp-save");
+			const menuBounds = await popover.boundingBox();
+			if (!menuBounds) throw new Error(`Missing Save as popover at ${width}px`);
+			expect(menuBounds.x).toBeGreaterThanOrEqual(0);
+			expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(width);
+			expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(653);
+			await page.keyboard.press("Escape");
+			await toolbar.evaluate((bar) => bar.scrollTo({ left: 0 }));
+		}
+	} finally {
+		await browser.close();
+		server.stop(true);
+	}
+}, 240_000);

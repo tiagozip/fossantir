@@ -1,0 +1,9 @@
+# Secure development spaces
+
+The 22 SecureDevelopmentSpaceService operations under `/ai-fde/api/spaces` use the existing PostgreSQL KV store. Legacy and current Apollo connection collections are separate, keyed by enrollment RID, host URI and space ID. They support create/upsert, configuration edits, environment assignment, scoped/global listing, viewing and deletion. The current DELETE bridge uses `hostUri` and `spaceId` query parameters; the legacy DELETE supplies a body.
+
+Publishing whitelist changes persist marketplace RIDs. Release authorization requires an existing Compass project, a matching connection and a whitelisted marketplace. Download authorization requires a matching connection that has not disabled downloads. Non-admin users cannot change connections or publishing policy. Namespace/project status reads the Compass resource hierarchy and persisted connections, reporting `CONNECTED` or `UNMANAGED`.
+
+The bundle provides operation names, methods and paths, but no captured success bodies or request consumers were found. Local requests use `hostUri`, `spaceId`, `environmentId`, `config`, `projectRid`, `marketplaceRid` and `enrollmentRid`. List responses contain `connections`, whitelist responses contain `marketplaceRids`, environment lookup returns `enrollmentRids`, and authorization returns `authorized` with a reason. External Apollo transport and remote releases are outside this local policy implementation.
+
+Tests: `server/test/secure-development-space.test.ts` writes and reads both connection types, edits config, reassigns environments, exercises whitelist-dependent authorization and deletion, and rejects non-admin mutation. It verifies that an Apollo config update is reflected in both view and list responses and is not visible in another enrollment's list. Traces show PostgreSQL work on all six connection operations in this coverage batch.

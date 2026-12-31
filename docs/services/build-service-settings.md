@@ -1,0 +1,3 @@
+# Build service settings
+
+`BuildServiceSettingsService` reads `POST /build2/api/settings/info`. `attributes` selects the returned fields: `MAX_JOB_ATTEMPS` maps to the bundle's `maxRunJobAttempts`, and `JOB_CHECK_FREQUENCY` to `jobCheckFrequency` (milliseconds). Local overrides live at `build2/settings` in the Postgres KV store. Defaults are one attempt and a 1000 ms check interval. `server/test/build-service-settings.test.ts` dispatches through the router, checks defaults against an empty configuration, changes persisted configuration twice, and checks attribute selection including unknown attributes and invalid payloads; successful traced calls read Postgres and compute filtered responses.

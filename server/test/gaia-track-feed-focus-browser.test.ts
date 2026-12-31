@@ -1,0 +1,66 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { chromium } from "playwright";
+
+test("automatic feed retry completion restores lost focus without stealing newer focus", async () => {
+	const scratch = mkdtempSync(join(tmpdir(), "track-feed-focus-"));
+	const browser = await chromium.launch();
+	try {
+		const component = resolve(import.meta.dir, "../../web/gotham/gaia-panels.tsx");
+		await Bun.write(join(scratch, "preview.tsx"), `import {useState} from "react";import {createRoot} from "react-dom/client";import {TracksPanel} from ${JSON.stringify(component)};const track={key:"fleet/5",id:"5",name:"Van 5",type:"Van",source:"Fleet",lon:5,lat:50,updatedAt:"",stale:true,properties:[]};const App=()=>{const [phase,setPhase]=useState("error");return <><button type="button" onClick={()=>setPhase("done")}>Background recover</button><button type="button" onClick={()=>{setPhase("loading");fetch("/refresh").then((r)=>setPhase(r.ok?"done":"error"));}}>Automatic refresh</button><TracksPanel tracks={[track]} loading={phase==="loading"} error={phase==="done"?undefined:"Feed unavailable"} onRetry={()=>{setPhase("loading");fetch("/refresh").then((r)=>setPhase(r.ok?"done":"error"));}} onClose={()=>{}} onLayers={()=>{}} onFollow={()=>{}} onCenter={()=>{}}/></>;};createRoot(document.getElementById("root")).render(<App/>);`);
+		symlinkSync(resolve(import.meta.dir, "../../node_modules"), join(scratch, "node_modules"));
+		const build = await Bun.build({ entrypoints: [join(scratch, "preview.tsx")], target: "browser", format: "iife", define: { "process.env.NODE_ENV": '"production"' } });
+		const js = await build.outputs.find((output) => output.path.endsWith(".js"))?.text();
+		if (!build.success || !js) throw new Error(build.logs.join("\n"));
+		const page = await browser.newPage();
+		await page.route("http://localhost/preview", (route) => route.fulfill({ contentType: "text/html", body: '<body><div id="root"></div><script src="/preview.js"></script></body>' }));
+		await page.route("http://localhost/preview.js", (route) => route.fulfill({ contentType: "text/javascript; charset=utf-8", body: js }));
+		await page.route("**/gotham/api/users/me/prefs", (route) => route.fulfill({ json: { trackIds: [] } }));
+		let completion = Promise.withResolvers<void>();
+		let failNext = false;
+		await page.route("http://localhost/refresh", async (route) => { await completion.promise; await route.fulfill({ status: failNext ? 503 : 200, json: {} }); });
+		await page.goto("http://localhost/preview");
+		await page.getByRole("button", { name: "Try again" }).focus();
+		await page.getByRole("button", { name: "Automatic refresh" }).evaluate((element: HTMLButtonElement) => element.click());
+		await page.getByText("Retrying updates").waitFor();
+		completion.resolve();
+		await page.getByRole("alert").waitFor({ state: "hidden" });
+		await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search tracks", undefined, { timeout: 2000 });
+		completion = Promise.withResolvers<void>();
+		await page.reload();
+		await page.getByRole("button", { name: "Try again" }).focus();
+		await page.keyboard.press("Enter");
+		await page.getByText("Retrying updates").waitFor();
+		completion.resolve();
+		await page.getByRole("alert").waitFor({ state: "hidden" });
+		await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search tracks", undefined, { timeout: 2000 });
+		expect(await page.getByText("Van 5", { exact: true }).count()).toBe(1);
+		completion = Promise.withResolvers<void>();
+		await page.reload();
+		await page.getByRole("button", { name: "Try again" }).click();
+		await page.getByText("Retrying updates").waitFor();
+		const close = page.getByRole("button", { name: "Close live tracks" });
+		await close.focus();
+		completion.resolve();
+		await page.getByRole("alert").waitFor({ state: "hidden" });
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		expect(await close.evaluate((element) => element === document.activeElement)).toBe(true);
+		completion = Promise.withResolvers<void>();
+		failNext = true;
+		await page.reload();
+		await page.getByRole("button", { name: "Try again" }).click();
+		await page.getByText("Retrying updates").waitFor();
+		completion.resolve();
+		await page.getByText("Retrying updates").waitFor({ state: "hidden" });
+		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+		await page.evaluate(() => (document.querySelector("button") as HTMLButtonElement).click());
+		await page.getByRole("alert").waitFor({ state: "hidden" });
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).not.toBe("Search tracks");
+	} finally {
+		await browser.close();
+		rmSync(scratch, { recursive: true, force: true });
+	}
+}, 240_000);

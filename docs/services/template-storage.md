@@ -1,0 +1,7 @@
+# template storage
+
+Base: `/codex-hub/api`. All seven TemplateStorageService operations reuse the existing postgres-backed Codex template map, not the Foundry deployment-template store. The generated bridge sends a create request with `objectTypeRid`, version registration with `{parameterizedNode, outputType}`, specification reads with `{templateRid, templateVersion?}`, and batch reads with `{templateRids}`. There is no captured response for these operations.
+
+Creation returns a template RID; registration and deletion return 204. Metadata includes versions and latestVersion. Legacy specification reads return the registered spec; v2 wraps it in `versionedCodexTemplate` with `objectTypeRid`. Omitted versions select the latest registration, explicit versions remain immutable, and unknown templates or versions return 404. Invalid batch RID lists return 400 rather than throwing.
+
+`server/test/template-storage.test.ts` dispatches every operation, checks persisted versions directly in postgres, verifies that batch metadata matches single-resource metadata and that v2 returns the complete versioned specification, rejects duplicate versions and malformed batch requests, and verifies deletion. An additional two-template test registers the same version under different template identities, checks distinct specifications and metadata, and proves deleting one does not remove the other. Traces record PostgreSQL writes for creation, registration and deletion, and reads from the shared Codex map for both specification and metadata routes.

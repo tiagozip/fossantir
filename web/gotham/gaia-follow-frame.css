@@ -1,0 +1,72 @@
+.gx-map-area > .gaia-follow {
+	position: absolute;
+	z-index: 4;
+	left: 50%;
+	top: 8px;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	width: max-content;
+	max-width: calc(100% - 16px);
+	padding: 4px 8px;
+	border-radius: 3px;
+	background: #282e35;
+	color: #f6f7f9;
+	box-shadow: 0 1px 4px #0008;
+}
+.gx-gaia[data-following="true"] .gx-map-area::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 3px solid #4284e6;
+	pointer-events: none;
+}
+.gx-gaia[data-following="true"] .gaia-follow {
+	top: 0;
+	background: #2963cc;
+	border-radius: 0 0 3px 3px;
+}
+.gaia-follow output { min-width: 0; overflow-wrap: anywhere; }
+.gaia-follow button, .gaia-follow input, .gaia-follow select {
+	min-height: 28px;
+	border: 1px solid #59636d;
+	border-radius: 3px;
+	padding: 2px 6px;
+	background: #252a31;
+	color: inherit;
+	font: inherit;
+}
+.gx-gaia[data-following="true"] .gaia-follow button { background: transparent; border-color: currentColor; }
+.gaia-follow button:not(:disabled):hover { background: #39434d; }
+.gaia-follow :disabled { opacity: 0.6; }
+.gaia-follow :focus-visible { outline: 2px solid #8abbff; outline-offset: 1px; }
+.gaia-follow input, .gaia-follow select { width: 10em; max-width: 100%; min-width: 0; }
+.gx-follow-selection { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); overflow-wrap: anywhere; background: #282e35; color: #fff; padding: 6px 10px; }
+.gx-follow-cursor { pointer-events: none; }
+.gx-follow-cursor path { fill: #2bdfce; }
+.gx-follow-cursor-label {
+	display: inline-block;
+	box-sizing: border-box;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	padding: 0 4px;
+	background: #2bdfce;
+	color: #102031;
+	font-size: 11px;
+	line-height: 16px;
+}
+@media (forced-colors: active) {
+	.gx-gaia[data-following="true"] .gx-map-area::after { border-color: Highlight; }
+	.gx-gaia[data-following="true"] .gaia-follow { background: Canvas; }
+	.gx-map-area > .gaia-follow, .gx-follow-selection { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+	.gx-gaia[data-following="true"] .gaia-follow button, .gaia-follow button, .gaia-follow input, .gaia-follow select { background: Canvas; color: CanvasText; border-color: ButtonText; }
+	.gaia-follow :disabled { color: GrayText; opacity: 1; }
+	.gaia-follow :focus-visible { outline-color: Highlight; }
+	.gx-follow-cursor path { fill: Highlight; stroke: CanvasText; }
+	.gx-follow-cursor-label { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}

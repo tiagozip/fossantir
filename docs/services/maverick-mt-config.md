@@ -1,0 +1,5 @@
+# Maverick application configuration
+
+`/ai-fde/api/application/configs/custom/appconfig-maverick-mt-config` uses the shared app-config revision store. Documents are scoped by organization, versioned, and protected from stale writes. The legacy GET routes use the local organization. List and history responses paginate; full listing includes content. Reset removes the document's revisions, and marketplace import writes a revision from its payload.
+
+`server/test/ai-fde-maverick-config.test.ts` exercises all fourteen bridge operations: two versioned reads, both history routes, listing and full listing, scoped load, schema and scope, write/import/reset, and both validation paths. It checks revision history, stale-write rejection, scoped isolation, schema changes after import, non-admin reset denial and object validation. No captured Maverick schema or marketplace payload exists in the corpus. The local schema describes the keys present in current documents, and validation accepts JSON objects. The import and reset request and response shapes are inferred and may need reconciliation against captures.

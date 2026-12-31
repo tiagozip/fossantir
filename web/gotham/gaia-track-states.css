@@ -1,0 +1,142 @@
+.gx-track-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-height: 180px;
+	padding: 32px 24px;
+	color: #abb3bf;
+	text-align: center;
+	font-size: 12px;
+}
+
+@media (max-width: 280px) {
+	.gx-track-state {
+		padding-inline: 8px;
+	}
+}
+
+.gx-track-state strong {
+	color: #f6f7f9;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.gx-track-state p {
+	max-width: 260px;
+	margin: 0;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.gx-track-prefs-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	padding: 8px 12px;
+	background: #43351c;
+	color: #ffd48a;
+	font-size: 12px;
+}
+
+.gx-track-feed-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	padding: 10px 12px;
+	background: #43351c;
+	color: #ffd48a;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.gx-track-feed-notice strong {
+	flex-basis: 100%;
+}
+
+.gx-track-feed-busy {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-end;
+	height: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.gx-track-feed-badge {
+	display: inline-flex;
+	align-items: center;
+	margin-top: 2px;
+	padding: 3px;
+	border-radius: 3px;
+	background: #1d2126;
+	color: #abb3bf;
+}
+
+.gx-track-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.gx-track-state-error strong {
+	color: #fbb360;
+}
+
+.gx-track-panel .gx-track-card:hover {
+	background: #2f343c;
+}
+
+.gx-track-panel .gx-track-card:focus-within {
+	box-shadow: inset 0 0 0 1px #8abbff;
+}
+
+.gx-track-panel .gx-track-card.gx-track-card-selected,
+.gx-track-panel .gx-track-context[data-following="true"] .gx-track-card {
+	background: #213b59;
+	box-shadow: inset 3px 0 #4c90f0;
+}
+
+.gx-track-panel .gx-track-card-selected:focus-within,
+.gx-track-panel .gx-track-context[data-following="true"] .gx-track-card:focus-within {
+	box-shadow: inset 3px 0 #4c90f0, inset 0 0 0 1px #8abbff;
+}
+
+.gx-track-state .bp6-button:focus-visible,
+.gx-track-panel button:focus-visible,
+.gx-track-panel input:focus-visible {
+	outline: 2px solid #8abbff;
+	outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+	.gx-track-panel .gx-track-card-selected {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	.gx-track-panel button:is([aria-pressed="true"], [aria-expanded="true"]):not(:focus-visible) {
+		outline: 1px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gx-track-state .bp6-spinner-animation,
+	.gx-track-feed-busy .bp6-spinner-animation {
+		animation-duration: 2s;
+	}
+
+	.gx-track-feed-busy .bp6-spinner-animation {
+		animation: none;
+	}
+}

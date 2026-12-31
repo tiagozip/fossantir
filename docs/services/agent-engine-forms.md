@@ -1,0 +1,3 @@
+# agent engine form definitions
+
+Four `FormsDefinitionsServiceV1` routes are advertised by the client under `/agent-engine/api/definitions/v1`: update definition, read one version, update origin and update version name. They delegate to the existing `/fforms-server/api` forms definition handler, preserving the same validation, access checks, versioned form data and PostgreSQL-backed store. The client body for updates contains `sheetConfig`, `origin` or `versionName`; the GET response has `locator`, `resourceMetadata` and `definition` including sheet and metadata. No API capture exists for this alternate endpoint prefix.

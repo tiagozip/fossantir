@@ -1,0 +1,3 @@
+# Agent builder transformations
+
+`PUT /ai-fde/api/agent/transformations/all` returns the existing Logic transform and model catalogs plus the agent-creation transform. Model definitions reflect configured providers. `POST /agent/transformations/external-transforms` resolves identifiers against the shared published-function registry or built-in transforms and reports unknown or unavailable function versions as error details. The catalog and result envelope follow client bundle usage; no captured response exists. The local create-agent definition and external function argument contracts are partial.

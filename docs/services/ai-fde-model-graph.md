@@ -1,0 +1,3 @@
+# ModelGraphService on ai-fde
+
+`POST /ai-fde/api/model-graph/temporary` validates `{nodes, edges}` and saves the graph to the existing Vertex model-graph sqlite store. It returns a graph RID; `GET /ai-fde/api/model-graph/{rid}` reads the saved definition. Both paths are aliases of `/opus-server/api/model-graph` and share its storage. `GET /ai-fde/api/model-graph/scenario/run/{scenarioRunRid}` resolves the graph attached to a persisted scenario run from the same Vertex store; `server/test/vertex-scenarios.test.ts` creates a graph and run and checks the returned nodes and edges. Temporary graph expiration is not implemented.

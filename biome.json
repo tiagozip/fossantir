@@ -1,0 +1,38 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.3.6/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!bundles",
+			"!har",
+			"!dist",
+			"!server/captured",
+			"!server/data",
+			"!server/shells",
+			"!web/gotham/earth3d/rocktree-decoder.js"
+		]
+	},
+	"formatter": { "enabled": false },
+	"assist": { "enabled": false },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"style": {
+				"useConst": "error",
+				"useTemplate": "error",
+				"noUselessElse": "error",
+				"useNumberNamespace": "error"
+			},
+			"complexity": {
+				"useOptionalChain": "error"
+			},
+			"suspicious": {
+				"noGlobalIsNan": "error",
+				"noGlobalIsFinite": "error"
+			}
+		}
+	}
+}

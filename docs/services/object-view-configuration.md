@@ -1,0 +1,11 @@
+# object view configuration v7 and v8
+
+`server/services/object-view-editor.ts` handles `/hubble-server/api/object-views` before the broader Hubble service. Configuration history, descriptions and publish metadata share the existing PostgreSQL `object-view/state` store.
+
+`server/test/object-view-configuration-operations.test.ts` verifies v7 ID/RID store, description and publish mutations, v8 ID store/description/publish and RID description mutations with version readback.
+
+V8 `PUT /object-views/v8/configuration/{objectTypeRid}/rebase/{branchRid}` accepts `{config, expectedVersionOnMain}`. It checks the main version, appends the supplied resolved configuration to the target branch, records the main parent version, and returns `{version}`. Tests also advance main, reject a stale rebase with 409, and read both histories back to prove the failed request did not mutate the branch. Invalid configuration, including null entries in configuration arrays, returns 400. Rebasing onto `main` is rejected to preserve the main history; the branch RID in the path is URL-decoded. Router tests prove rejected requests leave both histories intact and successful rebase traces include PostgreSQL activity. A second branch starts its own version history even after the first branch has been rebased twice. This is a client-resolved rebase, not an automatic conflict resolution engine.
+
+`server/test/object-view-editor.test.ts` exercises the complete v8 ID, RID, v2 and v3 lifecycle through full Conjure paths: store, manifest paging/filtering, version loads, descriptions, publication, latest-version lookup, rebase and workshop-module creation. Workshop modules are scoped to their object view and branch; `managed-modules-on-branch` derives its result from persisted module scope and configuration references rather than returning every module.
+
+`load-config` on main answers the newest published version, and `load-latest-saved-config` answers the newest saved one, which is what the editor starts from. On a branch both answer the newest branch save. An unknown version is a 404, because the client falls back to main on that error. Writes hold an advisory lock, since every history lives in one kv value.

@@ -1,0 +1,7 @@
+# issue config
+
+`IssueConfigService` is served under `/issues/api/config`. Support configurations are persisted in Postgres KV and can be created, updated, listed and filtered. Issue config and configV2 resolution use the existing issue store's support type and organization associations among enabled configs, falling back to the first enabled config. User permissions derive from config existence and its optional editor IDs for the active caller (`currentUser`). User support teams and issue-creation redirects derive from enabled configs, and status automation updates the same stored config by `configRid` or `supportTeamRid`.
+
+The client corpus supplies the operation paths but no captured success bodies, so list responses expose both `values` and named compatibility fields. Explicit empty config RID filters match nothing; `/support/all` paginates by `pageSize` and `pageToken` after filtering; creating a config with an existing RID replaces it. Unknown issue and configuration IDs use Conjure 404 envelopes. Concurrent read-modify-write requests against the KV list are not atomic.
+
+The r17 recheck exercises all nine operations in `server/test/issue-config.test.ts` and traces each as successful Postgres work, including disabled-team filtering and persisted status automation. `server/test/issue-config-routing.test.ts` verifies that the actual router serves configuration writes, filtered lists, redirects and issue resolution. The operation inventory predates these handlers and needs regeneration.

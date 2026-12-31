@@ -1,0 +1,58 @@
+import { expect, test } from "bun:test";
+import { pg } from "../db";
+import { commitToBranch } from "../lib/code-repo";
+import { currentUser } from "../lib/current-user";
+import { resources } from "../lib/store";
+import guardian from "../services/guardian-task-management";
+import repositories from "../services/guardian-managed-repository";
+import pulls from "../services/guardian-pull-requests";
+
+const call = async (service: typeof guardian | typeof repositories | typeof pulls, method: string, suffix: string, input: unknown = {}) => {
+	const url = new URL(`http://localhost/ai-fde/api${suffix}`);
+	const response = await service.handle({ req: new Request(url), url, path: url.pathname, method, body: async () => input });
+	if (!response) throw new Error(`unhandled ${suffix}`);
+	return response;
+};
+
+test("guardian applies repository commits, filters task history and previews authorized pull requests", async () => {
+	const repositoryRid = `ri.stemma.main.repository.${crypto.randomUUID()}`;
+	const pullRequestRid = `ri.stemma.main.pull-request.${crypto.randomUUID()}`;
+	const now = new Date().toISOString();
+	resources.push({ rid: repositoryRid, name: "Guardian", type: "code-repository", parent: null, createdBy: currentUser().id, createdAt: now, updatedAt: now });
+	const first = await commitToBranch(repositoryRid, "master", "first", new Map([["config/check.yml", "enabled: true"]]));
+	await call(repositories, "POST", "/repositories/register", { repositoryRid, taskTypes: ["SCHEDULE"] });
+	const firstId = await (await call(guardian, "POST", "/tasks/applyAllGroups", repositoryRid)).json() as string;
+	const firstStatus = await (await call(guardian, "GET", `/tasks/${firstId}/status`)).json();
+	expect(firstStatus).toMatchObject({ repositoryRid, commit: first.hash, status: "SUCCESS", types: ["SCHEDULE"] });
+	expect((await (await call(guardian, "GET", `/tasks/${firstId}`)).json()).taskId).toBe(firstId);
+	expect((await (await call(guardian, "GET", `/tasks/${firstId}/status/format/print`)).json()).formattedResults.SCHEDULE).toContain("1 added");
+	expect((await (await call(guardian, "GET", `/tasks/${firstId}/format/print`)).json()).formattedResults.SCHEDULE).toContain("config/check.yml");
+	expect((await call(guardian, "GET", "/tasks/unknown/status")).status).toBe(404);
+	expect((await call(guardian, "POST", "/tasks/applyAllGroups", "unknown")).status).toBe(404);
+	expect((await call(guardian, "POST", `/tasks/${repositoryRid}`, { pageSize: 0 })).status).toBe(400);
+	const second = await commitToBranch(repositoryRid, "master", "change", new Map([["config/check.yml", "enabled: false"], ["config/new.yml", "new: true"]]));
+	const secondId = await (await call(guardian, "POST", "/tasks/forceApplyAllGroups", repositoryRid)).json() as string;
+	const formatted = await (await call(guardian, "GET", `/tasks/${secondId}/status/format/print`)).json();
+	expect(formatted.formattedResults.SCHEDULE).toContain("1 added, 1 modified");
+	expect(formatted.task.force).toBe(true);
+	const [applied] = await pg`select value from kv where namespace = 'guardian-applied-groups' and key = ${JSON.stringify([repositoryRid, "master", "SCHEDULE"])}`;
+	expect(applied.value).toMatchObject({ commit: second.hash, files: { "config/check.yml": "enabled: false", "config/new.yml": "new: true" } });
+	const listed = await (await call(guardian, "POST", `/tasks/${repositoryRid}`, { filter: { taskType: ["SCHEDULE"], status: ["SUCCESS"], isPreview: false }, pageSize: 1 })).json();
+	expect(listed.tasks[0].asyncTaskMetadataV1.taskId).toBe(secondId);
+	expect(listed.nextPageToken).toBe("1");
+	const later = await (await call(guardian, "POST", `/tasks/${repositoryRid}`, { pageToken: listed.nextPageToken, pageSize: 1 })).json();
+	expect(later.tasks[0].asyncTaskMetadataV1.taskId).toBe(firstId);
+	expect(await (await call(guardian, "GET", `/tasks/${repositoryRid}/committed/master/${second.hash}/all`)).json()).toEqual([secondId]);
+	expect(await (await call(guardian, "GET", `/tasks/${repositoryRid}/pullRequest/${pullRequestRid}`)).json()).toBeNull();
+	await pg`insert into stemma_pull_requests (rid, base_repository_rid, base_branch_name, head_repository_rid, head_commitish, title, description, status, created_by) values (${pullRequestRid}, ${repositoryRid}, 'master', ${repositoryRid}, ${second.hash}, 'Review', '', 'OPEN', ${currentUser().id})`;
+	expect((await call(pulls, "POST", `/pull-request/${repositoryRid}/${pullRequestRid}/authorize`, { commit: second.hash })).status).toBe(200);
+	const preview = await (await call(guardian, "GET", `/tasks/${repositoryRid}/pullRequest/${pullRequestRid}`)).json();
+	expect((await (await call(guardian, "GET", `/tasks/${preview}/status/format/print`)).json()).task.isPreview).toBe(true);
+	expect(await (await call(guardian, "GET", `/tasks/${repositoryRid}/pullRequest/${pullRequestRid}`)).json()).toBe(preview);
+	expect((await (await call(guardian, "POST", `/tasks/${repositoryRid}`, { filter: { isPreview: true } })).json()).tasks).toHaveLength(1);
+	expect((await (await call(guardian, "POST", `/tasks/${repositoryRid}`, { filter: { taskType: ["DATA_HEALTH"] } })).json()).tasks).toHaveLength(0);
+	await pg`update stemma_pull_requests set head_commitish = 'changed' where rid = ${pullRequestRid}`;
+	expect(await (await call(guardian, "GET", `/tasks/${repositoryRid}/pullRequest/${pullRequestRid}`)).json()).toBeNull();
+	const [afterPreview] = await pg`select value from kv where namespace = 'guardian-applied-groups' and key = ${JSON.stringify([repositoryRid, "master", "SCHEDULE"])}`;
+	expect(afterPreview.value).toEqual(applied.value);
+});

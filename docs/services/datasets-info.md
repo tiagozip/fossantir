@@ -1,0 +1,3 @@
+# Dataset impact for code repositories
+
+The four `/code/api/datasets-info` POST operations scan the repository's HEAD transform declarations for `Output(...)` dataset RIDs or paths. `repository-outputs` and `directly-affected-datasets` return those outputs in `{datasets: string[]}`. The downstream endpoints use the shared dataset lineage graph: `immediate-downstream-datasets` returns one-hop datasets and `affected-intermediate-datasets` returns all reachable downstream datasets, excluding the roots. An optional `datasetRid` or `datasetRids` supplies alternate roots. Response shape and the precise definition of intermediate impact are inferred; branch-specific and uncommitted work state are not yet handled.

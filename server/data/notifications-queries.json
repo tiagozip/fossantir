@@ -1,0 +1,6 @@
+{
+	"a34f29bdf57e854c2e28b557e833bb9f508825204c4e7e411ba51e2f638e409f:AcknowledgeNotificationMutation": "mutation AcknowledgeNotificationMutation($notificationIds: [String!]!) {\n  acknowledgeNotificationsV2(ids: $notificationIds) {\n    acknowledged\n    _id\n  }\n}",
+	"bbe188bbc98e48549865b40ce8675105980515ceca3d719b0a6b05752e8eed90:NotificationsPopoverQuery": "query NotificationsPopoverQuery {\n  notifications(pageSize: 20) {\n    values {\n      ...NotificationListUserNotification\n      _id\n    }\n  }\n}",
+	"ce373efad86cef7dbc0fa93eae3ce95c79e617a4cb606794b5947a881a5ef4a0:NotificationsPageQuery": "query NotificationsPageQuery {\n  organizations {\n    permissions {\n      canManageAnnouncements\n      _id\n    }\n    _id\n  }\n}",
+	"ce373efad86cef7dbc0fa93eae3ce95c79e617a4cb606794b5947a881a5ef4a0:NotificationsQuery": "query NotificationsQuery($pageToken: String, $types: [NotificationType!]!) {\n  notifications(filter: {types: $types}, pageSize: 20, pageToken: $pageToken) {\n    nextPageToken\n    values {\n      ...NotificationPageListUserNotification\n      _id\n    }\n  }\n}"
+}

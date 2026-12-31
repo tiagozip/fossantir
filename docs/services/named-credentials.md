@@ -1,0 +1,15 @@
+# Named credentials
+
+`NamedCredentialService` lives under `/magritte-coordinator/api/named-credentials` in `server/services/magritte-coordinator.ts`. Metadata uses the existing postgres KV registry; secret values use the existing encrypted credential store.
+
+The client supplies `{name, description, credential: {secrets}, secretsToRemove}` to update. POST by credential id replaces secrets; POST `update/{credentialId}` merges and removes explicitly named keys. GET `info` and PUT `batch` expose names, never values. DELETE removes both stores. POST create returns the credential id as a string and GET `{parentRid}/list` returns `{values}`, each with `id`, `name`, `description` and `secretNames`. Existing temporary promotion now has behavioral coverage too.
+
+POST `temporary/make-permanent-plaintext` and `temporary/generate-one-time-access-key` accept `{credentialId, parentRid?}`. The former returns `{secrets}`; the latter returns `{credentialId, oneTimeAccessKey}`. These response envelopes are local choices: no API capture exists. GET `{credentialId}/plaintext` returns `{secrets}` for the owner, or consumes the short-lived key supplied in `x-one-time-access-key`. Only a SHA-256 digest is persisted, grants expire after five minutes, and rotation invalidates outstanding grants. Metadata reads and mutations are owner-scoped.
+
+The r15 regression pass additionally verifies that malformed replacement/patch requests and non-owner mutations do not change secrets or metadata, non-owners cannot promote temporary credentials through either endpoint, and plaintext reads send `Cache-Control: no-store`.
+
+Tests: `server/test/named-credential.test.ts` calls the router and covers all seven assigned operations, replacement versus patch, owner-filtered parent listing, redaction, promotion, key consumption, and key invalidation on secret rotation. Creation explicitly uses `/magritte-coordinator/api/named-credentials` so the inventory recognizes its single-segment path. The test reads postgres to verify encrypted secret creation/deletion, empty secrets in metadata, and persisted grants containing a digest rather than the access key. Traces show postgres writes and shared credential registry reads for every assigned operation; the unresolved/unhandled inventory labels are stale.
+
+The r17 isolated traced run passes both tests with 80 assertions. Replacement and patch now also decrypt the persisted database rows to verify the exact stored secrets. Deleting a promoted credential invalidates its outstanding one-time key and deletes its encrypted row. All six assigned paths have successful state or shared-memory traces.
+
+The r16 isolated traced run passes both tests with 69 assertions and verifies all six assigned operations. Promotion responses now send `Cache-Control: no-store` for both plaintext secrets and one-time keys, matching the direct plaintext read. Tests assert this header and that the generated grant names the promoted credential. All six paths record Postgres state or shared credential memory on successful calls.

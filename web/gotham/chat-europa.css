@@ -1,0 +1,98 @@
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-menubar {
+	height: 23px;
+	background: #292a2f;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-main {
+	background: #101116;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-side {
+	width: 274px;
+	min-width: 274px;
+	max-width: 274px;
+	background: #242830;
+	border-right-color: #101114;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-side-head {
+	height: 45px;
+	padding-left: 10px;
+	background: #242830;
+	font-size: 14px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-search {
+	margin: 7px 10px 5px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-search .bp6-input {
+	height: 28px;
+	background: #16171c;
+	line-height: 28px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-room {
+	background: #101116;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-head {
+	height: 46px;
+	background: #16171c;
+	border-bottom-color: #292a2f;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-stream {
+	background: #101116;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-room > .gx-ch-composer {
+	padding: 8px 21px 12px 22px;
+	background: #101116;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-room > .gx-ch-composer textarea.bp6-input {
+	min-height: 47px;
+	padding-top: 13px;
+	padding-bottom: 14px;
+	background: #101116;
+}
+
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-panel {
+	background: #101116;
+	border-left-color: #292a2f;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-panel-head {
+	height: 46px;
+	border-bottom-color: #292a2f;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-section {
+	margin-top: 3px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-section-head {
+	height: 24px;
+	padding-left: 10px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-row {
+	height: 40px;
+	padding-left: 13px;
+}
+
+@media (max-width: 700px) {
+	html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-side {
+		width: clamp(112px, 30%, 220px);
+		min-width: 0;
+		max-width: none;
+	}
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-side-head {
+		border-bottom: 1px solid CanvasText;
+	}
+}

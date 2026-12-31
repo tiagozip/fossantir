@@ -1,0 +1,2209 @@
+{
+  "rows": [
+    {
+      "id": "first-admin-setup",
+      "area": "auth and admin",
+      "name": "Create the first admin on a fresh instance and sign in with a password, getting the same identity in every app",
+      "kind": "extension",
+      "tests": [
+        "server/test/auth.test.ts::create the first admin through setup, and only once",
+        "server/test/auth.test.ts::sign in with a password and get the real user everywhere"
+      ]
+    },
+    {
+      "id": "password-login-hardening",
+      "area": "auth and admin",
+      "name": "Wrong passwords are rejected and rate limited per username, and logging out ends the session",
+      "kind": "foundry",
+      "tests": [
+        "server/test/auth.test.ts::reject wrong passwords and rate limit per username",
+        "server/test/auth.test.ts::log out ends the session"
+      ]
+    },
+    {
+      "id": "oidc-sso",
+      "area": "auth and admin",
+      "name": "Sign in through an external OIDC identity provider with PKCE and have mapped groups synced on every sign-in",
+      "kind": "foundry",
+      "tests": [
+        "server/test/auth.test.ts::sign in through an oidc provider with pkce against a mock issuer",
+        "server/test/auth.test.ts::sync mapped oidc groups on every sign-in"
+      ]
+    },
+    {
+      "id": "saml-sso",
+      "area": "auth and admin",
+      "name": "Sign in through a SAML 2.0 identity provider",
+      "kind": "foundry",
+      "tests": [
+        "server/test/saml-sso.test.ts::sign in through a SAML identity provider with a signed assertion"
+      ]
+    },
+    {
+      "id": "scim-provisioning",
+      "area": "auth and admin",
+      "name": "Provision and deprovision users and groups from an identity provider over SCIM",
+      "kind": "foundry",
+      "tests": [
+        "server/test/scim-provider-live.test.ts::scim settings persist, isolate providers, rotate tokens and require an admin",
+        "server/test/scim-provisioning.test.ts::SCIM provisions, updates and deprovisions users and groups"
+      ]
+    },
+    {
+      "id": "totp-2fa",
+      "area": "auth and admin",
+      "name": "Enroll in TOTP two-factor auth, verify codes, use single-use recovery codes and get blocked after repeated failures",
+      "kind": "foundry",
+      "tests": [
+        "server/test/twofa-totp.test.ts::twofamanager service > enroll, confirm, verify and replay rejection",
+        "server/test/twofa-totp.test.ts::twofamanager service > recovery codes are single use",
+        "server/test/twofa-totp.test.ts::twofamanager service > five failed codes block the user until an admin unblocks"
+      ]
+    },
+    {
+      "id": "personal-tokens",
+      "area": "auth and admin",
+      "name": "Create a personal API token, call services with it, then disable, re-enable and revoke it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/auth-bearer.test.ts::honor personal token creation, disabling, enabling and revocation across services"
+      ]
+    },
+    {
+      "id": "user-lifecycle",
+      "area": "auth and admin",
+      "name": "An admin disables a user and their live sessions stop working",
+      "kind": "foundry",
+      "tests": [
+        "server/test/auth.test.ts::disabling a user ends their sessions"
+      ]
+    },
+    {
+      "id": "group-admin",
+      "area": "auth and admin",
+      "name": "Create, rename and preregister groups and users, and manage members, managers and attributes",
+      "kind": "foundry",
+      "tests": [
+        "server/test/native-admin.test.ts::native group administration creates, renames and preregisters",
+        "server/test/native-admin.test.ts::group detail panels persist bulk members, contact details, expirations and attributes",
+        "server/test/native-admin.test.ts::group managers persist through modifyGroupManagers"
+      ]
+    },
+    {
+      "id": "org-roles",
+      "area": "auth and admin",
+      "name": "Grant fine-grained organization roles to users and groups and have the scoped permissions enforced",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multipass-directory.test.ts::fine-grained organization roles can be granted to users and groups and enforce scoped permissions"
+      ]
+    },
+    {
+      "id": "admin-gating",
+      "area": "auth and admin",
+      "name": "Non-admins are refused admin apps and APIs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/auth.test.ts::non-admins get 403 on admin apps and apis"
+      ]
+    },
+    {
+      "id": "reauth-checkpoints",
+      "area": "auth and admin",
+      "name": "Sensitive operations demand reauthentication, which completes after a password check and locks after repeated failures",
+      "kind": "foundry",
+      "tests": [
+        "server/services/checkpoints.test.ts::reauthentication completes after password verification and for passkey-only accounts",
+        "server/services/checkpoints.test.ts::repeated wrong passwords lock reauthentication"
+      ]
+    },
+    {
+      "id": "control-panel-org",
+      "area": "auth and admin",
+      "name": "Configure guest access, administrators and organization details in Control Panel and have them persist",
+      "kind": "foundry",
+      "tests": [
+        "server/test/control-panel-contracts.test.ts::guest access and administrators persist and require an admin",
+        "server/test/control-panel-contracts.test.ts::organization description updates persist into metadata"
+      ]
+    },
+    {
+      "id": "per-user-state",
+      "area": "auth and admin",
+      "name": "Each user keeps their own preferences, recents and identity across apps",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multi-user.test.ts::workspace isolates preferences and recently-viewed history per user",
+        "server/test/multi-user.test.ts::multipass and graphql-gateway report each user's own identity"
+      ]
+    },
+    {
+      "id": "email-invites",
+      "area": "auth and admin",
+      "name": "Invite a new user by email and have them set a password from the link",
+      "kind": "foundry",
+      "tests": [
+        "server/test/email-invites.test.ts::email invitation delivers a one-time link and sets a password"
+      ]
+    },
+    {
+      "id": "folders",
+      "area": "compass and resources",
+      "name": "Create folders in the Compass tree and see them listed under their parent",
+      "kind": "foundry",
+      "tests": [
+        "server/services/compass.test.ts::folder creation updates the shared tree and rejects invalid writes"
+      ]
+    },
+    {
+      "id": "projects",
+      "area": "compass and resources",
+      "name": "Create a project from a template and attach collections, tags, roles, web links and references",
+      "kind": "foundry",
+      "tests": [
+        "server/services/compass.test.ts::project creation, collections, tags, roles, web links, and references work end-to-end"
+      ]
+    },
+    {
+      "id": "compass-persistence",
+      "area": "compass and resources",
+      "name": "The Compass tree survives a server restart",
+      "kind": "foundry",
+      "tests": [
+        "server/test/compass-persistence.test.ts::compass tree survives a server restart"
+      ]
+    },
+    {
+      "id": "share-links",
+      "area": "compass and resources",
+      "name": "Create a share link for a resource, update it and follow it to the resource",
+      "kind": "foundry",
+      "tests": [
+        "server/test/share-link-service.test.ts::creates, persists, updates, lists and redirects share links"
+      ]
+    },
+    {
+      "id": "project-deletion",
+      "area": "compass and resources",
+      "name": "Delete a project and everything under it through a deletion context",
+      "kind": "foundry",
+      "tests": [
+        "server/test/deletion-coordinator.test.ts::POST /deletion-coordinator/api/deletion-contexts/{rid}/start removes the target project and descendants",
+        "server/test/deletion-coordinator.test.ts::deletion contexts persist to the kv store across restarts"
+      ]
+    },
+    {
+      "id": "trash-restore",
+      "area": "compass and resources",
+      "name": "Move a resource to the trash and restore it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/vertex-compass.test.ts::vertex graphs move and trash through compass"
+      ]
+    },
+    {
+      "id": "move-rename",
+      "area": "compass and resources",
+      "name": "Move and rename resources across folders and projects with permissions following the new location",
+      "kind": "foundry",
+      "tests": [
+        "server/test/compass-move-rename.test.ts::moving and renaming a folder changes descendant paths and inherited project permissions"
+      ]
+    },
+    {
+      "id": "search",
+      "area": "compass and resources",
+      "name": "Search resources by text across the platform and open the results",
+      "kind": "foundry",
+      "tests": [
+        "server/test/foundry-search.test.ts::CompassSearchService > searchAndGetRids returns matching resourceRids and highlights"
+      ]
+    },
+    {
+      "id": "file-upload",
+      "area": "compass and resources",
+      "name": "Upload an arbitrary file into a folder and open it in the preview app",
+      "kind": "foundry",
+      "tests": [
+        "server/services/blobster.test.ts::a compass upload to /salt without a rid creates a typed file the preview app can open"
+      ]
+    },
+    {
+      "id": "comments",
+      "area": "compass and resources",
+      "name": "Comment on a resource and have other viewers receive creates, edits, reactions and deletes live",
+      "kind": "foundry",
+      "tests": [
+        "server/test/comments.test.ts::websocket subscribers receive create, update, reaction and delete events"
+      ]
+    },
+    {
+      "id": "notifications",
+      "area": "compass and resources",
+      "name": "Receive notifications live and track read state per user",
+      "kind": "foundry",
+      "tests": [
+        "server/test/notifications.test.ts::notification subscription delivers live over sse",
+        "server/test/notifications.test.ts::notifications persistence and counting"
+      ]
+    },
+    {
+      "id": "favorites-recents",
+      "area": "compass and resources",
+      "name": "Favorite resources and see recents and search history kept per user",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multi-user.test.ts::compass and graphql-gateway isolate favorites, recents, search history, and subscriptions per user"
+      ]
+    },
+    {
+      "id": "issues",
+      "area": "compass and resources",
+      "name": "File issues against resources, tag, comment on and search them",
+      "kind": "foundry",
+      "tests": [
+        "server/test/issues.test.ts::issues persist and expose Conjure IssueService fields",
+        "server/test/issues.test.ts::search service filters, sorts and aggregates issues",
+        "server/test/issues.test.ts::issues comments service creates, pages, updates and deletes comments"
+      ]
+    },
+    {
+      "id": "usage-accounts",
+      "area": "compass and resources",
+      "name": "Create usage accounts in Resource Management and assign projects to them",
+      "kind": "foundry",
+      "tests": [
+        "server/test/resource-management.test.ts::usage accounts v2 creates, assigns, updates and deletes local accounts"
+      ]
+    },
+    {
+      "id": "compute-usage-metering",
+      "area": "compass and resources",
+      "name": "See real compute and storage usage per project in Resource Management",
+      "kind": "foundry",
+      "tests": [
+        "server/test/project-resource-usage.test.ts::project usage totals and Resource Management buckets measure runs and storage without cross-project leakage",
+        "server/test/granular-usage.test.ts::granular usage buckets and ranks project datasets with uncaptured transactions"
+      ]
+    },
+    {
+      "id": "csv-upload",
+      "area": "datasets and catalog",
+      "name": "Create a dataset, upload a CSV and read the rows back after a server restart",
+      "kind": "foundry",
+      "tests": [
+        "server/test/data-persistence.test.ts::uploaded datasets survive a server restart",
+        "server/test/data-persistence.test.ts::binary files and typed ingest columns survive a restart with an empty data directory"
+      ]
+    },
+    {
+      "id": "catalog-transactions",
+      "area": "datasets and catalog",
+      "name": "Create datasets, branches and transactions, write files and commit through the catalog API",
+      "kind": "foundry",
+      "tests": [
+        "server/services/foundry-catalog.test.ts::non-get catalog endpoints create datasets, branches, transactions, and files"
+      ]
+    },
+    {
+      "id": "file-upload-download",
+      "area": "datasets and catalog",
+      "name": "Upload files into a transaction through the data proxy and download them byte for byte",
+      "kind": "foundry",
+      "tests": [
+        "server/test/foundry-data-proxy.test.ts::POST /foundry-data-proxy/api/dataproxy/datasets/{rid}/transactions/{txn} multipart putFiles and concatenation",
+        "server/test/foundry-data-proxy.test.ts::binary files upload and download byte for byte through putFile and putFiles"
+      ]
+    },
+    {
+      "id": "csv-export",
+      "area": "datasets and catalog",
+      "name": "Download a dataset branch as CSV",
+      "kind": "foundry",
+      "tests": [
+        "server/test/foundry-data-proxy.test.ts::GET /foundry-data-proxy/api/web/dataproxy/datasets/{rid}/branches/{branchName}/csvs handles /web/ rewrite, includeBom, includeColumnNames, and Content-Disposition"
+      ]
+    },
+    {
+      "id": "sql-studio",
+      "area": "datasets and catalog",
+      "name": "Query datasets with SQL in SQL Studio, get Arrow results and keep worksheets and history",
+      "kind": "foundry",
+      "tests": [
+        "server/test/sql-studio.test.ts::SQL Studio decodes filtered and sorted Arrow results with their inputs",
+        "server/test/sql-studio.test.ts::worksheets retain staging, versions, project placement and private deletion",
+        "server/test/sql-studio.test.ts::validation queries do not enter the paginated query history and history survives restart"
+      ]
+    },
+    {
+      "id": "sql-writes",
+      "area": "datasets and catalog",
+      "name": "Create a dataset with CREATE TABLE AS and append or overwrite it with INSERT",
+      "kind": "foundry",
+      "tests": [
+        "server/test/sql-writes.test.ts::create table as select builds a dataset with a snapshot and a typed schema",
+        "server/test/sql-writes.test.ts::insert into appends a transaction and insert overwrite replaces the view"
+      ]
+    },
+    {
+      "id": "file-formats",
+      "area": "datasets and catalog",
+      "name": "Preview and convert CSV, TSV, JSON, JSONL, Parquet and Excel files into typed tables",
+      "kind": "foundry",
+      "tests": [
+        "server/test/dataset-preview.test.ts::preview reads TSV, JSONL and Parquet dataset files and enforces bytesSizeLimit on contour route",
+        "server/test/file-conversion-formats.test.ts::xlsx still converts through the SheetJS workbook path",
+        "server/test/file-conversion-formats.test.ts::parquet is read through duckdb with declared types"
+      ]
+    },
+    {
+      "id": "dataset-branches",
+      "area": "datasets and catalog",
+      "name": "Branch a dataset, write to the branch and read it with fallback to the parent",
+      "kind": "foundry",
+      "tests": [
+        "server/test/branch-service.test.ts::branches are created, renamed, closed and reopened",
+        "server/test/contour.test.ts::compute a path on a dataset branch with its own data",
+        "server/test/contour.test.ts::a branch without its own commits reads its parent branch"
+      ]
+    },
+    {
+      "id": "transaction-history",
+      "area": "datasets and catalog",
+      "name": "Browse a dataset's committed transaction history",
+      "kind": "foundry",
+      "tests": [
+        "server/test/dataset-history.test.ts::committed filter drops open and aborted transactions"
+      ]
+    },
+    {
+      "id": "retention",
+      "area": "datasets and catalog",
+      "name": "Approve a retention policy and have old transactions swept",
+      "kind": "foundry",
+      "tests": [
+        "server/test/retention.test.ts::create, update and delete apply only after approval",
+        "server/test/retention.test.ts::the sweep endpoint supports dry runs and removes expired data for admins only"
+      ]
+    },
+    {
+      "id": "iceberg",
+      "area": "datasets and catalog",
+      "name": "Expose a dataset as an Iceberg table with metadata, manifests and Parquet files",
+      "kind": "foundry",
+      "tests": [
+        "server/test/iceberg.test.ts::tables materialize iceberg metadata, manifests and parquet"
+      ]
+    },
+    {
+      "id": "column-metadata",
+      "area": "datasets and catalog",
+      "name": "Edit column descriptions and metadata and read them back",
+      "kind": "foundry",
+      "tests": [
+        "server/test/foundry-metadata-view.test.ts::column metadata writes persist per column and read back"
+      ]
+    },
+    {
+      "id": "media-sets",
+      "area": "datasets and catalog",
+      "name": "Upload images and documents to a media set and get thumbnails, crops and metadata",
+      "kind": "foundry",
+      "tests": [
+        "server/test/mio-processing.test.ts::mio processing > transformV2 resizes an image to fit a bounding box",
+        "server/test/mio-processing.test.ts::mio processing > infers document page count, title and author",
+        "server/test/mio-processing.test.ts::mio processing > image-set chip and tile cut real pixels"
+      ]
+    },
+    {
+      "id": "lineage",
+      "area": "datasets and catalog",
+      "name": "See dataset lineage across pipelines and code repositories",
+      "kind": "foundry",
+      "tests": [
+        "server/test/provenance.test.ts::provenance > dependency service reports pipeline and code lineage"
+      ]
+    },
+    {
+      "id": "schema-editing",
+      "area": "datasets and catalog",
+      "name": "Edit a dataset schema and have reads apply the new types",
+      "kind": "foundry",
+      "tests": [
+        "server/test/schema-editing.test.ts::schema edits persist and subsequent planner and SQL reads apply new types"
+      ]
+    },
+    {
+      "id": "dataset-views",
+      "area": "datasets and catalog",
+      "name": "Create a dataset view that unions several datasets without copying",
+      "kind": "foundry",
+      "tests": [
+        "server/test/dataset-views.test.ts::dataset view unions multiple backing datasets live without copying files",
+        "server/test/dataset-views.test.ts::live union reads enforce backing dataset permissions in planner and SQL"
+      ]
+    },
+    {
+      "id": "pipeline-builder-graph",
+      "area": "pipelines and builds",
+      "name": "Run a Pipeline Builder graph with filter, sort, join and aggregate and read the output dataset",
+      "kind": "foundry",
+      "tests": [
+        "server/test/pbx-translate-graph.test.ts::filter and sort run through a build and the output rows are readable",
+        "server/test/pbx-translate-graph.test.ts::join then aggregate groups the joined rows",
+        "server/test/pbx-translate-graph.test.ts::pivot spreads a column's values into aggregated columns"
+      ]
+    },
+    {
+      "id": "pipeline-write-modes",
+      "area": "pipelines and builds",
+      "name": "Build pipeline outputs in snapshot, append and update-by-key modes",
+      "kind": "foundry",
+      "tests": [
+        "server/services/pipeline-executor.test.ts::pipeline output build filters, selects and renames into a snapshot transaction",
+        "server/services/pipeline-executor.test.ts::append write mode commits only new input transactions",
+        "server/services/pipeline-executor.test.ts::update write mode replaces rows that share a primary key"
+      ]
+    },
+    {
+      "id": "pipeline-branches",
+      "area": "pipelines and builds",
+      "name": "Build a pipeline on a branch, reading inputs with fallback, and publish the branch",
+      "kind": "foundry",
+      "tests": [
+        "server/services/pipeline-executor.test.ts::a build on a branch reads the input branch and falls back to master",
+        "server/services/pipeline-executor.test.ts::publishing a branch builds its outputs on that branch and set-published only builds new ones"
+      ]
+    },
+    {
+      "id": "builder-versioning",
+      "area": "pipelines and builds",
+      "name": "Branch, propose, rebase and merge Pipeline Builder graphs",
+      "kind": "foundry",
+      "tests": [
+        "server/services/eddie.test.ts::builder branches, proposals, rebase and merge",
+        "server/services/eddie.test.ts::proposal merge combines both sides and refuses conflicts and stale versions"
+      ]
+    },
+    {
+      "id": "python-transforms",
+      "area": "pipelines and builds",
+      "name": "Run a Python transform from a code repository that joins datasets and commits the output",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-transform-runner.test.ts::joins two datasets and commits the output",
+        "server/test/code-transform-runner.test.ts::installs the repo requirements before running a transform",
+        "server/test/code-transform-runner.test.ts::a failing transform reports the python traceback"
+      ]
+    },
+    {
+      "id": "pyspark-transforms",
+      "area": "pipelines and builds",
+      "name": "Run PySpark-style transforms with windows, structs and incremental inputs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-transform-spark.test.ts::window functions partition, order and frame rows",
+        "server/test/code-transform-spark.test.ts::incremental transforms only process new input transactions"
+      ]
+    },
+    {
+      "id": "build-orchestration",
+      "area": "pipelines and builds",
+      "name": "Build a multi-dataset graph in dependency order, skip up-to-date jobs and cancel downstream on failure",
+      "kind": "foundry",
+      "tests": [
+        "server/test/build2-dag-orchestration.test.ts::diamond graph runs in dependency order with parallel middle",
+        "server/test/build2-dag-orchestration.test.ts::changed input rebuilds only its dependents",
+        "server/test/build2-dag-orchestration.test.ts::failure cancels downstream jobs with a reason",
+        "server/test/build2-dag-orchestration.test.ts::canceling a running build cancels waiting jobs"
+      ]
+    },
+    {
+      "id": "schedules",
+      "area": "pipelines and builds",
+      "name": "Schedule builds on cron, on dataset updates or on other schedules finishing",
+      "kind": "foundry",
+      "tests": [
+        "server/test/scheduler-triggers.test.ts::a cron schedule fires once its time has passed on a fake clock",
+        "server/test/scheduler-triggers.test.ts::a dataset updated schedule fires when a transaction commits on the watched dataset",
+        "server/test/scheduler-triggers.test.ts::job succeeded and run succeeded schedules fire when another schedule's build finishes"
+      ]
+    },
+    {
+      "id": "data-health",
+      "area": "pipelines and builds",
+      "name": "Attach health checks to a dataset that run on commit, open issues and notify subscribers",
+      "kind": "foundry",
+      "tests": [
+        "server/test/data-health.test.ts::evaluates a dataset's checks after a transaction commits",
+        "server/test/data-health.test.ts::opens an issue for a failing check that asks for one",
+        "server/test/data-health.test.ts::delivers notifications for subscribed checks, check groups and monitoring views"
+      ]
+    },
+    {
+      "id": "build-logs",
+      "area": "pipelines and builds",
+      "name": "Inspect a build's jobs and stream its driver logs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/job-tracker.test.ts::driverLog streams log content and supports byte ranges and catalog file listing"
+      ]
+    },
+    {
+      "id": "linter",
+      "area": "pipelines and builds",
+      "name": "Linter finds schedule problems and applies the fix proposals",
+      "kind": "foundry",
+      "tests": [
+        "server/test/linter-rest.test.ts::sweeps derive recommendations from real schedules and resolve them once fixed",
+        "server/test/linter-rest.test.ts::fix proposals apply the matching schedule change"
+      ]
+    },
+    {
+      "id": "sql-transforms",
+      "area": "pipelines and builds",
+      "name": "Write a SQL transform in a code repository and build it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/sql-transform-runner.test.ts::builds a SQL transform committed in a code repository",
+        "server/test/sql-transform-runner.test.ts::a failed SQL transform does not replace the output snapshot"
+      ]
+    },
+    {
+      "id": "pipeline-llm-transforms",
+      "area": "pipelines and builds",
+      "name": "Use an LLM transform in Pipeline Builder over dataset rows",
+      "kind": "foundry",
+      "tests": [
+        "server/test/pipeline-llm-transforms.test.ts::builds a Pipeline Builder useLlm transform over dataset rows",
+        "server/test/pipeline-llm-transforms.test.ts::fails the build when a Pipeline Builder useLlm model does not exist"
+      ]
+    },
+    {
+      "id": "distributed-spark",
+      "area": "pipelines and builds",
+      "name": "Run transforms on a real distributed Spark cluster for large inputs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/distributed-spark.test.ts::builds a large repository transform on multiple Spark executors and commits the result"
+      ]
+    },
+    {
+      "id": "object-indexing",
+      "area": "ontology",
+      "name": "Back an object type with a dataset and index its rows, then reindex incrementally",
+      "kind": "foundry",
+      "tests": [
+        "server/test/objects-data-funnel-indexing.test.ts::indexes a backing dataset with an error sample, then incrementally"
+      ]
+    },
+    {
+      "id": "ontology-manager-edit",
+      "area": "ontology",
+      "name": "Edit an object type in Ontology Manager and see the change everywhere",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-manager-edit.test.ts::saving an object type edit persists it and the gateway picker shows it"
+      ]
+    },
+    {
+      "id": "link-action-types",
+      "area": "ontology",
+      "name": "Create link types and action types and see them in the ontology diff",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-modify.test.ts::modify creates a link type and an action type and diff reports them"
+      ]
+    },
+    {
+      "id": "apply-actions",
+      "area": "ontology",
+      "name": "Apply create, modify and delete actions, singly or in batches, and read the edited objects back",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-actions.test.ts::create, modify and delete demo actions apply and read back",
+        "server/test/ontology-v2-actions.test.ts::applyBatch applies three requests and reads them back",
+        "server/test/ontology-v2-actions.test.ts::custom actions apply with typed primary keys"
+      ]
+    },
+    {
+      "id": "submission-criteria",
+      "area": "ontology",
+      "name": "Action submission criteria refuse users or parameter values that fail them",
+      "kind": "foundry",
+      "tests": [
+        "server/test/action-submission-criteria.test.ts::apply is refused with the failed criteria for a viewer and does not record an action",
+        "server/test/action-submission-criteria.test.ts::group gated criterion and AND/OR tree resolve VALID and INVALID per user"
+      ]
+    },
+    {
+      "id": "action-side-effects",
+      "area": "ontology",
+      "name": "Actions call writeback webhooks and send notifications as side effects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/action-effects.test.ts::apply runs the pre webhook, writes, then fires the post webhook and notification",
+        "server/test/action-effects.test.ts::a failing pre writeback webhook blocks the write"
+      ]
+    },
+    {
+      "id": "object-search",
+      "area": "ontology",
+      "name": "Search and filter objects with boolean, range and text operators",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-objects.test.ts::search supports and, or and not",
+        "server/test/ontology-v2-objects.test.ts::search supports text operators",
+        "server/test/ontology-v2-objects.test.ts::paginates across two pages with tokens"
+      ]
+    },
+    {
+      "id": "aggregations",
+      "area": "ontology",
+      "name": "Aggregate objects with groups, ranges, date buckets and filters",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-aggregate.test.ts::groups by an exact property and counts each group",
+        "server/test/ontology-v2-aggregate.test.ts::buckets order timestamps by day and keeps every order",
+        "server/test/ontology-v2-aggregate.test.ts::applies a where clause before aggregating"
+      ]
+    },
+    {
+      "id": "object-sets",
+      "area": "ontology",
+      "name": "Compose object sets with filters, unions and search-arounds across links",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-object-sets.test.ts::union, intersect and subtract combine filtered sets",
+        "server/test/ontology-v2-object-sets.test.ts::searchAround follows link types from either side",
+        "server/test/advanced-search-around.test.ts::advanced search-around executes planned paths with real linked rows"
+      ]
+    },
+    {
+      "id": "links",
+      "area": "ontology",
+      "name": "Traverse links between objects in both directions",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-links.test.ts::one-to-many link lists the many side with a page token",
+        "server/test/ontology-v2-links.test.ts::many-to-one link returns the single object on the one side"
+      ]
+    },
+    {
+      "id": "interfaces",
+      "area": "ontology",
+      "name": "Define interfaces and shared properties, implement them on object types and query through them",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-interface-links.test.ts::interface links persist, are implemented by object types and drive search arounds and interface filters",
+        "server/test/ontology-interfaces-branches.test.ts::flat client modify creates shared properties, interfaces and type groups wired to an object type"
+      ]
+    },
+    {
+      "id": "ontology-branches",
+      "area": "ontology",
+      "name": "Change the ontology on a branch and merge it once reviewed",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-interfaces-branches.test.ts::ontology branches isolate changes until merged",
+        "server/test/ontology-interfaces-branches.test.ts::branches report conflicts and discard changes"
+      ]
+    },
+    {
+      "id": "value-types",
+      "area": "ontology",
+      "name": "Create, version and delete value types",
+      "kind": "foundry",
+      "tests": [
+        "server/test/value-types.test.ts::create, get, update, version and delete a value type"
+      ]
+    },
+    {
+      "id": "ontology-queries",
+      "area": "ontology",
+      "name": "Call published functions as ontology queries with typed parameters and results",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-queries.test.ts::a query returning a struct encodes dates, timestamps, sets, references and object sets",
+        "server/test/ontology-v2-queries.test.ts::a query whose logic fails returns QueryEncounteredUserFacingError"
+      ]
+    },
+    {
+      "id": "derived-properties",
+      "area": "ontology",
+      "name": "Compute derived properties from linked objects on an object set",
+      "kind": "foundry",
+      "tests": [
+        "server/test/object-set-derived.test.ts::computes linkedProperty derived properties from withProperties",
+        "server/test/object-set-derived.test.ts::computes aggregatedProperty count derived properties"
+      ]
+    },
+    {
+      "id": "scenarios",
+      "area": "ontology",
+      "name": "Apply actions in a scenario and merge the edits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/actions-scenarios.test.ts::scenarios track applied action edits and merge metadata"
+      ]
+    },
+    {
+      "id": "edits-history",
+      "area": "ontology",
+      "name": "Browse and compact the edit history of objects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/edits.test.ts::edits service and EditsHistoryService > compactEdits, deleteEditsHistoryEntries and deleteEdits mutate editLog"
+      ]
+    },
+    {
+      "id": "multi-datasource-objects",
+      "area": "ontology",
+      "name": "Back one object type with several datasources joined on the primary key",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multi-datasource-objects.test.ts::joins multiple backing datasets by mapped primary key and reads updated source snapshots"
+      ]
+    },
+    {
+      "id": "workshop-modules",
+      "area": "object apps",
+      "name": "Build a Workshop module, save drafts and versions and publish it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/workshop-persistence.test.ts::workshop modules, versions, drafts and publish state survive a server restart"
+      ]
+    },
+    {
+      "id": "workshop-runtime",
+      "area": "object apps",
+      "name": "Open a published Workshop app whose widgets show live object data and trigger actions",
+      "kind": "foundry",
+      "tests": [
+        "server/test/workshop-runtime.test.ts::a published workshop app reads live widget objects and runs its button action"
+      ]
+    },
+    {
+      "id": "object-views",
+      "area": "object apps",
+      "name": "Configure and publish an object view and open it on real objects with related counts",
+      "kind": "foundry",
+      "tests": [
+        "server/test/object-view-editor.test.ts::editor permissions, configuration versions, publishing and rebase",
+        "server/test/object-view.test.ts::object-view related counts and phrase filtering use real rows"
+      ]
+    },
+    {
+      "id": "object-explorer",
+      "area": "object apps",
+      "name": "Explore objects with scrolling, aggregation and suggestions and save exploration stashes",
+      "kind": "foundry",
+      "tests": [
+        "server/test/hubble-server.test.ts::hubble scroll, aggregate and suggest use object rows",
+        "server/test/hubble-server.test.ts::workbook stash routes save, update, list and drop stashes"
+      ]
+    },
+    {
+      "id": "object-export",
+      "area": "object apps",
+      "name": "Export an object set to an Excel workbook",
+      "kind": "foundry",
+      "tests": [
+        "server/test/phonograph2-export.test.ts::exports an object set to a readable workbook",
+        "server/test/phonograph2-export.test.ts::honours column order, sort and custom headers"
+      ]
+    },
+    {
+      "id": "slate",
+      "area": "object apps",
+      "name": "Build a Slate document and have its body and visibility persist",
+      "kind": "foundry",
+      "tests": [
+        "server/services/slate.test.ts::document bodies and visibility persist in kv storage and latestVersion includes lastModifiedDate"
+      ]
+    },
+    {
+      "id": "forms",
+      "area": "object apps",
+      "name": "Fill in a Foundry Form whose entries, links and attachments write through to a dataset",
+      "kind": "foundry",
+      "tests": [
+        "server/test/fforms.test.ts::bulk create, get and update write through to the dataset",
+        "server/test/fforms.test.ts::attachments upload as drafts and finalize into the upload folder",
+        "server/test/fforms.test.ts::entries add links through foreign keys on either side"
+      ]
+    },
+    {
+      "id": "automate-monitors",
+      "area": "object apps",
+      "name": "Automate monitors fire on object changes or schedules and run action and notification effects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/object-monitors.test.ts::object added monitors trigger when an action adds a matching object",
+        "server/test/object-monitors.test.ts::scheduled event monitors wait for their cron time",
+        "server/test/monitor-effects.test.ts::action effects edit each affected object without retriggering the monitor",
+        "server/test/monitor-effects.test.ts::notification effects reach subscribers and failed parents trigger their fallback"
+      ]
+    },
+    {
+      "id": "machinery",
+      "area": "object apps",
+      "name": "Model a process in Machinery that moves objects between states on edits and timers",
+      "kind": "foundry",
+      "tests": [
+        "server/test/machinery-process-engine.test.ts::a three state process moves on object edits, records history and rejects invalid manual transitions",
+        "server/test/machinery-process-engine.test.ts::timer transitions fire when due"
+      ]
+    },
+    {
+      "id": "workflow-builder",
+      "area": "object apps",
+      "name": "Release a workflow that runs on time triggers and on edited objects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/workflow-builder.test.ts::workflow-builder runs released time triggers and records executions",
+        "server/test/workflow-builder.test.ts::workflow-builder object triggers run per edited object with the object as input"
+      ]
+    },
+    {
+      "id": "vertex",
+      "area": "object apps",
+      "name": "Build a Vertex graph and run scenarios that execute the model graph",
+      "kind": "foundry",
+      "tests": [
+        "server/services/vertex.test.ts::persist graph and UI state across process reload",
+        "server/test/vertex-scenarios.test.ts::vertex scenarios persist, runs return wrapped status, and results execute the model graph"
+      ]
+    },
+    {
+      "id": "carbon",
+      "area": "object apps",
+      "name": "Build a Carbon workspace with versions and members",
+      "kind": "foundry",
+      "tests": [
+        "server/test/carbon.test.ts::carbon creates, versions, searches and rejects stale writes",
+        "server/test/carbon.test.ts::carbon keeps workspaces and members after a restart"
+      ]
+    },
+    {
+      "id": "vulcan-3d",
+      "area": "object apps",
+      "name": "Open CAD models on objects and write back annotations and measurements",
+      "kind": "foundry",
+      "tests": [
+        "server/test/vulcan.test.ts::loading cad_models objects yields a dataset file media reference that the data proxy serves",
+        "server/test/vulcan-writeback.test.ts::applying the annotation create action persists an object the client can read back"
+      ]
+    },
+    {
+      "id": "quiver-writeback",
+      "area": "object apps",
+      "name": "Create a writeback dataset for an object type and build it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/quiver.test.ts::writeback dataset lifecycle covers create, build, status, columnNames, update, and delete"
+      ]
+    },
+    {
+      "id": "aip-agent-tools",
+      "area": "AIP",
+      "name": "Chat with an AIP Agent that calls its configured tools and records the steps",
+      "kind": "foundry",
+      "tests": [
+        "server/test/aip-agents-tool-loop.test.ts::a session turn runs the profile tools and records the steps",
+        "server/test/aip-agents-tool-loop.test.ts::a second turn replays the earlier turns to the model",
+        "server/test/aip-agents-tool-loop.test.ts::a failing tool goes back to the model as an error result"
+      ]
+    },
+    {
+      "id": "agent-sessions",
+      "area": "AIP",
+      "name": "Run agent sessions that store replies, replay history and can be stopped or cancelled",
+      "kind": "foundry",
+      "tests": [
+        "server/test/agent-engine.test.ts::dispatching a user message runs the agent and stores the reply",
+        "server/test/agent-engine.test.ts::a stop event interrupts the turn in flight",
+        "server/test/agent-engine.test.ts::cancelling a session marks it canceled"
+      ]
+    },
+    {
+      "id": "agent-sql-tools",
+      "area": "AIP",
+      "name": "An agent answers by running read-only SQL and searching docs in a tool loop",
+      "kind": "foundry",
+      "tests": [
+        "server/test/agent-tool-loop.test.ts::two tool calls run, feed results back, and end in a final answer",
+        "server/test/agent-tool-loop.test.ts::a write statement and an unknown tool come back as errors the model can read"
+      ]
+    },
+    {
+      "id": "aip-logic",
+      "area": "AIP",
+      "name": "Run an AIP Logic function with LLM blocks and grouped transforms",
+      "kind": "foundry",
+      "tests": [
+        "server/test/llm-logic.test.ts::LLM Logic execution > runs llmCompletionToLiteral with fake provider",
+        "server/test/logic-execution.test.ts::Logic text execution > runs grouped transforms and binds their outputs"
+      ]
+    },
+    {
+      "id": "logic-publish",
+      "area": "AIP",
+      "name": "Publish AIP Logic as a versioned function callable elsewhere",
+      "kind": "foundry",
+      "tests": [
+        "server/services/eddie.test.ts::logic publish registers a function and bumps the version",
+        "server/test/logic-publish.test.ts::published logic functions resolve by identifier and validate api names"
+      ]
+    },
+    {
+      "id": "aip-evals",
+      "area": "AIP",
+      "name": "Run an evaluation suite against LLM, model and agent targets and compare runs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/evals-suite-runner.test.ts::evaluation suite runner > runs six cases with three evaluators, scores them, and compares runs",
+        "server/test/evals-suite-runner.test.ts::evaluation suite runner > runs an llm prompt target and a trained model target",
+        "server/test/evals-agent-target.test.ts::an agent target runs the agent with its tools and scores the answer"
+      ]
+    },
+    {
+      "id": "llm-providers",
+      "area": "AIP",
+      "name": "Route completions to Anthropic or OpenAI-compatible providers with streaming and tool use",
+      "kind": "foundry",
+      "tests": [
+        "server/test/llm-completion.test.ts::anthropic completion streams a json array from the provider with the key",
+        "server/test/llm-completion.test.ts::openai completion streams gpt chunks with a bearer key",
+        "server/test/llm-completion.test.ts::anthropic tool use streams its json input back"
+      ]
+    },
+    {
+      "id": "llm-usage-limits",
+      "area": "AIP",
+      "name": "Account LLM token usage per user and enforce rate limits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/llm-completion.test.ts::language model calls account token usage and enforce rate limits"
+      ]
+    },
+    {
+      "id": "embeddings-search",
+      "area": "AIP",
+      "name": "Embed documents and retrieve them by semantic similarity",
+      "kind": "foundry",
+      "tests": [
+        "server/test/llm-embeddings-index.test.ts::paraphrased queries retrieve their nearest document",
+        "server/test/llm-embeddings-index.test.ts::metadata filter restricts results to matching entries",
+        "server/test/llm-embeddings-index.test.ts::embeddings route returns vectors and records usage"
+      ]
+    },
+    {
+      "id": "aip-assist",
+      "area": "AIP",
+      "name": "Ask AIP Assist a question and get an answer from the configured model",
+      "kind": "foundry",
+      "tests": [
+        "server/test/aip-assist.test.ts::aip-assist chat lifecycle answers through the first enabled model and stores a finished exchange"
+      ]
+    },
+    {
+      "id": "aip-analyst",
+      "area": "AIP",
+      "name": "AIP Analyst repairs, runs and summarizes a data question",
+      "kind": "foundry",
+      "tests": [
+        "server/test/analyst-query-runner.test.ts::a bad query is repaired, executed and summarized, then persisted"
+      ]
+    },
+    {
+      "id": "agent-automations",
+      "area": "AIP",
+      "name": "An Automate monitor starts an agent session for each affected object",
+      "kind": "foundry",
+      "tests": [
+        "server/test/monitor-effects.test.ts::agent effects start a session for each affected object"
+      ]
+    },
+    {
+      "id": "doc-intelligence",
+      "area": "AIP",
+      "name": "Extract structured fields from uploaded documents with AIP Document Intelligence",
+      "kind": "foundry",
+      "tests": [
+        "server/test/document-intelligence.test.ts::extracts structured invoice fields from an uploaded document through the configured model"
+      ]
+    },
+    {
+      "id": "aip-code-assist",
+      "area": "AIP",
+      "name": "Generate and edit repository code with AIP in Code Repositories",
+      "kind": "foundry",
+      "tests": [
+        "server/test/aip-code-assist.test.ts::generates and edits repository source through the editor completion protocol"
+      ]
+    },
+    {
+      "id": "llm-fine-tuning",
+      "area": "AIP",
+      "name": "Fine-tune a language model on platform data",
+      "kind": "foundry",
+      "tests": [
+        "server/test/llm-fine-tuning.test.ts::a language model is fine-tuned on dataset rows, its loss falls and it serves completions"
+      ]
+    },
+    {
+      "id": "contour-paths",
+      "area": "analytics apps",
+      "name": "Build a Contour path with filters, pivots and charts over a real dataset",
+      "kind": "foundry",
+      "tests": [
+        "server/test/contour.test.ts::run filter, pivot and chart as one path",
+        "server/test/contour.test.ts::all 17 transform and join boards evaluate against actual dataset rows",
+        "server/test/contour.test.ts::pivot with column values, grand totals, row totals and subtotals"
+      ]
+    },
+    {
+      "id": "contour-dashboards",
+      "area": "analytics apps",
+      "name": "Save a Contour dashboard and copy the analysis with its layout",
+      "kind": "foundry",
+      "tests": [
+        "server/test/contour.test.ts::dashboard cells and tab layout saved by the client persist and are cloned by copy",
+        "server/test/contour.test.ts::copying an analysis clones its paths and parameters"
+      ]
+    },
+    {
+      "id": "contour-save-export",
+      "area": "analytics apps",
+      "name": "Export a Contour result to a file or save it as a dataset",
+      "kind": "foundry",
+      "tests": [
+        "server/test/contour.test.ts::export file creation, download, dashboard export and dataset saving and update endpoints"
+      ]
+    },
+    {
+      "id": "quiver-analysis",
+      "area": "analytics apps",
+      "name": "Build a Quiver analysis with time buckets and publish a dashboard",
+      "kind": "foundry",
+      "tests": [
+        "server/test/quiver.test.ts::orders aggregate into daily UTC buckets and status counts",
+        "server/test/quiver.test.ts::published dashboard versions persist with the client artifact value"
+      ]
+    },
+    {
+      "id": "notepad-collab",
+      "area": "analytics apps",
+      "name": "Co-edit a Notepad document with live presence and reconnect without losing edits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/notepad.test.ts::notepad collaboration stores edits, acknowledges peers, reconnects, and rejects partial corrupt writes",
+        "server/test/notepad.test.ts::collaborator presence and cursor selections are broadcast to peers"
+      ]
+    },
+    {
+      "id": "notepad-templates",
+      "area": "analytics apps",
+      "name": "Generate Notepad documents from published templates",
+      "kind": "foundry",
+      "tests": [
+        "server/test/notepad.test.ts::notepad templates are created, published, generated, copied and exposed through graphql"
+      ]
+    },
+    {
+      "id": "notepad-export",
+      "area": "analytics apps",
+      "name": "Export a Notepad document to PDF or Word",
+      "kind": "foundry",
+      "tests": [
+        "server/test/notepad-export.test.ts::pdf export is a valid paginated pdf",
+        "server/test/notepad-export.test.ts::word export is a docx package with headings and formatting"
+      ]
+    },
+    {
+      "id": "fusion-formulas",
+      "area": "analytics apps",
+      "name": "Edit a Fusion spreadsheet with formulas and lookups over dataset rows",
+      "kind": "foundry",
+      "tests": [
+        "server/test/fusion.test.ts::fusion stores edits, evaluates formulas and bumps result versions",
+        "server/test/fusion.test.ts::fusion evaluates array lookups over dataset rows",
+        "server/test/fusion.test.ts::fusion evaluates every registered core function"
+      ]
+    },
+    {
+      "id": "fusion-import-sync",
+      "area": "analytics apps",
+      "name": "Import a workbook into Fusion and sync sheets to datasets",
+      "kind": "foundry",
+      "tests": [
+        "server/test/fusion.test.ts::fusion imports every workbook sheet into a new document via fusion-file-conversion",
+        "server/test/fusion.test.ts::fusion syncs endpoints list, stop, start, and trigger dataset syncs"
+      ]
+    },
+    {
+      "id": "insight",
+      "area": "analytics apps",
+      "name": "Segment and filter objects in Insight and save versioned workbooks",
+      "kind": "foundry",
+      "tests": [
+        "server/test/insight.test.ts::insight counts segments and filters customer text",
+        "server/test/insight.test.ts::insight saves and reopens workbook paths with version checks"
+      ]
+    },
+    {
+      "id": "code-workbook",
+      "area": "analytics apps",
+      "name": "Analyze datasets in a Code Workbook with Python, SQL and R nodes",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-workbook.test.ts::a workbook runs python, sql and r nodes over a dataset and persists their outputs"
+      ]
+    },
+    {
+      "id": "reports",
+      "area": "analytics apps",
+      "name": "Schedule a report that renders and emails on a cadence",
+      "kind": "foundry",
+      "tests": [
+        "server/test/report-schedule.test.ts::a scheduled report renders its current widgets and emails recipients on cadence"
+      ]
+    },
+    {
+      "id": "model-training",
+      "area": "ML",
+      "name": "Train a model in Model Studio from a dataset and get a versioned model",
+      "kind": "foundry",
+      "tests": [
+        "server/services/models.test.ts::training run reads the dataset, trains a model and exposes the version",
+        "server/services/models.test.ts::classification trains and a failing input reports the reason"
+      ]
+    },
+    {
+      "id": "model-predict",
+      "area": "ML",
+      "name": "Train locally and call the trained model for predictions through the model API",
+      "kind": "foundry",
+      "tests": [
+        "server/test/models.test.ts::model studio local training persists trained models and predicts through the model api"
+      ]
+    },
+    {
+      "id": "batch-inference",
+      "area": "ML",
+      "name": "Run batch inference over a dataset and commit the predictions",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ml-batch-inference.test.ts::batch job predicts a 5k row dataset and commits the output",
+        "server/test/ml-batch-inference.test.ts::feature mapping reads differently named columns"
+      ]
+    },
+    {
+      "id": "live-deployment",
+      "area": "ML",
+      "name": "Serve a trained model on a live deployment with validation and metrics",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ml-live-serving.test.ts::live deployment serves a trained model with validation, lifecycle and metrics"
+      ]
+    },
+    {
+      "id": "model-registry",
+      "area": "ML",
+      "name": "Keep model versions per branch and promote them between models",
+      "kind": "foundry",
+      "tests": [
+        "server/test/models-registry.test.ts::versions filter and paginate by branch, stage, resolve, promote, search and delete"
+      ]
+    },
+    {
+      "id": "experiments",
+      "area": "ML",
+      "name": "Track a training run as an experiment with its metrics",
+      "kind": "foundry",
+      "tests": [
+        "server/test/models-experiments-training.test.ts::a model studio training run is readable through the experiment service and graphql"
+      ]
+    },
+    {
+      "id": "model-evaluation",
+      "area": "ML",
+      "name": "Run evaluation sets that log metrics against a model",
+      "kind": "foundry",
+      "tests": [
+        "server/test/models-evaluations.test.ts::evaluation lifecycle persists metrics, parameters and binary artifacts"
+      ]
+    },
+    {
+      "id": "modeling-objectives",
+      "area": "ML",
+      "name": "Rank model submissions on a modeling objective leaderboard",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ml-objectives-engine.test.ts::regression objective ranks submissions by r2 and applies the threshold"
+      ]
+    },
+    {
+      "id": "remote-training",
+      "area": "ML",
+      "name": "Train on a remote compute provider with the same result as local",
+      "kind": "foundry",
+      "tests": [
+        "server/test/compute-training.test.ts::a remote training runner ships the bundled trainer and returns the same model as local"
+      ]
+    },
+    {
+      "id": "model-import",
+      "area": "ML",
+      "name": "Import an externally trained model and run predictions with it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/model-import-predictions.test.ts::import an externally trained sklearn artifact and predict through the model API"
+      ]
+    },
+    {
+      "id": "model-adapters",
+      "area": "ML",
+      "name": "Train and publish a model from a Python code repository through a model adapter",
+      "kind": "foundry",
+      "tests": [
+        "server/test/model-adapters.test.ts::trains and publishes a model adapter from an immutable Python repository revision"
+      ]
+    },
+    {
+      "id": "gpu-training",
+      "area": "ML",
+      "name": "Train deep learning models on GPUs",
+      "kind": "foundry",
+      "tests": [
+        "server/test/gpu-training.test.ts::trains deep learning models on a real GPU and serves predictions from the persisted artifact",
+        "server/test/gpu-training.test.ts::deep learning GPU requests fail instead of silently training on the CPU"
+      ]
+    },
+    {
+      "id": "git-repos",
+      "area": "code and runtimes",
+      "name": "Clone a code repository with git, push a branch and see it in the repository API",
+      "kind": "foundry",
+      "tests": [
+        "server/test/stemma-git-transport.test.ts::clone, commit and push a new branch round trips into the repo api",
+        "server/test/stemma-git-transport.test.ts::plain git clone with basic credentials in the url works through the server"
+      ]
+    },
+    {
+      "id": "pull-requests",
+      "area": "code and runtimes",
+      "name": "Open, update and merge a pull request",
+      "kind": "foundry",
+      "tests": [
+        "server/services/stemma-pull-request.test.ts::create, update, get and merge"
+      ]
+    },
+    {
+      "id": "ci-checks",
+      "area": "code and runtimes",
+      "name": "CI checks run on a repository, fail on errors and can be aborted",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-ci-checks.test.ts::syntax error fails with the log line, clean repo succeeds",
+        "server/test/code-ci-checks.test.ts::builds queue asynchronously and abort kills the running job"
+      ]
+    },
+    {
+      "id": "repo-templates",
+      "area": "code and runtimes",
+      "name": "Bootstrap a repository from a Python transforms or functions template",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-templates.test.ts::python transforms bootstrap writes a package named after the repository",
+        "server/test/code-templates.test.ts::function templates bootstrap and unknown templates are rejected"
+      ]
+    },
+    {
+      "id": "ts-functions",
+      "area": "code and runtimes",
+      "name": "Publish and run a TypeScript function that reads objects, with timeouts and memory limits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/function-runtime.test.ts::a registered typescript function adds numbers",
+        "server/test/function-runtime.test.ts::a function reads objects through ctx",
+        "server/test/function-runtime.test.ts::an endless loop times out and keeps its logs",
+        "server/test/function-runtime.test.ts::memory hogs are stopped"
+      ]
+    },
+    {
+      "id": "function-versions",
+      "area": "code and runtimes",
+      "name": "Call functions by semver range and run them async",
+      "kind": "foundry",
+      "tests": [
+        "server/test/function-runtime.test.ts::the latest semver resolves and runs",
+        "server/test/function-runtime.test.ts::async execution completes with the runtime result",
+        "server/test/functions.test.ts::durable v2 executions are observable and cancellable through the orchestrator"
+      ]
+    },
+    {
+      "id": "python-functions",
+      "area": "code and runtimes",
+      "name": "Publish and run a Python function",
+      "kind": "foundry",
+      "tests": [
+        "server/test/python-functions.test.ts::publishes versioned Python functions and executes persisted source with typed parameters",
+        "server/test/python-functions.test.ts::Python functions enforce output types and report syntax and runtime failures",
+        "server/test/python-functions.test.ts::Python execution is isolated from host files, secrets and network and bounds resources"
+      ]
+    },
+    {
+      "id": "notebooks",
+      "area": "code and runtimes",
+      "name": "Run a Jupyter notebook that reads datasets and publishes outputs as datasets",
+      "kind": "foundry",
+      "tests": [
+        "server/test/notebook-runtime.test.ts::notebook cells share state, read datasets and publish outputs as datasets",
+        "server/test/notebook-runtime.test.ts::saving a notebook commits the ipynb and registers a notebook resource"
+      ]
+    },
+    {
+      "id": "code-workspaces",
+      "area": "code and runtimes",
+      "name": "Run Python in a VS Code workspace or R in RStudio and commit edits back to the repo",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-workspaces.test.ts::VS Code workspaces serve an editor runtime that runs python files",
+        "server/test/code-workspaces.test.ts::RStudio workspaces serve an editor runtime that runs R scripts",
+        "server/test/code-workspaces.test.ts::editor runtimes commit edits back to the repository branch"
+      ]
+    },
+    {
+      "id": "compute-modules",
+      "area": "code and runtimes",
+      "name": "Run a compute module container that answers function calls, restarts on crash and scales replicas",
+      "kind": "foundry",
+      "tests": [
+        "server/test/compute-module-runtime.test.ts::the process runtime runs a python entrypoint, streams logs, answers function calls and stops",
+        "server/test/compute-module-runtime.test.ts::a crashing entrypoint reports FAILED, backs off and restarts with its old logs kept",
+        "server/test/compute-module-runtime.test.ts::queued function calls scale replicas up to maxReplicas and idle scales them back down"
+      ]
+    },
+    {
+      "id": "sandbox-exec",
+      "area": "code and runtimes",
+      "name": "Run commands in a sandboxed session with file uploads and runaway limits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-environment-executor.test.ts::sessions run commands and keep files between calls",
+        "server/test/code-environment-executor.test.ts::runaway commands are killed and output is capped"
+      ]
+    },
+    {
+      "id": "language-server",
+      "area": "code and runtimes",
+      "name": "Get symbols, definitions and diagnostics from the language server in a repository",
+      "kind": "foundry",
+      "tests": [
+        "server/test/code-assist-proxy.test.ts::workspace language server returns symbols, definitions, diagnostics and actions"
+      ]
+    },
+    {
+      "id": "markings",
+      "area": "governance and security",
+      "name": "Mark a dataset or project and deny users outside the marking on every read path",
+      "kind": "foundry",
+      "tests": [
+        "server/test/markings-enforcement.test.ts::a user outside every marking is denied with the missing ids",
+        "server/test/markings-enforcement.test.ts::every read path is gated",
+        "server/test/markings-enforcement.test.ts::a marking on the project is inherited by datasets inside it"
+      ]
+    },
+    {
+      "id": "marking-membership",
+      "area": "governance and security",
+      "name": "Grant a marking through a group and revoke it by removing the user",
+      "kind": "foundry",
+      "tests": [
+        "server/test/markings-enforcement.test.ts::granting through a group opens that marking and the project marking still applies",
+        "server/test/markings-enforcement.test.ts::removing the user from the group revokes access"
+      ]
+    },
+    {
+      "id": "marking-admin",
+      "area": "governance and security",
+      "name": "Create marking categories and markings and change who can access them",
+      "kind": "foundry",
+      "tests": [
+        "server/test/markings.test.ts::marking categories and markings persist through create, edit and access changes"
+      ]
+    },
+    {
+      "id": "project-roles",
+      "area": "governance and security",
+      "name": "Grant viewer, editor and owner roles on folders that inherit down the tree",
+      "kind": "foundry",
+      "tests": [
+        "server/test/gatekeeper-authz.test.ts::viewer, editor, owner and discoverer get the operations of their role",
+        "server/test/gatekeeper-authz.test.ts::grants inherit down the folder tree",
+        "server/test/gatekeeper-authz.test.ts::group membership grants access and leaving removes it"
+      ]
+    },
+    {
+      "id": "row-level-security",
+      "area": "governance and security",
+      "name": "A row and column policy returns different rows and masked columns per user in SQL and objects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/row-level-policy-eval.test.ts::foundry-sql-server returns different rows per user and masks columns",
+        "server/test/row-level-policy-eval.test.ts::the object set path returns different rows per user"
+      ]
+    },
+    {
+      "id": "restricted-views",
+      "area": "governance and security",
+      "name": "Create a restricted view over a dataset that applies its row policy",
+      "kind": "foundry",
+      "tests": [
+        "server/test/granular-permissions-app.test.ts::granular permissions app > createRestrictedView then read back its metadata and schema",
+        "server/test/restricted-view-preview.test.ts::contour applies the restricted view row policy"
+      ]
+    },
+    {
+      "id": "org-tenancy",
+      "area": "governance and security",
+      "name": "Organizations are isolated so one org cannot see or query another's data",
+      "kind": "foundry",
+      "tests": [
+        "server/test/security-tenancy.test.ts::catalog > owner reads the dataset, other org gets 404, member without role gets 403",
+        "server/test/security-tenancy.test.ts::sql-server > sql over another org's dataset is refused by the executor",
+        "server/test/security-tenancy.test.ts::explicit write checks > a viewer cannot start builds, upload files or apply actions"
+      ]
+    },
+    {
+      "id": "audit-log",
+      "area": "governance and security",
+      "name": "Mutations, logins and denials are written to an admin-only audit log that can be exported",
+      "kind": "foundry",
+      "tests": [
+        "server/test/audit-log.test.ts::mutating requests are recorded with actor, status and rid",
+        "server/test/audit-log.test.ts::logins and failed logins are recorded",
+        "server/test/audit-log.test.ts::the log is admin only, paged, exportable and self scoped"
+      ]
+    },
+    {
+      "id": "approvals",
+      "area": "governance and security",
+      "name": "Request access and have an approver review it, which grants the role",
+      "kind": "foundry",
+      "tests": [
+        "server/test/approvals.test.ts::review, invoke and close move a task through its states",
+        "server/test/approvals.test.ts::invoke grants compass roles and leaves unknown approval task shapes opaque"
+      ]
+    },
+    {
+      "id": "checkpoints-justification",
+      "area": "governance and security",
+      "name": "Checkpoints require a justification before sensitive exports",
+      "kind": "foundry",
+      "tests": [
+        "server/services/checkpoints.test.ts::justification specs are enforced on creation and export"
+      ]
+    },
+    {
+      "id": "sensitive-data-scanner",
+      "area": "governance and security",
+      "name": "Scan datasets for sensitive data and apply markings to matches",
+      "kind": "foundry",
+      "tests": [
+        "server/test/foundry-inference.test.ts::a one-time scan collects datasets, scans them and reports statistics",
+        "server/test/foundry-inference.test.ts::an apply-markings action runs after a scan and marks matched datasets"
+      ]
+    },
+    {
+      "id": "secret-hygiene",
+      "area": "governance and security",
+      "name": "Passwords, tokens and connector secrets never reach logs and are encrypted at rest",
+      "kind": "foundry",
+      "tests": [
+        "server/test/logging-secrets.test.ts::passwords, session cookies and tokens never reach logs or audit rows",
+        "server/test/oauth2-clients.test.ts::oauth secrets, tokens and magritte credentials are stored encrypted in postgres"
+      ]
+    },
+    {
+      "id": "cipher",
+      "area": "governance and security",
+      "name": "Encrypt and decrypt values with a Cipher channel and license",
+      "kind": "foundry",
+      "tests": [
+        "server/services/bellaso.test.ts::cipher evaluation > encrypts and decrypts round trip with a license"
+      ]
+    },
+    {
+      "id": "data-lineage-markings",
+      "area": "governance and security",
+      "name": "Markings propagate from inputs to derived datasets through builds",
+      "kind": "foundry",
+      "tests": [
+        "server/test/data-lineage-markings.test.ts::builds propagate inherited markings through derived datasets and persist access restrictions",
+        "server/test/data-lineage-markings.test.ts::build2 dataset build endpoint commits data with propagated markings",
+        "server/test/data-lineage-markings.test.ts::python repository builds union input markings without marking unrelated or failed outputs"
+      ]
+    },
+    {
+      "id": "postgres-source",
+      "area": "integration and connectors",
+      "name": "Connect a Postgres source, sync a table and incrementally pull new rows",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connectors.test.ts::postgres connector runs a select and materializes a dataset",
+        "server/test/connector-family-postgres.test.ts::postgres full sync writes native column types",
+        "server/test/connector-family-postgres.test.ts::postgres incremental sync only reads rows past the cursor"
+      ]
+    },
+    {
+      "id": "s3-source",
+      "area": "integration and connectors",
+      "name": "Sync files from an S3 bucket prefix, appending only new objects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connectors.test.ts::s3 connector fetches csv from an s3-style endpoint",
+        "server/test/connector-s3-prefix.test.ts::s3 prefix connector pages listings and appends only new objects"
+      ]
+    },
+    {
+      "id": "rest-source",
+      "area": "integration and connectors",
+      "name": "Sync a paginated REST API with auth, retries and incremental cursors",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-rest-api.test.ts::syncs 3 pages with a 429 and bearer auth through the connector routes",
+        "server/test/connector-rest-api.test.ts::incremental sync feeds the last synced value into the next request"
+      ]
+    },
+    {
+      "id": "saas-sources",
+      "area": "integration and connectors",
+      "name": "Sync SaaS sources with OAuth2 tokens that refresh and rotate",
+      "kind": "foundry",
+      "tests": [
+        "server/test/saas-engine.test.ts::oauth2 refreshes the token once after a 401",
+        "server/test/saas-engine.test.ts::incremental sync sends since, keeps the cursor and merges rows by key",
+        "server/test/oauth2-clients.test.ts::cdata authorization code lifecycle authenticates magritte cdata sources and revokes tokens"
+      ]
+    },
+    {
+      "id": "file-sources",
+      "area": "integration and connectors",
+      "name": "Sync local, HTTP and SFTP files in CSV, JSON, Parquet, Avro and Excel",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-family-files.test.ts::local files formats > full sync materializes a dataset and incremental sync only rereads changed files",
+        "server/test/connector-family-files.test.ts::http files > test, explore and conditional incremental sync",
+        "server/test/connector-family-sftp.test.ts::sftp over a real sshd > incremental sync detects changed files by size and mtime"
+      ]
+    },
+    {
+      "id": "warehouse-sources",
+      "area": "integration and connectors",
+      "name": "Sync from Snowflake, BigQuery and Redshift",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-family-warehouses.test.ts::snowflake with oauth > reads every result partition",
+        "server/test/connector-family-warehouses.test.ts::bigquery with a service account > polls incomplete jobs, follows page tokens and fetched a token once",
+        "server/test/connector-family-warehouses.test.ts::redshift > reads through a postgres wire server with the redshift kind"
+      ]
+    },
+    {
+      "id": "database-sources",
+      "area": "integration and connectors",
+      "name": "Sync from MongoDB and SQL Server with incremental watermarks",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-family-mongo.test.ts::mongodb against a scram protected wire server > incremental sync keeps an _id watermark and appends new documents",
+        "server/test/connector-family-mssql.test.ts::sql server incremental sync against a TDS wire server > full and incremental sync"
+      ]
+    },
+    {
+      "id": "cdc-sources",
+      "area": "integration and connectors",
+      "name": "Capture inserts, updates and deletes from Postgres logical replication as a change log",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-family-postgres-cdc.test.ts::postgres logical replication against a real server > captures inserts, updates, deletes and truncates as a change log",
+        "server/test/connector-family-postgres-cdc.test.ts::postgres logical replication against a real server > sync appends only new changes and keeps a replayable cursor"
+      ]
+    },
+    {
+      "id": "kafka-source",
+      "area": "integration and connectors",
+      "name": "Read a Kafka topic into a dataset or a stream incrementally",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connector-family-kafka.test.ts::kafka against a real broker > incremental sync reads only new messages and survives gzip batches",
+        "server/test/connector-family-kafka.test.ts::kafka against a real broker > pump appends new messages to a stream once"
+      ]
+    },
+    {
+      "id": "extract-runs",
+      "area": "integration and connectors",
+      "name": "Run a source extract on snapshot or append mode and cancel it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/magritte-extract-runner.test.ts::inline rows extract snapshots then appends only new rows by cursor",
+        "server/test/magritte-extract-runner.test.ts::snapshot mode replaces the dataset content on each run",
+        "server/test/magritte-extract-runner.test.ts::a run can be canceled before it commits"
+      ]
+    },
+    {
+      "id": "connector-credentials",
+      "area": "integration and connectors",
+      "name": "Store connector credentials as secret references resolved only at sync time",
+      "kind": "foundry",
+      "tests": [
+        "server/test/connectors-credentials.test.ts::connector credentials are references that resolve at sync time"
+      ]
+    },
+    {
+      "id": "on-prem-agent",
+      "area": "integration and connectors",
+      "name": "Reach on-premise systems through a registered agent tunnel",
+      "kind": "foundry",
+      "tests": [
+        "server/test/on-prem-proxy.test.ts::requests are relayed to the agent and resolved by its response",
+        "server/test/on-prem-proxy.test.ts::the real server upgrades /on-prem-proxy/ws/tunnel for signed-in agents only"
+      ]
+    },
+    {
+      "id": "outbound-webhooks",
+      "area": "integration and connectors",
+      "name": "Call external systems through webhooks with retries, signing and redacted history",
+      "kind": "foundry",
+      "tests": [
+        "server/test/webhooks-runtime.test.ts::webhook runtime > renders the request, maps outputs and redacts secrets in history",
+        "server/test/webhooks-runtime.test.ts::webhook runtime > retries after a 503 and succeeds on the next attempt",
+        "server/test/webhooks-runtime.test.ts::webhook runtime > signs the body with an HMAC over the secret"
+      ]
+    },
+    {
+      "id": "inbound-listeners",
+      "area": "integration and connectors",
+      "name": "Receive pushed JSON from an external system into a stream with token or HMAC auth",
+      "kind": "foundry",
+      "tests": [
+        "server/test/inbound-listener-ingest.test.ts::inbound listener ingest > JSON array with a valid token lands in the destination stream",
+        "server/test/inbound-listener-ingest.test.ts::inbound listener ingest > NDJSON with a valid HMAC signature is appended after existing records"
+      ]
+    },
+    {
+      "id": "hyperauto",
+      "area": "integration and connectors",
+      "name": "Set up a HyperAuto integration that creates datasets, a pipeline and ontology from a source",
+      "kind": "foundry",
+      "tests": [
+        "server/test/hyperauto.test.ts::creates a HyperAuto integration and materializes datasets, extracts, pipeline, and ontology",
+        "server/test/hyperauto.test.ts::ingests rows from a registered connection into input and output datasets"
+      ]
+    },
+    {
+      "id": "virtual-tables",
+      "area": "integration and connectors",
+      "name": "Query a connection-backed virtual dataset as objects and SQL without copying",
+      "kind": "foundry",
+      "tests": [
+        "server/test/virtual-dataset-objects.test.ts::object lists, search and counts page through every virtual row",
+        "server/test/virtual-dataset-objects.test.ts::mcp query_sql reads every row of a virtual dataset on its connection"
+      ]
+    },
+    {
+      "id": "dataset-sync",
+      "area": "integration and connectors",
+      "name": "Copy dataset transactions incrementally to a target with retries and schedules",
+      "kind": "foundry",
+      "tests": [
+        "server/test/sync-incremental.test.ts::incremental sync copies only transactions after the watermark",
+        "server/test/sync-incremental.test.ts::a failing target is retried with exponential backoff and then gives up",
+        "server/test/sync-incremental.test.ts::scheduled runs fire on the interval and paused syncs do not run"
+      ]
+    },
+    {
+      "id": "exports-to-systems",
+      "area": "integration and connectors",
+      "name": "Export a dataset to an external database or bucket on a schedule",
+      "kind": "foundry",
+      "tests": [
+        "server/test/exports-to-systems.test.ts::scheduled postgres export replaces external table snapshots and keeps existing rows on failure",
+        "server/test/exports-to-systems.test.ts::external exports reject non-admins, plain connection strings and unsafe identifiers"
+      ]
+    },
+    {
+      "id": "dataset-tiles",
+      "area": "maps and geo",
+      "name": "Draw a dataset's lat/lon points as vector tiles on a map",
+      "kind": "foundry",
+      "tests": [
+        "server/test/map-tiles.test.ts::dataset tiles draw seed airports from lat and lon"
+      ]
+    },
+    {
+      "id": "object-tiles",
+      "area": "maps and geo",
+      "name": "Draw object sets on the map as vector tiles",
+      "kind": "foundry",
+      "tests": [
+        "server/test/opus-tiles.test.ts::object set tiles encode airports as vector tile points",
+        "server/test/map-tiles.test.ts::object type tiles use property rids and draw derived shapes"
+      ]
+    },
+    {
+      "id": "saved-maps",
+      "area": "maps and geo",
+      "name": "Save a map with its layers and reopen it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/opus-map.test.ts::saved maps round trip through the opus map routes and the kv store",
+        "server/test/map-layer.test.ts::map layers round trip through create, get and update"
+      ]
+    },
+    {
+      "id": "map-templates",
+      "area": "maps and geo",
+      "name": "Create map templates as Compass resources and link copies to Workshop modules",
+      "kind": "foundry",
+      "tests": [
+        "server/test/opus-map.test.ts::map templates are compass resources persisted in the kv store",
+        "server/test/opus-map.test.ts::duplicate-for-module links the copy to a workshop module"
+      ]
+    },
+    {
+      "id": "raster-tiles",
+      "area": "maps and geo",
+      "name": "View uploaded raster imagery as PNG map tiles",
+      "kind": "foundry",
+      "tests": [
+        "server/test/mio-tiling.test.ts::mio-tiling > renders real png tiles from a decoded raster"
+      ]
+    },
+    {
+      "id": "basemaps",
+      "area": "maps and geo",
+      "name": "Show a basemap from a built-in grid or a configured upstream tile source",
+      "kind": "foundry",
+      "tests": [
+        "server/test/tiles2.test.ts::grid tiles are png images with the right size",
+        "server/test/tiles2.test.ts::configured sources proxy their upstream tiles",
+        "server/test/google-tiles.test.ts::tiles are proxied with a refreshed session and never expose the key"
+      ]
+    },
+    {
+      "id": "track-correlation",
+      "area": "maps and geo",
+      "name": "Correlate observations from a stream into tracks",
+      "kind": "foundry",
+      "tests": [
+        "server/test/track-correlation.test.ts::observations close in space and time join one track and far ones start another",
+        "server/test/track-correlation.test.ts::a correlator bound to a stream backfills and then follows new records"
+      ]
+    },
+    {
+      "id": "geo-heatmap",
+      "area": "maps and geo",
+      "name": "Show a geohash heatmap of a dataset in Contour",
+      "kind": "foundry",
+      "tests": [
+        "server/test/contour.test.ts::heatmap boards answer with geohash buckets as base-32 integers"
+      ]
+    },
+    {
+      "id": "geo-filters",
+      "area": "maps and geo",
+      "name": "Filter objects by geometry, such as within a polygon or distance from a point",
+      "kind": "foundry",
+      "tests": [
+        "server/test/geo-filters.test.ts::geometry searches filter persisted objects by polygon holes and point distance",
+        "server/test/geo-filters.test.ts::geometry searches paginate after filtering and support dateline bounding boxes",
+        "server/test/geo-filters.test.ts::geometry searches reflect new snapshots rather than cached positions",
+        "server/test/geo-filters.test.ts::geometry searches reject malformed geometry and unknown fields"
+      ]
+    },
+    {
+      "id": "cop",
+      "area": "maps and geo",
+      "name": "Share a live common operating picture of moving objects",
+      "kind": "foundry",
+      "tests": [
+        "server/test/cop-live.test.ts::cop shares moving assets across viewers and refreshes without interrupting tasking",
+        "server/test/cop-live.test.ts::live picture skips refreshes during local edits and resumes afterwards"
+      ]
+    },
+    {
+      "id": "routing",
+      "area": "maps and geo",
+      "name": "Compute routes and isochrones on the map",
+      "kind": "foundry",
+      "tests": [
+        "server/test/map-routing.test.ts::routes use the fastest directed path and recompute when the network changes",
+        "server/test/map-routing.test.ts::isochrones use network travel times and partial edges to produce map contours"
+      ]
+    },
+    {
+      "id": "package-project",
+      "area": "marketplace and devops",
+      "name": "Package a project into a Marketplace product, install it, upgrade it and uninstall it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/marketplace-project-packaging.test.ts::a project with datasets, a map and a graph packages, installs, upgrades and uninstalls"
+      ]
+    },
+    {
+      "id": "install-engine",
+      "area": "marketplace and devops",
+      "name": "Install a product in dependency order, rolling back on failure and keeping user data on upgrade",
+      "kind": "foundry",
+      "tests": [
+        "server/test/marketplace-install-engine.test.ts::install orders blocks topologically, remaps rids and maps inputs",
+        "server/test/marketplace-install-engine.test.ts::an injected failure rolls back every created resource",
+        "server/test/marketplace-install-engine.test.ts::upgrade applies added, changed and removed blocks without deleting user data"
+      ]
+    },
+    {
+      "id": "packaging",
+      "area": "marketplace and devops",
+      "name": "Create products and versions with bumps that follow breaking and additive changes",
+      "kind": "foundry",
+      "tests": [
+        "server/test/marketplace-packaging.test.ts::packaging routes create products, add versions, list and fetch manifests",
+        "server/test/marketplace-packaging.test.ts::version bumps follow breaking, additive and patch rules"
+      ]
+    },
+    {
+      "id": "store",
+      "area": "marketplace and devops",
+      "name": "Browse, rate and install store listings",
+      "kind": "foundry",
+      "tests": [
+        "server/test/marketplace-store-search.test.ts::installs, ratings and featured flags persist for real listings"
+      ]
+    },
+    {
+      "id": "installed-health",
+      "area": "marketplace and devops",
+      "name": "Health checks run on datasets installed from Marketplace",
+      "kind": "foundry",
+      "tests": [
+        "server/test/data-health.test.ts::creates and evaluates checks for marketplace-installed datasets"
+      ]
+    },
+    {
+      "id": "global-branching",
+      "area": "marketplace and devops",
+      "name": "Branch resources, graphs, markings and roles together and deploy the proposal once",
+      "kind": "foundry",
+      "tests": [
+        "server/test/branch-service.test.ts::resources, graph, markings and roles follow the branch",
+        "server/test/branch-service.test.ts::proposals deploy once and keep a history"
+      ]
+    },
+    {
+      "id": "upgrade-assistant",
+      "area": "marketplace and devops",
+      "name": "Upgrade Assistant opens a pull request for a required change",
+      "kind": "foundry",
+      "tests": [
+        "server/test/upgrade-assistant-persistence.test.ts::upgrade service creates and reuses a Stemma pull request"
+      ]
+    },
+    {
+      "id": "backup-restore",
+      "area": "marketplace and devops",
+      "name": "Back up an instance and restore it into an empty database with the same rows and files",
+      "kind": "extension",
+      "tests": [
+        "server/test/backup-restore.test.ts::a backup restores into an empty database with the same rows and files",
+        "server/test/backup-restore.test.ts::restore refuses a non-empty database without FORCE and a corrupted backup"
+      ]
+    },
+    {
+      "id": "migrations",
+      "area": "marketplace and devops",
+      "name": "Database migrations apply once, safely in parallel, and roll back on failure",
+      "kind": "extension",
+      "tests": [
+        "server/test/migrations.test.ts::applies every migration once and records checksums",
+        "server/test/migrations.test.ts::two parallel runners never double apply",
+        "server/test/migrations.test.ts::a failing migration rolls back and is not recorded"
+      ]
+    },
+    {
+      "id": "env-promotion",
+      "area": "marketplace and devops",
+      "name": "Promote apps and resources from a development to a production environment",
+      "kind": "foundry",
+      "tests": ["server/test/env-promotion-capability.test.ts::promotes a development project to production and upgrades changed resources without replacing local edits", "server/test/env-promotion-capability.test.ts::rejects unsupported project resources instead of silently omitting them"]
+    },
+    {
+      "id": "stream-ingest",
+      "area": "time series and streaming",
+      "name": "Push records to a stream through the proxy with schema checks, idempotency and offsets",
+      "kind": "foundry",
+      "tests": [
+        "server/test/stream-proxy-ingest.test.ts::valid batches are coerced against the schema and acked with offsets",
+        "server/test/stream-proxy-ingest.test.ts::a repeated idempotency key replays the ack without writing and a changed payload conflicts",
+        "server/test/stream-proxy-ingest.test.ts::consumer groups commit offsets, resume from them and validate bounds"
+      ]
+    },
+    {
+      "id": "stream-live-read",
+      "area": "time series and streaming",
+      "name": "Watch a stream live over a socket with backlog replay",
+      "kind": "foundry",
+      "tests": [
+        "server/test/streams.test.ts::live records socket replays the backlog, pushes new records and ignores keepAlive",
+        "server/test/stream-proxy-ingest.test.ts::two websocket subscribers both receive pushes and a slow consumer is closed with 4429"
+      ]
+    },
+    {
+      "id": "stream-transforms",
+      "area": "time series and streaming",
+      "name": "Run streaming transforms with windows, joins and checkpointed offsets",
+      "kind": "foundry",
+      "tests": [
+        "server/test/stream-transform-engine.test.ts::tumbling window aggregates by key with watermark",
+        "server/test/stream-transform-engine.test.ts::stream to stream join within a time bound",
+        "server/test/stream-transform-engine.test.ts::offsets are checkpointed and resume after stop and start"
+      ]
+    },
+    {
+      "id": "stream-materialize",
+      "area": "time series and streaming",
+      "name": "Materialize a stream into a dataset in append or upsert mode with live object edits",
+      "kind": "foundry",
+      "tests": [
+        "server/test/stream-materialize.test.ts::40k keyed records over 4 partitions all reach a tumbling window and a dataset",
+        "server/test/stream-materialize.test.ts::upsert mode keeps one snapshot of the latest row per key and emits live object edits"
+      ]
+    },
+    {
+      "id": "ts-point-store",
+      "area": "time series and streaming",
+      "name": "Write time series points and query ranges, downsampled buckets and latest values",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ts-point-store.test.ts::http routes put, query, downsample, first, last and delete",
+        "server/test/ts-point-store.test.ts::downsample returns per bucket aggregates"
+      ]
+    },
+    {
+      "id": "ts-on-objects",
+      "area": "time series and streaming",
+      "name": "Read an object's time series property through the ontology API",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ontology-v2-timeseries.test.ts::ontology v2 time series streamPoints > streams absolute ranges as ascending newline-delimited points",
+        "server/test/ontology-v2-timeseries.test.ts::ontology v2 time series point reads > returns the last point and the latest value"
+      ]
+    },
+    {
+      "id": "ts-sync",
+      "area": "time series and streaming",
+      "name": "Sync streaming records into time series",
+      "kind": "foundry",
+      "tests": [
+        "server/test/time-series-sync.test.ts::a streaming sync writes pushed records into the point store",
+        "server/test/time-series-sync.test.ts::pushed stream records show up as a live dataset view"
+      ]
+    },
+    {
+      "id": "ts-analysis",
+      "area": "time series and streaming",
+      "name": "Run Quiver time series transforms like rolling averages, resampling and derivatives",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ts-quiver-runner.test.ts::rolling average then threshold over 10k points",
+        "server/test/ts-quiver-runner.test.ts::resample, arithmetic and derivative"
+      ]
+    },
+    {
+      "id": "ts-monitors",
+      "area": "time series and streaming",
+      "name": "Alert on time series thresholds, absence and rate of change",
+      "kind": "foundry",
+      "tests": [
+        "server/test/ts-monitors.test.ts::threshold monitors fire on crossing and clear when the series drops back",
+        "server/test/ts-monitors.test.ts::absence monitors fire after a silent duration and clear when data returns"
+      ]
+    },
+    {
+      "id": "stream-monitors",
+      "area": "time series and streaming",
+      "name": "Trigger automations on new stream records",
+      "kind": "foundry",
+      "tests": [
+        "server/test/monitor-effects.test.ts::stream monitors trigger on new records and run effects per record"
+      ]
+    },
+    {
+      "id": "series-catalog",
+      "area": "time series and streaming",
+      "name": "Register derived series and find them in the catalog",
+      "kind": "foundry",
+      "tests": [
+        "server/test/time-series-catalog.test.ts::derived upsert creates a series that find, batch-find and search return"
+      ]
+    },
+    {
+      "id": "object-series-channels",
+      "area": "time series and streaming",
+      "name": "Resolve series channels on objects, including virtual datasets past 10,000 rows",
+      "kind": "foundry",
+      "tests": [
+        "server/test/channel-service-series.test.ts::object resolution returns series channel resolutions",
+        "server/test/virtual-dataset-objects.test.ts::channel service resolves constants and series on virtual datasets past 10,000 rows"
+      ]
+    },
+    {
+      "id": "flink-cluster",
+      "area": "time series and streaming",
+      "name": "Run streaming pipelines on a managed Flink cluster with real job control",
+      "kind": "foundry",
+      "tests": [
+        "server/test/flink-clusters.test.ts::runs a streaming jar, creates a savepoint and cancels the real flink job",
+        "server/test/flink-clusters.test.ts::only admins can register clusters or submit artifacts"
+      ]
+    },
+    {
+      "id": "hosted-app-deploy",
+      "area": "custom apps and OSDK",
+      "name": "Deploy a static custom app to /apps/<slug>/ and serve its files",
+      "kind": "extension",
+      "tests": [
+        "server/test/hosted-apps.test.ts::deploy serves files with their content type",
+        "server/test/hosted-apps.test.ts::deploy rejects bad paths and a missing index"
+      ]
+    },
+    {
+      "id": "hosted-app-state",
+      "area": "custom apps and OSDK",
+      "name": "A hosted app stores and reads its own state from the server",
+      "kind": "extension",
+      "tests": [
+        "server/test/hosted-apps.test.ts::app state round trips through the kv store"
+      ]
+    },
+    {
+      "id": "app-scaffolder",
+      "area": "custom apps and OSDK",
+      "name": "Scaffold a new app from the plain JS or Vite React template",
+      "kind": "extension",
+      "tests": [
+        "server/test/agent-app-tooling.test.ts::create writes the plain js and the vite react templates"
+      ]
+    },
+    {
+      "id": "apps-mcp",
+      "area": "custom apps and OSDK",
+      "name": "An AI coding agent explores the ontology and deploys an app through the stdio MCP server",
+      "kind": "extension",
+      "tests": [
+        "server/test/agent-app-tooling.test.ts::mcp server answers ontology search, schema, objects, queries, actions and deploys an app"
+      ]
+    },
+    {
+      "id": "ontology-mcp",
+      "area": "custom apps and OSDK",
+      "name": "An MCP client queries, creates and deletes objects and runs read-only SQL over HTTP MCP",
+      "kind": "extension",
+      "tests": [
+        "server/test/mcp-server-runtime.test.ts::query, create, get and delete go through the ontology",
+        "server/test/mcp-server-runtime.test.ts::run_sql runs a read-only select and refuses writes",
+        "server/test/mcp-server-runtime.test.ts::tools/list generates query, get and action tools from the ontology"
+      ]
+    },
+    {
+      "id": "osdk-generate",
+      "area": "custom apps and OSDK",
+      "name": "Generate an OSDK package for chosen object and action types and install it from the npm registry",
+      "kind": "foundry",
+      "tests": [
+        "server/test/osdk-sdk.test.ts::generates an sdk version and serves it from the npm registry",
+        "server/services/osdk-sdk-graphql.test.ts::generate sdk version stores the version and lists it with its data scope"
+      ]
+    },
+    {
+      "id": "oauth-pkce",
+      "area": "custom apps and OSDK",
+      "name": "An external app signs a user in with OAuth2 authorization code and PKCE after consent",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multipass-oauth2.test.ts::authorization code with pkce issues a token for the approving user",
+        "server/test/multipass-oauth2.test.ts::consent is remembered per user and client until new scopes or prompt=consent"
+      ]
+    },
+    {
+      "id": "oauth-client-credentials",
+      "area": "custom apps and OSDK",
+      "name": "A backend service gets a token with client credentials as its own service user",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multipass-oauth2.test.ts::client credentials act as a per-client service user and need the secret"
+      ]
+    },
+    {
+      "id": "oauth-scopes",
+      "area": "custom apps and OSDK",
+      "name": "OAuth2 scopes limit what an app token can call",
+      "kind": "foundry",
+      "tests": [
+        "server/test/multipass-oauth2.test.ts::scopes limit what an oauth2 access token can call"
+      ]
+    },
+    {
+      "id": "cors",
+      "area": "custom apps and OSDK",
+      "name": "A browser app on another origin calls the public API once its origin is allowed",
+      "kind": "extension",
+      "tests": [
+        "server/test/cors.test.ts::preflight and responses carry the allowed origin without credentials",
+        "server/test/cors.test.ts::no origin is allowed until FOSSANTIR_CORS_ORIGINS lists it"
+      ]
+    },
+    {
+      "id": "osdk-end-to-end",
+      "area": "custom apps and OSDK",
+      "name": "An external app logs in with OAuth2 PKCE and lists objects through the generated OSDK client",
+      "kind": "foundry",
+      "tests": ["server/test/osdk-end-to-end-capability.test.ts::external app exchanges a pkce code and lists flights with the osdk client", "server/test/osdk-sdk.test.ts::generates an sdk version and serves it from the npm registry"]
+    },
+    {
+      "id": "developer-console-hosting",
+      "area": "custom apps and OSDK",
+      "name": "Upload a website version in Developer Console and serve it",
+      "kind": "foundry",
+      "tests": [
+        "server/test/app-hosting.test.ts::upload, deploy and serve a website version"
+      ]
+    },
+    {
+      "id": "tasking-example",
+      "area": "custom apps and OSDK",
+      "name": "Use the tasking example app to create, reassign and comment on tasks through actions",
+      "kind": "extension",
+      "tests": [
+        "server/test/tasking-app.test.ts::tasks are created, linked, reassigned, commented on and audited through actions"
+      ]
+    },
+    {
+      "id": "interactive-compute-module",
+      "area": "custom apps and OSDK",
+      "name": "A compute module container polls jobs and posts results back",
+      "kind": "foundry",
+      "tests": [
+        "server/test/interactive-module.test.ts::compute module containers poll jobs and post results"
+      ]
+    },
+    {
+      "id": "platform-sdk-datasets",
+      "area": "custom apps and OSDK",
+      "name": "Read and write datasets through the public /api/v2 datasets API from an external client",
+      "kind": "foundry",
+      "tests": ["server/test/platform-sdk-datasets-capability.test.ts::platform sdk datasets create, upload, commit and read through bearer auth"]
+    }
+  ]
+}

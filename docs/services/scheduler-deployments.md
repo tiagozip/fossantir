@@ -1,0 +1,7 @@
+# SchedulerDeploymentsService
+
+The nine `/scheduler/api/deployments` operations persist deployments in PostgreSQL, using the existing scheduler's schedules, permissions and build runner. A deployment is unique by schedule and typed key value. Creation conflicts on duplicates, updates replace validated parameter values, lookup uses `deployment: {type: "byDeploymentRid", byDeploymentRid}`, and deletion removes the deployment. Listing returns `deploymentAndRuns` with cursor pagination and the latest run for each deployment. Count is scoped to the requested schedule.
+
+Run and upsert-and-run invoke the actual scheduler build runner, recording deployment rid and parameter values on its run. The on-behalf variant requires `On-Behalf-Of` and checks impersonation authority before any writes. Catalog channel comes from the schedule's branch. Local parameter values are retained in run history but are not yet interpolated into pipeline graph expressions. Upsert-and-run returns `{deployment, run}`; create/get/update return the deployment. These response envelopes are inferred where no consumer inspects the response. No tenant response captures are available.
+
+`server/test/scheduler-deployments.test.ts` covers all nine operations: uniqueness, readback, update, count, paging, real builds, delegated attribution, upserts and deletion. It also checks the stored schedule and typed key directly and verifies deleted rows are absent. The extractor explicitly binds this service to `schedulerApi`. All nine operations showed PostgreSQL activity in the focused trace.

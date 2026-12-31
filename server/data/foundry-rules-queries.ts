@@ -1,0 +1,6 @@
+export const foundryRulesQueries: Record<string, string> = {
+	OntologiesQuery: `query OntologiesQuery { allOntologies { ...OntologyFragment _id } } fragment OntologyFragment on Ontology { rid displayName latest { version _id } _id }`,
+	ExistingWorkflowsListQuery: `query ExistingWorkflowsListQuery($pageToken: String) { searchResources( filter: {servicesAndTypes: [{service: "taurus", type: "workflow"}]} pageSize: 100 pageToken: $pageToken ) { results { resource { ...TaurusWorkflow _id } } nextPageToken } } fragment TaurusWorkflow on ResourceMetadata { path name rid _id }`,
+	InstallationJobQuery: `query InstallationJobQuery($installJobRid: RID!) { marketplaceInstallationJob(installJobRid: $installJobRid) { ...MarketplaceJobFragment _id } } fragment MarketplaceJobFragment on MarketplaceInstallationJob { statusV2 { ... on MarketplaceInstallationJobStatus_Pending { percentageCompleted } ... on MarketplaceInstallationJobStatus_Building { percentageCompleted } } jobAssociatedInstallationsV2 { installation { rid _id } } _id }`,
+	GetMarketplaceInstallation: `query GetMarketplaceInstallation($rid: RID!) { marketplaceProductInstallation(rid: $rid) { resolvedShapes { resolvedOutputShapes { _id ... on MarketplaceResolvedOutputShape_TaurusWorkflow { resource { rid _id } } } } _id } }`
+};

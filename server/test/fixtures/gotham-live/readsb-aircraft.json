@@ -1,0 +1,26 @@
+{
+ "now": 1764400000,
+ "messages": 1,
+ "aircraft": [
+  {
+   "hex": "40788C",
+   "flight": "AUR78B  ",
+   "alt_baro": 13000,
+   "gs": 280.7,
+   "track": 20.44,
+   "lat": 51.31,
+   "lon": -1.22
+  },
+  {
+   "hex": "4ca1d3",
+   "flight": "",
+   "alt_baro": "ground",
+   "lat": 53.4,
+   "lon": -6.27
+  },
+  {
+   "hex": "abc123",
+   "alt_baro": 3000
+  }
+ ]
+}

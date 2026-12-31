@@ -1,0 +1,11 @@
+# Contour results
+
+`ResultsService` runs below `/contour/api/results`. Jobs hold actual tables computed by the existing Contour query engine. Custom owning-RID submissions compile the supplied set description; board compute, custom compute, from-board compute and aggregate operations resolve a persisted Contour ref/node and execute against dataset content. Result lookup supports owning RIDs and refs, octet-stream delivery and keyed board results.
+
+Jobs have mutable success/cancelled state. Single, batch and board-scoped cancellation update the shared job registry, and status and batch status derive their answers from that registry. Unknown jobs and mismatched owners return 404. Both legacy and v2 route variants are supported. For example, the version segment in `results/v2/{version}/refs/...` may be `v3`, not a resource RID. The endpoint probe uses this form so it exercises the versioned routes. Board cancellation removes keyed results from lookup without invalidating jobs on other nodes.
+
+The verification traces all sixteen `ResultsService` operations through the router under `/contour/api`, including legacy, versioned and `v2/{version}` forms. `/contour/api/results/v3/owning-rid` falls through to `contour.ts` for arbitrary owning RIDs and jobs not created by `dataset-compute`, and `compute-custom` stores `customResultKey` so `getBoardResultForKey` can retrieve custom board results by key.
+
+`server/test/contour-results-live.test.ts` verifies computed order rows and counts, custom and aggregate execution, keyed result retrieval, single and batch status, streaming, all cancellation scopes, and versioned and v2 route aliases. The tracer records PostgreSQL reads and shared job state. Board cancellation validates the node before modifying its jobs; batch status distinguishes succeeded, canceled and unknown jobs. Both versioned and legacy streaming routes now reject canceled jobs instead of streaming their stale result. A traced test verifies the cancellation, selective `v3/batch/cancel-jobs` cancellation, and subsequent stream rejection while leaving uncancelled sibling jobs streamable.
+
+A job belongs to the user who submitted it. Results, status, streams, keyed results and cancellation treat another user's job as missing, because the stored table was computed with the submitter's dataset access.

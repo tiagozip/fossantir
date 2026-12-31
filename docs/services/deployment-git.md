@@ -1,0 +1,9 @@
+# GitService
+
+The client resolves deployment Git operations to `/foundry-container-service/api/deployments/{deploymentRid}/git/`. This service reuses container deployments, repositories and persistent code work states, with a unique work state per deployment.
+
+`status` returns `gitStatus`; `checkout` accepts `{name, createBranch}`; `reset` accepts `{commitish}`; `pull` follows the current local repository branch and refuses dirty work states. `sync` commits selected `files` using `commitMessage`, applies the existing project-scope validation and pushes to the shared repository. Non-fast-forward changes are rejected. Responses include the commit, committed file changes and Git status.
+
+`server/test/deployment-git.test.ts` sends all five Git operations through router dispatch and asserts branch creation, selected-file commit and push, pull, status and reset against a real repository. Tracing records PostgreSQL activity and successful responses for every path. The operation extractor maps `GitService` to `foundryContainerServiceApi`. Tests additionally check that dirty pull and checkout are rejected, unselected files stay local, and a failed reset preserves the current version. The r16 regression reads the deployment-to-work-state KV binding and the PostgreSQL `code_work_states` record, asserting repository identity, branch, reset commit and file contents. All five assigned operations have successful PostgreSQL-backed router traces, and their inventory rows are refreshed. `checkout` normalizes `refs/heads/` prefixes before updating the persisted work state, requires an existing branch when `createBranch` is false, and rejects duplicate branch creation.
+
+The adjacent client file-content read/write operations edit that same work state. No remote Git fetch occurs. Pull means refreshing from the instance's repository. Terminal and proxy filesystem operations are not yet connected to this work state.

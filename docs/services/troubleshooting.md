@@ -1,0 +1,5 @@
+# monitoring troubleshooting
+
+`server/test/troubleshooting.test.ts` now exercises all six operations through the loaded router, including rule creation, scoped report retrieval, view status counts, evaluation-driven history growth, page-token continuation and exclusion by start time. The operation trace records shared data-health state for each successful call.
+
+The data-health API implements six POST operations under `/monitoring/troubleshooting`: check-group and view reports, target and view-aggregated statuses, target history and monitor history. All derive reports from existing health checks, monitor rules and evaluation history. Group and view RIDs scope reports; history requests accept `targetRid` or `monitorRid`/`monitorRuleRid`. Responses expose `reports` and `statusReports`, with passing/firing variants and severity on failures. Unknown views and groups return 404. History is filtered by target or monitor and paginated after filtering, so evaluations appear in subsequent history reads. This is an inferred response envelope; no captured troubleshooting bodies exist in the local corpus.

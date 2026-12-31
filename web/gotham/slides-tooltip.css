@@ -1,0 +1,4 @@
+.gx-sl-tooltip-portal,
+.gx-sl-tooltip-portal * {
+	pointer-events: none;
+}

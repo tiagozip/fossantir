@@ -1,0 +1,11 @@
+# Magritte export control
+
+The r17 routed trace reconfirms all eight operations. State mutations lock the existing KV row in a PostgreSQL transaction so concurrent marking additions preserve both callers' entries. The regression test reads back the union and checks duplicate removal.
+
+The r16 focused probe and traced router test verify all eight operations with PostgreSQL activity. Replacement marking updates are read back through the state endpoint as well as checked through export decisions. The operation inventory is refreshed from this evidence; the handlers already existed, despite the aggregate inventory marking them unhandled.
+
+The eight routes under `/magritte-coordinator/api/export-control` persist source export state, maintain a marking allowlist and check it against inherited resource markings. Configuration changes require an administrator. A hidden export resource is a stable, private per-source registry entry, not a Compass listing. The v2 marking update replaces the list; the older POST and DELETE add and remove entries respectively.
+
+The generated client confirms the paths, including `/export-control/export-control/state/bulk`. Bundle GraphQL identifies the state fields and a direct client call consumes `canExport`; other wire details are inferred. No matching API body was captured. The test spells out and exercises all eight client routes, verifies that changing the allowlist changes the decision, and is tracer-verified against PostgreSQL. The test drives the routes through the router as well as checking persisted state and decisions. This API does not transfer data or change the permissions of the source resource.
+
+The r14 verification also checks concurrent hidden-resource creation returns the same persisted RID, validates the markings-validation bypass, and confirms disabling exports overrides that bypass. A focused operation probe resolves all eight routes to `magritteCoordinatorApi`; successful test traces contain PostgreSQL activity. The r15 routed run reconfirms all eight operations with PostgreSQL activity, including empty bulk selection. The operation extractor now explicitly maps `ExportControlService` to `magritteCoordinatorApi` so future probes retain the endpoint instead of scanning unrelated catch-alls.

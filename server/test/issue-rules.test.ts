@@ -1,0 +1,57 @@
+import { expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { operationDispatch } from "./operation-dispatch";
+import { findIssue, openIssue } from "../services/issues";
+
+const call = async (method: string, path: string, payload?: unknown) => {
+	const response = await operationDispatch(method, `/issues/api${path}`, payload);
+	expect(response.status).toBe(method === "DELETE" ? 204 : 200);
+	return response;
+};
+
+test("issue rules persist scoped CRUD, ordering and execute status transitions", async () => {
+	const scopeId = { type: "organizationRid", organizationRid: crypto.randomUUID() };
+	const first = (await call("PUT", "/rules/v2", { name: "triage", scopeId, condition: { status: "OPEN" }, action: { status: "ACKNOWLEDGED" } })).data;
+	const second = (await call("PUT", "/rules/v2", { name: "resolve", scopeId: "other", enabled: false })).data;
+	const listed = await call("GET", "/rules/v2");
+	expect(listed.data).toContainEqual(first);
+	const rejected = await operationDispatch("PUT", "/issues/api/rules/v2", []);
+	expect(rejected.status).toBe(400);
+	expect((await call("GET", "/rules/v2")).data).toEqual(listed.data);
+	const scoped = await call("POST", "/rules/v2", { scopeId });
+	expect(scoped.data.map((rule: { rid: string }) => rule.rid)).toEqual([first.rid]);
+	const updated = await call("POST", `/rules/v2/${first.rid}`, { name: "triage renamed" });
+	expect(updated.data.name).toBe("triage renamed");
+	const reordered = await call("PUT", "/rules/v2/ordering", [second.rid, first.rid]);
+	expect(reordered.data.slice(0, 2).map((rule: { rid: string }) => rule.rid)).toEqual([second.rid, first.rid]);
+	expect((await call("GET", "/rules/v2")).data).toEqual(reordered.data);
+	const deduplicated = await call("PUT", "/rules/v2/ordering", [first.rid, first.rid, "missing", second.rid]);
+	expect(deduplicated.data.slice(0, 2).map((rule: { order: number }) => rule.order)).toEqual([0, 1]);
+	const outside = openIssue({ title: "out of scope" });
+	const issue = openIssue({ title: "rule target", associatedOrganizationRids: [scopeId.organizationRid] });
+	const result = await call("POST", "/rules/v2/apply", { issueRids: [issue.rid, outside.rid], ruleRids: [first.rid] });
+	expect(findIssue(outside.rid)?.status).toBe("OPEN");
+	expect(result.data.applied).toEqual([{ issueRid: issue.rid, ruleRid: first.rid, status: "ACKNOWLEDGED" }]);
+	expect(findIssue(issue.rid)?.status).toBe("ACKNOWLEDGED");
+	const unmatched = openIssue({ title: "does not match rule", severity: "LOW_PRIORITY", associatedOrganizationRids: [scopeId.organizationRid] });
+	await call("POST", `/rules/v2/${first.rid}`, { condition: { severity: "HIGH_PRIORITY" }, action: { status: "CLOSED" } });
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [unmatched.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	expect(findIssue(unmatched.rid)?.status).toBe("OPEN");
+	await call("POST", `/rules/v2/${first.rid}`, { enabled: false, condition: { status: "OPEN" } });
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [unmatched.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [issue.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	await call("POST", `/rules/v2/${first.rid}`, { enabled: true, action: { status: "not-a-status" } });
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [unmatched.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	expect(findIssue(unmatched.rid)?.status).toBe("OPEN");
+	await call("POST", `/rules/v2/${first.rid}`, { action: { status: "CLOSED" }, condition: { unsupported: true } });
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [unmatched.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	expect(findIssue(unmatched.rid)?.status).toBe("OPEN");
+	await call("POST", `/rules/v2/${first.rid}`, { condition: { status: "OPEN" }, action: { status: "CLOSED", unsupported: true } });
+	expect((await call("POST", "/rules/v2/apply", { issueRids: [unmatched.rid], ruleRids: [first.rid] })).data.applied).toEqual([]);
+	expect(findIssue(unmatched.rid)?.status).toBe("OPEN");
+	const saved = await kvGet<Record<string, { name: string }>>("issue-rules", "state");
+	expect(saved?.[first.rid].name).toBe("triage renamed");
+	expect((await call("DELETE", `/rules/v2/${first.rid}`)).status).toBe(204);
+	expect((await call("POST", "/rules/v2", { scopeId })).data).toEqual([]);
+	await call("DELETE", `/rules/v2/${second.rid}`);
+});

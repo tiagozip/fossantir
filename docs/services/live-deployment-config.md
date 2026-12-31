@@ -1,0 +1,5 @@
+# Live deployment configuration
+
+`foundryMlLiveApi` routes under `/foundry-ml-live/api/deployment` persist model live-deployment configuration by model and branch. Initializing a configuration increments its revision; rebasing copies the source configuration to the target branch and records a queryable status. Proposal checks derive their result from the stored target/default configuration, and model-version notifications retain the distinct notified version RIDs.
+
+Tests cover the five client operations for initialization, loading, proposal checks, rebase, and rebase status through their literal Conjure paths. Preview creation uses the existing live-serving deployment store and is idempotent for a model/version while its one-hour expiration is active. Preview sessions are persisted against that deployment. Project list operations resolve a model's Compass project ancestry and return both preview and ordinary live deployments for that project. The exact response shapes are inferred from operation names because no captured bodies exist.

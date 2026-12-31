@@ -1,0 +1,5 @@
+# Data transfers
+
+The DataTransferService paths under `/ai-fde/api/data-transfer` provide MIME enrichment and user-scoped, PostgreSQL-backed server-side transfers. The bundle passes `{dataTransfer}` for enrichment, `{dataTransfers: [...]}` for batch enrichment, `{dataTransfers: {id: transfer}}` for batch start and `{dataTransferId}` for retrieval. Results carry `dataTransfer` and `errors`; batch start returns `dataTransferErrors`. Transfer values are strings. Supported conversions are plain text, JSON and local resource RID metadata, with visibility checks on resources. Unknown formats are preserved. Malformed JSON produces a per-format error. A PostgreSQL `data-transfer/disabled-formats` setting can disable individual converters, and the formats endpoint derives its answer from that configuration.
+
+There is no matching captured REST response. This covers local format conversion and storage, not arbitrary remote transfer plugins. The six operations are covered in `server/test/data-transfer.test.ts` and trace PostgreSQL access.

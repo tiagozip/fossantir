@@ -1,0 +1,5 @@
+# Job search v3
+
+`/job-tracker/api/searchV3/jobs` and `/jobs/bulk` filter the real build runs behind job tracker (`jobOutputRid`, `jobInputRid`, `jobStatus`, `buildRid`, `jobRid`, `branch`, with `and`, `or` and `not` queries), sort by started or finished time and page with `pageSizeHint` and a numeric `nextPageToken`. The response shape (`{ jobs, nextPageToken }`) is inferred from the client, which only reads `jobs[0].jobId`. The bundle builds `JobSearchV3Service` with `jobTrackerApi` (`8584e23f…`). The two operations already query build runs and persistent build records; the unresolved inventory reflects an older probe, not a missing route. Tests call the router and check matching and excluded jobs, ordered bulk results, and traversal of two build runs via the next-page token. The r16 verification additionally checks disjunction over two distinct job IDs and ascending started-time ordering. The r17 pass binds `JobSearchV3Service` to `jobTrackerApi` in the operation extractor and verifies that non-array bulk payloads are rejected. Both operations returned successful PostgreSQL-backed traces.
+
+See [table jobs](table-jobs.md) for the separate `JobService`.

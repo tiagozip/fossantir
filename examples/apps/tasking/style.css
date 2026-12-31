@@ -1,0 +1,163 @@
+:root {
+	--bg: #f7f7f5;
+	--panel: #ffffff;
+	--text: #1d1d1b;
+	--muted: #6b6b66;
+	--line: #e2e2dd;
+	--accent: #2f5fd0;
+	--danger: #b3261e;
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bg: #161615;
+		--panel: #20201e;
+		--text: #ececea;
+		--muted: #9a9a94;
+		--line: #33332f;
+		--accent: #7fa2ff;
+		--danger: #ff8a80;
+		color-scheme: dark;
+	}
+}
+
+:root[data-theme="dark"] {
+	--bg: #161615;
+	--panel: #20201e;
+	--text: #ececea;
+	--muted: #9a9a94;
+	--line: #33332f;
+	--accent: #7fa2ff;
+	--danger: #ff8a80;
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	padding: 16px;
+	background: var(--bg);
+	color: var(--text);
+	font: 14px/1.45 system-ui, sans-serif;
+}
+
+h1 {
+	font-size: 20px;
+	margin: 0 0 12px;
+}
+
+h2 {
+	font-size: 15px;
+	margin: 0 0 8px;
+}
+
+h3 {
+	font-size: 13px;
+	color: var(--muted);
+	margin: 16px 0 6px;
+}
+
+form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+input,
+select,
+button {
+	font: inherit;
+	padding: 6px 8px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--panel);
+	color: var(--text);
+}
+
+button {
+	cursor: pointer;
+	border-color: var(--accent);
+	color: var(--accent);
+	transition: background-color 150ms ease;
+}
+
+button:hover {
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+#error {
+	color: var(--danger);
+	min-height: 1.4em;
+}
+
+#board {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+#board section {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	padding: 12px;
+}
+
+ul,
+ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+
+#board li {
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	padding: 8px;
+	cursor: pointer;
+	transition: border-color 150ms ease;
+}
+
+#board li:hover {
+	border-color: var(--accent);
+}
+
+.meta {
+	color: var(--muted);
+	font-size: 12px;
+}
+
+#detail {
+	position: fixed;
+	inset: 0 0 0 auto;
+	width: min(420px, 100vw);
+	overflow-y: auto;
+	background: var(--panel);
+	border-left: 1px solid var(--line);
+	padding: 16px;
+	display: grid;
+	align-content: start;
+	gap: 8px;
+}
+
+#detail[hidden] {
+	display: none;
+}
+
+#detail label {
+	display: grid;
+	gap: 4px;
+}
+
+pre {
+	margin: 0;
+	white-space: pre-wrap;
+	font-size: 12px;
+	color: var(--muted);
+}

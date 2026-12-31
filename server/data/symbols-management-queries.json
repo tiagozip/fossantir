@@ -1,0 +1,4 @@
+{
+  "AllSymbolTypesQuery": "query AllSymbolTypesQuery($pageToken: String, $searchQuery: String, $sortField: ResourceSearchSortField!, $sortDirection: SortDirection!) { searchResourcesV2( filter: {types: [MAP_SYMBOL_TYPE], text: $searchQuery} pageSize: 50 pageToken: $pageToken sort: {field: $sortField, direction: $sortDirection} ) { results { resource { ...SymbolTypeNameCellResource ... on ResourceMetadata { created { user { username _id } } modified { time user { username _id } } } _id } } nextPageToken } }",
+  "RecentSymbolTypesQuery": "query RecentSymbolTypesQuery { recents( filter: {types: [RESOURCE], resourceTypes: [MAP_SYMBOL_TYPE]} limit: 20 ) { recent { ... on ResourceMetadata { ...SymbolTypeShortcutsResource _id } } } }"
+}

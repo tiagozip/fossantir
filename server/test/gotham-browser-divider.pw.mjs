@@ -1,0 +1,117 @@
+import { expect } from "bun:test";
+import { chromium } from "playwright";
+import { join } from "node:path";
+
+const entry = join(import.meta.dir, "fixtures/browser-divider.tsx");
+const build = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife" });
+if (!build.success) throw new Error(build.logs.map((log) => log.message).join("\n"));
+const js = await build.outputs.find((output) => output.path.endsWith(".js"))?.text();
+const css = (await Promise.all(["../../node_modules/@blueprintjs/core/lib/css/blueprint.css", "../../web/gotham/gotham.css", "../../web/gotham/browser.css"].map((path) => Bun.file(join(import.meta.dir, path)).text()))).join("\n");
+const browser = await chromium.launch();
+try {
+	const page = await browser.newPage({ viewport: { width: 1171, height: 647 } });
+	await page.setContent(`<html class="bp6-dark"><head><style>${css}</style></head><body class="bp6-dark"><div id="root"></div></body></html>`);
+	await page.addScriptTag({ content: js });
+	const divider = page.getByRole("separator", { name: "Resize filters" });
+	const filters = page.locator("#browser-filters");
+	await divider.waitFor({ state: "attached" });
+	const results = page.locator(".gx-br-results");
+	const reader = page.locator(".gx-br-view");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(121);
+	expect((await results.boundingBox())?.x).toBe(121);
+	expect((await reader.boundingBox())?.x).toBe(366);
+	const filterHeading = page.locator(".gx-br-filters-head");
+	const resultsHeading = page.locator(".gx-br-results-head");
+	expect(await filterHeading.evaluate((element) => {
+		const box = element.getBoundingClientRect();
+		return [box.x, box.width, box.height, getComputedStyle(element).boxShadow];
+	})).toEqual([0, 120, 28, "rgb(231, 231, 231) 0px 1px 0px 0px"]);
+	expect(await resultsHeading.evaluate((element) => {
+		const box = element.getBoundingClientRect();
+		return [box.x, box.height, getComputedStyle(element).borderBottomColor];
+	})).toEqual([121, 29, "rgb(231, 231, 231)"]);
+	const lanes = page.locator(".gx-br-overview > div");
+	expect(await lanes.evaluateAll((columns) => columns.map((column) => {
+		const { x, right } = column.getBoundingClientRect();
+		return [x, right];
+	}))).toEqual([[385, 767.5], [776.5, 1159]]);
+	await divider.focus();
+	await page.keyboard.press("ArrowRight");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(129);
+	await page.keyboard.press("Home");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(121);
+	const box = await divider.boundingBox();
+	if (!box) throw new Error("missing divider");
+	await page.mouse.move(box.x, box.y + 100);
+	await page.mouse.down();
+	await page.mouse.move(box.x + 40, box.y + 100);
+	await page.mouse.down({ button: "right" });
+	await page.mouse.up();
+	await page.mouse.move(box.x + 60, box.y + 100);
+	await page.mouse.up({ button: "right" });
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(161);
+	await divider.focus();
+	await page.keyboard.press("Home");
+	const resetBox = await divider.boundingBox();
+	if (!resetBox) throw new Error("missing reset divider");
+	await page.mouse.move(resetBox.x, resetBox.y + 100);
+	await page.mouse.down();
+	await divider.dispatchEvent("pointermove", { pointerId: 42, pointerType: "touch", clientX: resetBox.x + 60 });
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(121);
+	for (const type of ["pointercancel", "pointerup", "lostpointercapture"]) await divider.dispatchEvent(type, { pointerId: 42, pointerType: "touch" });
+	await page.mouse.move(resetBox.x + 20, resetBox.y + 100);
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(141);
+	await divider.dispatchEvent("pointercancel", { pointerId: 1, pointerType: "mouse" });
+	await page.mouse.move(resetBox.x + 80, resetBox.y + 100);
+	await page.mouse.up();
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(141);
+	await divider.focus();
+	await page.keyboard.press("End");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(300);
+	await page.keyboard.press("Home");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(121);
+	for (let index = 0; index < 40; index++) await page.keyboard.press("ArrowLeft");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(104);
+	for (let index = 0; index < 40; index++) await page.keyboard.press("ArrowRight");
+	expect(await filters.evaluate((element) => element.getBoundingClientRect().width)).toBe(300);
+	await page.setViewportSize({ width: 320, height: 200 });
+	await divider.focus();
+	await page.keyboard.press("End");
+	await page.setViewportSize({ width: 240, height: 200 });
+	await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+	expect((await divider.boundingBox())?.x).toBeLessThanOrEqual(236);
+	expect(await divider.evaluate((element) => document.activeElement === element)).toBe(true);
+	for (const width of [240, 320]) {
+		await page.setViewportSize({ width, height: 480 });
+		await divider.focus();
+		await page.keyboard.press("Home");
+		await page.keyboard.press("End");
+		const visible = async () => divider.evaluate((element) => {
+			const row = element.closest(".gx-br-cols");
+			if (!row) throw new Error("Missing pane row");
+			const grip = element.getBoundingClientRect();
+			const bounds = row.getBoundingClientRect();
+			return document.activeElement === element && grip.x >= bounds.left + 4 && grip.x <= bounds.right - 4;
+		});
+		expect(await visible()).toBe(true);
+		await page.keyboard.press("ArrowLeft");
+		expect(await visible()).toBe(true);
+		await page.locator(".gx-br-cols").evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+		await page.getByRole("button", { name: "Reader action" }).focus();
+		await divider.focus();
+		await page.keyboard.press("Home");
+		expect(await visible()).toBe(true);
+	}
+	await page.setViewportSize({ width: 700, height: 480 });
+	expect(await reader.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(320);
+	await page.setViewportSize({ width: 320, height: 480 });
+	await page.locator(".gx-br-cols").evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+	await page.getByRole("button", { name: "Reader action" }).click();
+	expect(await page.getByRole("button", { name: "Reader reached" }).isVisible()).toBe(true);
+	const readerScroll = await page.locator(".gx-br-cols").evaluate((element) => element.scrollLeft);
+	await page.setViewportSize({ width: 240, height: 480 });
+	await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+	expect(await page.locator(".gx-br-cols").evaluate((element) => element.scrollLeft)).toBe(readerScroll);
+} finally {
+	await browser.close();
+}

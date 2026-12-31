@@ -1,0 +1,1 @@
+(self.foundryArtifactsAppJsonpFunction=self.foundryArtifactsAppJsonpFunction||[]).push([["31131"],{}]);

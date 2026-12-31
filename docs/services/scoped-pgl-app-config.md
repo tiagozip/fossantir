@@ -1,0 +1,7 @@
+# Scoped PGL application configuration
+
+All 14 `ScopedPglAppConfigAppConfigService` operations at `/ai-fde/api/application/configs/custom/appconfig-mt-pgl-config` use the shared scoped configuration revision handler and the PostgreSQL-backed `app-config/documents` kv store. The PGL configuration is enrollment scoped; its default document id is `ri.appconfig..mt-pgl.config`. It is isolated from Pace and every other application configuration by configuration name, scope and document id.
+
+The client bridge supplies the paths and methods, document identifiers in GET paths, version in the versioned GET path, list pagination via `pageSize` and `pagingToken`, and the body for other PUT requests. No PGL response body is captured locally. Reads return content, locator and permissions; lists return locators or full contents; writes and imports append revisions; history requests paginate by version; reset deletes revisions in the requested scope. Schema and validation use the persisted `app-config-schema` registry, requiring object content and a valid scope. Concurrent version-checked writes return a conflict rather than replacing a newer revision.
+
+`server/test/ai-fde-app-config.test.ts` exercises all 14 operations against PGL and Pace with two versions, pagination, import, validation, scope isolation, access checks, reset and PostgreSQL readback. The operation tracer reports state, memory or compute on every successful request.

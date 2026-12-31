@@ -1,0 +1,3 @@
+# ExperimentalActionTypesOrgsService
+
+The four `/actions/orgs` operations (GET via POST `/get` and `/get/v2`, PUT `/` and `/v2`) persist organization RID arrays per action type RID in PostgreSQL kv. The bundled authoring UI sends `{organizationRidByActionTypeRid: { [actionRid]: organizationRids }}` and reads `{actionTypeRids: [...]}`; reads return only requested action types in a map of the same name. Both versions use the same state, available on the ai-fde base and the ontology-metadata base used by the authoring client. Writes require an admin; malformed bodies return 400. The test verifies updates, version interoperability, filtering and permission denial. No captured response exists.

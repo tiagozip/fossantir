@@ -1,0 +1,5 @@
+# SessionRollbackService
+
+`vectorApi` provides POST `/sessions/workbooks/{workbookRid}/branches/{branch}/pinSession` and DELETE `/sessions/workbooks/{workbookRid}/branches/{branch}/unpinSession`. Pin takes `{pinnedSessionRid}` as confirmed by the client. It checks the session belongs to the branch and persists the selected identifier in the existing workbook branch settings. Unpin clears it. GET `getPinnedSession` reads the current selection. This controls the recorded selection only; it does not provision or roll back a Spark runtime.
+
+`server/test/vector-session-rollback-ops.test.ts` checks missing sessions, pin readback and unpin. It also pins separate sessions on two branches, rejects cross-branch pinning in both directions, and reads PostgreSQL after unpinning to confirm the other branch's pin remains intact. The test now dispatches serialized HTTP requests through the router, including access checks and response filtering. Both writes trace to PostgreSQL. Tests also reject an empty pin identifier and pin or unpin requests for missing workbooks and branches.

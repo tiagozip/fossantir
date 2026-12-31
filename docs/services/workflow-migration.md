@@ -1,0 +1,5 @@
+# Workflow migration
+
+`/taurus/api/migration/{archetypeWorkflowRid}` stores migration progress in postgres. PUT accepts the client union (`initiateMigration`, `migrateWorkflowConfiguration`, `migrateRuleEditor`, `cleanModuleLinks`, `completeMigration`), preserving its initial configuration while mapping each update to the corresponding state union. GET returns `{archetypeWorkflowRid, migration: {config, state}, updatedAt}` or null, and DELETE aborts and clears it. Response fields are inferred from the client; the actual migration actions remain the caller's responsibility. `server/test/workflow-migration.test.ts` dispatches through the router, reads the kv row back after each phase, and checks that a migration must first be initiated, phase transitions, independent workflow migrations and clearing one without affecting another; the tracer records PostgreSQL reads and writes for all three methods.
+
+the first PUT claims the workflow for the caller's organization, so other organizations can neither read nor abort the migration. DELETE releases that claim.

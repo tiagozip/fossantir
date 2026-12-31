@@ -1,0 +1,5 @@
+@media (forced-colors: active) {
+	:is(.gx-gaia-board-actions-portal, .gx-gaia-board-sort-portal, .gx-gaia-selection-actions-portal, .gx-gaia-legend-portal, .gx-gaia-bookmarks-portal, .gx-gaia-floating-basemap-portal, .gx-gaia-basemap-bar-portal, .gx-gaia-drawing-tools-portal) .bp6-popover {
+		outline: 1px solid CanvasText;
+	}
+}

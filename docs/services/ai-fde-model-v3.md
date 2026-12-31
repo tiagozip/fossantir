@@ -1,0 +1,5 @@
+# ModelV3Service on ai-fde
+
+The ai-fde model alias uses the existing postgres-backed model catalog. Version read, bulk version retrieval, version updates, hide and unhide operate on the same records used by the model studio. Bulk retrieval omits unknown RIDs. `POST /model/v3/codegen` accepts `{modelVersionRids: string[]}` and projects the selected catalog versions into `{models: {[rid]: {modelVersionRid, modelVariantRid, displayName, locator, data}}}`. This projection is an inferred local code-generation descriptor, not emitted source code; no captured response or call-site body for codegen exists in the available corpus.
+
+`server/test/model-v3-management.test.ts` verifies version reads and updates, concrete input metadata in the generated descriptor, `POST /model/v3/versions` selection, and `GET|POST /model/v3/config/{configRid}` round trips. It publishes a draft through the shared V2 catalog, then checks `GET /model/v3/{variantRid}/version/{versionRid}/config/published` against that state and reads the version through the variant-qualified path.

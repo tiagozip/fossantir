@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Investigations</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<a class="skip" href="#dossier">Skip to dossier</a>
+		<header class="bar">
+			<h1>Investigations</h1>
+			<label class="case-title">
+				<span class="sr">Investigation name</span>
+				<input id="case-name" type="text" value="Untitled investigation" autocomplete="off" />
+			</label>
+			<div class="bar-actions">
+				<button id="new-case" type="button" class="ghost">New investigation</button>
+				<button id="save-case" type="button" class="solid">Save investigation</button>
+			</div>
+			<p id="status" role="status"></p>
+		</header>
+		<main class="layout">
+			<aside class="side">
+				<form id="search-form" class="search">
+					<label for="search-input">Search all object types</label>
+					<div class="search-row">
+						<input id="search-input" type="search" placeholder="Name, place, kind" autocomplete="off" />
+						<button type="submit" class="solid">Search</button>
+					</div>
+				</form>
+				<div id="results" class="results"></div>
+				<section class="saved">
+					<h2>Saved investigations</h2>
+					<ul id="saved-list"></ul>
+				</section>
+			</aside>
+			<section class="graph-panel">
+				<div class="graph-head">
+					<h2>Link graph</h2>
+					<div class="graph-actions">
+						<button id="expand-selected" type="button" class="ghost" disabled>Expand selected</button>
+						<button id="clear-graph" type="button" class="ghost">Clear graph</button>
+					</div>
+				</div>
+				<svg id="graph" role="img" aria-label="Link graph of the entities in this investigation"></svg>
+				<p id="graph-empty" class="empty">Search for an entity and add it to start the graph. Double click a node to follow its links.</p>
+			</section>
+			<section id="dossier" class="dossier" tabindex="-1">
+				<p class="empty">Open an entity to see its properties, linked objects, timeline and notes.</p>
+			</section>
+		</main>
+		<script src="app.js"></script>
+	</body>
+</html>

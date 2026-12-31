@@ -1,0 +1,3 @@
+# Library builder approval policy
+
+GET and POST `/ai-fde/api/{libraryRid}/library-approval-policy/v1` read and update a per-library policy in postgres. POST accepts the client-observed `policy` and optional `policyRidAndVersion`; updates reject stale versions. The returned `policy` and `policyRidAndVersion` shape is inferred, not captured. The policy decides whether a proposal can merge into a protected sandbox. `none` needs no approval, `editors` needs one, and `custom` holds `any` or `all` over a list of users and groups. `contributorsCanApprove` says whether the people who opened the proposal or pushed its changes count. A library without a stored policy needs one approval from anybody who can edit it.

@@ -1,0 +1,67 @@
+import { beforeAll, expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { applyGrantPatches } from "../services/compass-extras";
+import { dispatch, loadServices } from "../router";
+
+beforeAll(loadServices);
+
+const call = async (path: string, method = "GET", data?: unknown) => {
+ const url = new URL(`http://localhost/compass/api${path}`);
+ const res = await dispatch(new Request(url, {method, headers: {"content-type": "application/json"}, body: data === undefined ? undefined : JSON.stringify(data)}), url, url.pathname);
+ if (!res) throw new Error(`unhandled ${path}`);
+ if (res.status === 204) return null;
+ expect(res.status).toBe(200);
+ return res.json();
+};
+
+test("categories and tags update, find, batch read, expose grants and delete cleanly", async () => {
+ const name = `Category ${crypto.randomUUID()}`;
+ const other = await call("/categories", "POST", {name: `${name} unrelated`});
+ const otherTag = await call(`/categories/${other.rid}/tags`, "POST", {name: "Needle"});
+ const category = await call("/categories", "POST", {name});
+ const updated = await call(`/categories/${category.rid}`, "PUT", {name: `${name} updated`});
+ expect(updated.name).toBe(`${name} updated`);
+ expect((await call("/batch/categories", "POST", [category.rid]))[category.rid].name).toBe(updated.name);
+ const tag = await call(`/categories/${category.rid}/tags`, "POST", {name: "First"});
+ const tag2 = await call(`/categories/${category.rid}/tags`, "POST", {name: "KeepWithCat"});
+ expect((await call(`/tags/${tag.rid}`, "PUT", {name: "Second"})).name).toBe("Second");
+ expect((await call(`/v2/tags/${tag.rid}`, "PUT", {name: "Needle", shortDescription: "searchable"})).name).toBe("Needle");
+ const collisionUrl = new URL(`http://localhost/compass/api/v2/tags/${tag2.rid}`);
+ const invalid = await dispatch(new Request(collisionUrl, {method: "PUT", headers: {"content-type": "application/json"}, body: JSON.stringify({name: " ", shortDescription: "not applied"})}), collisionUrl, collisionUrl.pathname);
+ expect(invalid?.status).toBe(400);
+ const badDescription = await dispatch(new Request(collisionUrl, {method: "PUT", headers: {"content-type": "application/json"}, body: JSON.stringify({name: "not applied", shortDescription: {text: "invalid"}})}), collisionUrl, collisionUrl.pathname);
+ expect(badDescription?.status).toBe(400);
+ expect((await call("/batch/tags", "POST", [tag2.rid]))[tag2.rid].name).toBe("KeepWithCat");
+ expect((await call("/batch/tags", "POST", [tag2.rid]))[tag2.rid].shortDescription).toBeNull();
+ const collision = await dispatch(new Request(collisionUrl, {method: "PUT", headers: {"content-type": "application/json"}, body: JSON.stringify({name: "needle"})}), collisionUrl, collisionUrl.pathname);
+ if (!collision) throw new Error("unhandled tag update");
+ expect(collision.status).toBe(409);
+ expect((await collision.json()).errorName).toBe("Compass:DuplicateName");
+ expect((await call("/batch/tags", "POST", [tag2.rid]))[tag2.rid].name).toBe("KeepWithCat");
+ const persisted = await kvGet<{tags: Array<{rid: string; name: string}>}>("compass", "state");
+ expect(persisted?.tags.find((item) => item.rid === tag.rid)?.name).toBe("Needle");
+ expect((await call("/batch/tags", "POST", [tag.rid]))[tag.rid]).toMatchObject({name: "Needle", shortDescription: "searchable"});
+ expect((await call("/batch/tags/find-tags", "POST", {query: "needle", categoryRid: category.rid})).map((t: {rid:string}) => t.rid)).toEqual([tag.rid]);
+ expect(await call("/batch/tags/find-tags", "POST", {query: "not present", categoryRid: category.rid})).toEqual([]);
+ expect((await call("/batch/tags/find-tags", "POST", {query: "needle"})).map((t: {rid:string}) => t.rid)).toEqual(expect.arrayContaining([tag.rid, otherTag.rid]));
+ expect((await call("/batch/tags/find-tags", "POST", {query: "needle", categoryRid: other.rid})).map((t: {rid:string}) => t.rid)).toEqual([otherTag.rid]);
+ const home = "ri.compass.main.folder.home";
+ await call(`/tags/resources/${home}`, "PUT", {tagsDiff: {[tag.rid]: "ADD", [tag2.rid]: "ADD"}});
+ expect((await call("/batch/tags/resources", "PUT", {resourceRids: [home]}))[home]).toEqual(expect.arrayContaining([tag.rid, tag2.rid]));
+ expect((await call(`/categories/${category.rid}/roles`))[0].principal.id).toBe(category.created.userId);
+ expect((await call(`/tags/${tag.rid}/roles`))[0].principal.id).toBe(tag.created.userId);
+ const reader = {role: "compass:view", principal: {type: "GROUP", id: `readers-${crypto.randomUUID()}`}};
+ applyGrantPatches(tag.rid, [{patchOperation: "ADD", roleGrant: reader}]);
+ expect(await call(`/tags/${tag.rid}/roles`)).toContainEqual(reader);
+ expect(await call(`/categories/${category.rid}/roles`)).not.toContainEqual(reader);
+ await call("/batch/tags", "DELETE", [tag.rid]);
+ expect(await call("/batch/tags", "POST", [tag.rid])).toEqual({});
+ expect((await call("/batch/tags/resources", "PUT", {resourceRids: [home]}))[home]).toEqual([tag2.rid]);
+ await call("/batch/categories", "DELETE", [category.rid]);
+ expect(await call("/batch/categories", "POST", [category.rid])).toEqual({});
+ expect(await call("/batch/tags", "POST", [tag2.rid])).toEqual({});
+ expect((await call("/batch/tags/resources", "PUT", {resourceRids: [home]}))[home]).toEqual([]);
+ expect((await call(`/categories/${other.rid}/roles`))[0].principal.id).toBe(other.created.userId);
+ expect((await call(`/tags/${otherTag.rid}/roles`))[0].principal.id).toBe(otherTag.created.userId);
+ await call("/batch/categories", "DELETE", [other.rid]);
+});

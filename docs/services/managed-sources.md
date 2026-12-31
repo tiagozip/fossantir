@@ -1,0 +1,3 @@
+# Managed sources
+
+`GET /magritte-coordinator/api/managed-sources/sources` lists the local connector kinds and persisted source types. `/sources/metadata` describes registered connector families, including their configuration fields, capabilities and installed source RIDs. `/sources/{sourceType}/manifest` exposes the selected connector's fields and configuration section and the RIDs of matching installed sources. Unknown types return 404. Manifests and artifact metadata are inferred from the local connector registry, not captured plugin artifacts; external plugin binaries are not managed locally.

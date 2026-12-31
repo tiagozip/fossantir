@@ -1,0 +1,3 @@
+# Coordinator version service
+
+`CoordinatorVersionService` serves `GET /version` and `GET /latest-bootstrapper-version` on `/ai-fde/api` and `/magritte-coordinator/api`. Both return `{ version: { major, minor, patch } }`, the object the client formats with its `major.minor.patch` helper. `latest-bootstrapper-version` parses the string in the shared `bootvisor/latest-version` PostgreSQL setting, while `version` reads and seeds `magritte-coordinator/version` from `FOSSANTIR_COORDINATOR_VERSION` (default `1.141.0`). No captured body exists; the structured shape comes directly from client call sites. `server/test/coordinator-version.test.ts` updates both settings and verifies independent reads.

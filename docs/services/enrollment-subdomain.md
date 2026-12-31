@@ -1,0 +1,11 @@
+# EnrollmentSubdomainService
+
+Base: `/control-panel/api`. The request table is in bundle `4979a809…`; there are no captured response bodies. Request fields and envelopes not exposed by callers are local inferences.
+
+Registration POSTs accept `{subdomain,enrollmentRid}` (also `enrollment`) and create existing `control-panel:register-subdomain` approval tasks. Names cannot be reserved twice while pending or registered. The on-behalf-of variant requires an admin and the `On-Behalf-Of` header. Review and invocation use the existing approvals engine; this does not register public DNS or provision certificates.
+
+Pending lists and registration-request RID lookups read approval tasks. Approved registrations share the existing approvals subdomain registry. Search accepts `{query}` and enrollment search accepts an enrollment RID array or `{enrollmentRids}`. Top-level lists expose this registry's single-label names. Registration info returns `{registeredSubdomains,pendingRegistration}`.
+
+Policies, default realms, and sites-service migration configuration persist in the existing Postgres kv table. Migration accepts `{subdomainRid,...configuration}`; this records local migration configuration, not an external sites-service deployment. GET of a subdomain exposes the stored realm and migration configuration. Unregister removes the registration and its associated configuration. Configuration writes and unregister require admins.
+
+`server/test/enrollment-subdomain.test.ts` exercises the 12 listed operations through the router: reservation, registration and duplicate rejection, delegated registration, request lookup, approve and invoke, filtered searches, registration info, policy and realm persistence, sites migration state, authorization and unregister cleanup. A traced run verifies each successful call does shared registry/task memory work, input-dependent compute or Postgres access. This was reverified against an isolated Postgres database with the operation tracer; all 12 calls produced a successful state, memory, or compute trace. The unresolved entries in the operation inventory are stale: `scripts/operations/extract.ts` now maps this bundle client to `controlPanelApi`. All twelve listed operations passed the isolated traced test run.

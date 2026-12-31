@@ -1,0 +1,3 @@
+# Apollo managed player creation
+
+`POST /ai-fde/api/mm-player-create-requests` provisions a local managed player and entity for the supplied `environmentId`, records its configuration and creates an initial plan. `GET /mm-player-create-requests/{requestId}` returns the persisted request and its resulting IDs. Duplicate entity IDs are rejected without replacing the existing entity or adding a second request. The test reads the shared PostgreSQL-backed Apollo store to verify that queueing a request also creates the requested player entity and initial CREATE plan, then rejects a duplicate without changing its configuration. This local control plane does not provision external Apollo infrastructure. No matching response was captured.

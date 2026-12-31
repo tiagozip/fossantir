@@ -1,0 +1,3 @@
+# Workflow dependency
+
+`/flow/api/workflow-dependency/nodeProvenance` and `/flow/api/workflow-dependency/propertyProvenance` trace upstream and downstream edges across the lineage and explicit dependency graphs, omitting edges whose endpoints the caller cannot read. `nodeProvenance` takes `{nodes}` and returns `{dependencies, dependents, trashedResources}` keyed by node id; `propertyProvenance` takes `{node}` and returns `{dependents}`. Entities use the client's `unredacted` union shape, inferred from the frontend bundle. The router-level provenance test also checks unrelated nodes and removal of registered edges. Both calls trace shared lineage state.

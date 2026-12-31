@@ -1,0 +1,15 @@
+# customer managed domains
+
+All twenty `CustomerManagedDomainService` operations are implemented under `/control-panel/api/customer-managed-domains/{enrollmentRid}`. PostgreSQL stores enrollment-scoped domains, CSRs, encrypted private keys, signed PEM certificates, expiry times and local activation state. OpenSSL generates real RSA CSRs; Node's X509 engine parses certificates, compares private keys, checks CN/SAN coverage and validity dates. Renewal and certificate swapping preserve active-domain coverage. Administrator-only writes run inside enrollment-serialized transactions. Active certificates cannot be deleted before their domains are removed or moved.
+
+The bundle `3e6c8d…` defines the REST methods and request arguments. The domain-management GraphQL client in `4979a8…` provides CSR fields, lifecycle status values, certificate fields and validation-error type names. No matching REST capture exists. Exact DNS-info, domain and migration response wrappers are inferred. Tests generate a local CA, sign the generated CSRs, and exercise every operation through router dispatch. The operation extractor pins this service to `controlPanelApi`; traced lifecycle tests confirm PostgreSQL work on every route, including reads after both deletion endpoints.
+
+The targeted operation score confirms all 19 requested routes are live and verified. A separate enrollment isolation test verifies that deleting an unsigned, unused CSR clears its pending domain association without removing a same-named domain in another enrollment; deleting that domain then leaves its own list empty. Certificate lookup only handles supported method/path combinations; reserved collection names do not enter the certificate lookup.
+
+## local semantics and limitations
+
+`finish-setup` records the administrator's confirmation that external DNS has been configured. `activate` records the association with a valid signed certificate after that confirmation. Neither provisions public DNS, configures a TLS terminator, updates external identity providers nor changes a running listener. Those require deployment-specific integrations, not supplied in this service. `info-for-dns-setup` derives its CNAME target from `FOSSANTIR_PUBLIC_URL` (or the current request host). Migration registers the new local domain after checking an existing managed or environment domain; authentication-provider migration is not implemented.
+
+Availability reads the enrollment's real domain count and local OpenSSL availability. `FOSSANTIR_CUSTOM_DOMAIN_LIMIT` defaults to 20; creation enforces the same limit. Certificate validation accepts locally signed certificates, including private CAs; public trust-chain policy is intentionally not imposed. Set `FOSSANTIR_CREDENTIALS_KEY` in deployed installations so private keys do not use the shared development default encryption key.
+
+Reading certificates, signing requests, domains and expirations needs view access to the enrollment. Changing them needs the enrollment administrator role or a platform administrator. `availability-status` stays open because the shell asks for it on every enrollment page.

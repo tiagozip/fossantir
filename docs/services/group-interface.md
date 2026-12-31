@@ -1,0 +1,7 @@
+# Group interface
+
+`server/services/group-interface.ts` implements the `GroupInterface` operations under `/ai-fde/api/group` against the shared Postgres account directory. It creates, loads, searches, counts, soft-deletes and restores groups; adds and removes user memberships; and loads memberships in either direction. Groups created with `inInvestigationAuthority: true` are recorded in a separate persisted flag and can be filtered by `GET /invauth-groups?gid=...`. Group-to-group edges are persisted in Postgres KV and used for recursive user and count queries, with cycle rejection.
+
+The client contract supplies group ids through request bodies for bulk operations, `gid` query parameters for deletion and nested membership changes, and path parameters for one group or user. Since no captured responses exist, bulk reads use `{groups}`, searches use `{values, nextPageToken}`, and membership reads use `{groups}`, `{users}`, or `{groupsByUserId}`. Every mutation requires an administrator or organization group administrator. The local account directory does not model external investigation-authority policies; the flag records only groups created through this interface.
+
+`server/test/group-interface.test.ts` exercises all twenty operations through create, membership, hierarchy, recursive lookup, count, search, removal, soft deletion and restoration, and verifies the state transitions against the shared account store.

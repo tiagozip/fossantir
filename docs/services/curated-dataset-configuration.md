@@ -1,0 +1,5 @@
+# Curated dataset configuration
+
+`CuratedDatasetConfigurationService` under `/ai-fde/api/curated-dataset-configurations` persists immutable configuration revisions in PostgreSQL. Creating one validates the referenced telemetry export, creates the named output dataset under `outputProjectRid`, and returns its configuration rid, version, job spec rid and output dataset rid. Updating appends a merged revision, while `GET /{configurationRid}/versions/{version}` reads the exact historical content.
+
+`POST /{configurationRid}/runBuild` executes the configured dynamic trace selection against the telemetry export's local dataset. It supports conjunction, request status, timestamp and tool-call filters plus language-model and producing-rid restrictions, writes selected rows as a snapshot of the output dataset, and records a successful build run. Unknown filter types are rejected instead of silently selecting everything. Request and response fields were inferred from the AIP Autopilot client; no captured response was available.

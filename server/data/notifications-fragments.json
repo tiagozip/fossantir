@@ -1,0 +1,3 @@
+{
+	"NotificationPageListUserNotification": "fragment NotificationPageListUserNotification on UserNotification {\n  ...NotificationEntryUserNotification\n  id\n  _id\n}"
+}

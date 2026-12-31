@@ -1,0 +1,7 @@
+# Telemetry info
+
+All five `/info` operations live under `/foundry-telemetry-service/api`. Session metric writes register PostgreSQL metadata when they include a valid `owningRid`, with optional `runRid` and `externalId` (either top-level or in session tags). The local container identifier is the owning resource RID. Lookup results exclude unknown identifiers; owner/external lookup returns null for missing sessions. Run lookup picks the most recently written session.
+
+The client explicitly consumes `runRidsToContainerAndSessionIds` and `{containerRid,sessionId}`. Session and container batch envelopes are inferred as `sessionIdsToSessionInfo` and `containerRidsToContainerInfo`; no matching captured bodies exist. This metadata describes real metric ingestion, not fabricated build sessions. `server/test/telemetry-info.test.ts` verifies all five lookups and checks that a second ingest becomes the latest matching session while both remain available by ID. Traced successful calls reach PostgreSQL.
+
+The test calls these operations through router dispatch, so the router access checks and route matching are covered. It also checks the empty container lookup before ingestion, owner isolation and invalid batch identifiers, then observes that ingestion makes the same owner discoverable. The bundle binds `TelemetryInfoService` to `foundryTelemetryServiceApi`; the operation extractor pins this binding to avoid incorrect candidates.

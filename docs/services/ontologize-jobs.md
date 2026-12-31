@@ -1,0 +1,3 @@
+# Ontologize job management
+
+`/ai-fde/api/ontologize` stores object import jobs in the shared PostgreSQL KV store. Jobs retain the complete create and update payload, stable `rid`/`ontologizeJobRid`, import RID, status and build metadata. Listings read all jobs or filter by import RID. Kickoff creates a unique queued request ID and records queued state, reset clears media-set/build state, extracted-text calls timestamp either a job or namespace, and delete removes the job. No worker consumes the queue: execution requires a Gotham media import engine, which is not present locally. Shapes are inferred from the bundle; no captured response exists.

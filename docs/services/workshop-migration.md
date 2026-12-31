@@ -1,0 +1,9 @@
+# Workshop failed-transform migration
+
+`POST /carbon-server/api/migrations/{moduleRid}/failed-transforms/prepare` reads the latest module through the existing Workshop service and returns a proposed module definition or `null` when no supported changes are needed. Missing modules return a Conjure 404. `/ai-fde/api/migrations/...` is also supported for the operation inventory's historical endpoint mapping; the bundle actually constructs this client with `CARBON`.
+
+The Upgrade Assistant client compares returned `variableDefinitions` with the current definition, then submits the proposal to `updateModuleV4`. Its description says the migration adds explicit failure checks so failed inputs retain their old empty-value behavior. The bundle's transform evaluator supplies the actual `isFailed`, `ifElse`, variable/reference, undefined-output and `inlined` shapes used here.
+
+The local migration conservatively handles dynamic number/string variable inputs to arithmetic and string transforms. It inserts inlined failure checks and fallback references ahead of each consuming transform, retains the original final reference and preserves the rest of the definition. Static inputs and existing explicit failure/loading/conditional checks are untouched. Preview never modifies the module; callers save it through the normal versioned update operation. Tests exercise both bases, preview isolation, versioned save, idempotency after save, and missing-module errors. The tracer records shared Workshop module memory.
+
+Limitations: the local service has no seven-day Workshop failed-input event index, so it considers supported dynamic inputs rather than selecting only inputs with historical failures. Array, object-set, nested-reference and unsupported operation migration are not implemented. No captured response is available.

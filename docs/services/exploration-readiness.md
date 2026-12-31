@@ -1,0 +1,5 @@
+# Exploration runtime readiness
+
+`GET /magritte-coordinator/api/exploration/readiness/source/{sourceId}` reports whether a local exploration session has successfully listed files, and when. `DELETE` clears the persisted session and leaves the source intact. The next successful exploration establishes readiness again. Unknown sources return 404. The lifecycle test uses router dispatch to create a local source, explore a tiny CSV, verify a readiness timestamp, clear the session, and establish readiness again on the same source. It also checks the session directly in PostgreSQL before and after deletion, verifies that deletion is idempotent, and checks that both operations reject unknown sources. Both readiness operations trace PostgreSQL work.
+
+The two routes and reset action are in the client bundles; the readiness fields are inferred because there is no captured result. Both operations were reverified together with the operation tracer against a fresh PostgreSQL database. The local session does not represent a remote agent lease.

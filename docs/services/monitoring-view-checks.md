@@ -1,0 +1,7 @@
+# monitoring view checks
+
+`POST /data-health/api/monitoring/checks/{monitoringViewRid}/add` and `/remove` accept the client’s array of check RIDs. Add records existing checks once per view and ignores a check whose dataset the caller cannot read; remove detaches them without deleting the checks. Membership is persisted in the data health store and returned as `monitoringView.checkRids` by `GET /monitoring/views/{rid}`. `server/test/monitoring-view-checks.test.ts` runs through the router and verifies deduplication, unknown-check filtering, no-op add/remove, re-addition, postgres readback, `GET /monitoring/views/{rid}` `checkRids` reflection and preservation of detached checks. The r15 verification also attaches the same check to two views and proves removing it from one leaves the other unchanged. Traces record postgres writes and shared data-health memory reads for both operations; the inventory's unresolved/unhandled labels are stale.
+
+The r17 isolated traced run passes with 40 assertions. A batch removal containing two distinct checks and a duplicate clears only the selected view and preserves both checks. Both assigned operations return 200 with `pg` state and `services/data-health` memory evidence.
+
+The r16 regression adds two distinct checks to one view and removes them separately, proving removal preserves unselected membership. The isolated traced run passes with 33 assertions; both assigned paths return 200 and record `pg` state plus `services/data-health` memory.

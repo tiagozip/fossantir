@@ -1,0 +1,111 @@
+.gg-import {
+	width: min(350px, 85vw);
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	max-height: min(420px, var(--gg-import-max-height, 420px));
+	box-sizing: border-box;
+}
+
+.gg-import-loading {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.gg-import-loading .bp6-spinner {
+	flex: none;
+}
+
+.gg-import-results,
+.gg-import-preview {
+	flex: 1 1 auto;
+	min-height: 32px;
+	overflow: auto;
+}
+
+.gg-import-preview {
+	flex: 0 1 auto;
+}
+
+.gg-import-preview:has(> .gx-props:empty) {
+	display: none;
+}
+
+.gg-import-preview > strong,
+.gg-import-preview > p {
+	display: block;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.gg-import-preview > p {
+	margin: 2px 0 0;
+	color: #abb3bf;
+}
+
+html.bp6-dark body.bp6-dark .gg-import-preview .gx-prop {
+	grid-template-columns: min(120px, 40%) minmax(0, 1fr);
+}
+
+html.bp6-dark body.bp6-dark .gg-import-preview .gx-prop dt {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.gg-import-results {
+	min-inline-size: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.gg-import-results .bp6-button:focus-visible {
+	outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+	.gg-import-results .bp6-button[aria-pressed="true"] {
+		border: 1px solid Highlight;
+		outline: 1px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	.gg-import-results .bp6-button[aria-pressed="true"]:focus-visible {
+		outline: 2px dashed Highlight;
+	}
+
+	.gg-import-loading .bp6-spinner .bp6-spinner-head,
+	.gg-import-loading .bp6-spinner .bp6-spinner-track {
+		stroke: CanvasText;
+	}
+
+	.gg-import-loading .bp6-spinner .bp6-spinner-track {
+		stroke-opacity: 0.35;
+	}
+}
+
+.gg-import-results small {
+	color: #abb3bf;
+}
+
+.gg-import-results .bp6-button-text {
+	min-width: 0;
+}
+
+.gg-import-results .bp6-button-text > span,
+.gg-import-results .bp6-button-text > small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.gg-import-actions {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 8px;
+}

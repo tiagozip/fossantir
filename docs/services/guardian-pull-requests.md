@@ -1,0 +1,3 @@
+# Guardian pull request authorization
+
+`GET /pull-request/{repositoryRid}/has-authorize-permission` checks the shared resource and access stores. `POST /pull-request/{repositoryRid}/{pullRequestRid}/authorize` validates the open Stemma pull request's current head commit, checks write permission, and stores `{commit, userId, authorizedAt}` in postgres. `GET /authorization-status` reads the saved authorization or returns `null` until authorization. A changed head commit makes the existing authorization stale to the client's comparison. The operation inventory maps these paths under `/ai-fde/api` although the client also uses `guardianApi`.

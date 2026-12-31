@@ -1,0 +1,54 @@
+import { expect, test } from "bun:test";
+import { byRid } from "../lib/store";
+import { dispatch, loadServices } from "../router";
+
+const call = async (path: string, method = "GET", payload?: unknown, status = 200) => {
+ const url = new URL(path, "http://localhost");
+ const req = new Request(url, { method, ...(payload === undefined ? {} : {body: JSON.stringify(payload), headers: {"content-type":"application/json"}}) });
+ const result = await dispatch(req, url, url.pathname);
+ expect(result?.status).toBe(status);
+ return status === 204 ? undefined : result?.json();
+};
+
+test("flow capture persists its metadata, markdown and audio with independent deletion", async () => {
+ await loadServices();
+ const parentCompassRid = "ri.compass.main.folder.proj-demo";
+ const {rid} = await call("/aip-assist/api/flow-capture", "POST", {name:"Session", description:"First recording", parentCompassRid});
+ const capture = `/aip-assist/api/flow-capture/${rid}`;
+ expect(await call(capture)).toMatchObject({name:"Session",parentCompassRid});
+ expect(await call(capture,"POST",{name:"Review"})).toMatchObject({name:"Review",description:"First recording"});
+ expect(byRid(rid)).toMatchObject({name:"Review",description:"First recording",parent:parentCompassRid,type:"flow-capture"});
+ expect(await call(`${capture}/content`)).toBeNull();
+ const audio = {type:"audio",audio:{binaryContent:"YWJj",mimeType:"audio/webm", transcription:"draft"}};
+ const attachment = await call(`/aip-assist/api/flow-capture/${rid}/attachments`, "POST", audio);
+ const image = {type:"image",image:{binaryContent:"eHl6",mimeType:"image/png"}};
+ const other = await call(`${capture}/attachments`, "POST", image);
+ expect(await call(`/aip-assist/api/flow-capture/attachments-content/${other}`)).toEqual(image);
+ await call(`/aip-assist/api/flow-capture/attachments/${other}/transcription`,"PUT","not audio",400);
+ expect(await call(`/aip-assist/api/flow-capture/attachments/${other}`)).toEqual({type:"image",image:{rid:other,mimeType:"image/png"}});
+ const ref = `/aip-assist/api/flow-capture/attachments/${attachment}`;
+ const content = {content:{type:"markdown",markdown:"# Review"}, prompt:"Summarize", usedAttachmentRids:[attachment]};
+ await call(`/aip-assist/api/flow-capture/${rid}/content`,"PUT",content,204);
+ expect(await call(`/aip-assist/api/flow-capture/${rid}/content`)).toEqual(content);
+ await call(ref,"PUT",{type:"audio",audio:{binaryContent:"ZGVm",mimeType:"audio/webm"}},204);
+ expect(await call(ref)).toEqual({type:"audio",audio:{rid:attachment,mimeType:"audio/webm",transcription:"draft"}});
+ await call(`/aip-assist/api/flow-capture/attachments/${attachment}/transcription`,"PUT","reviewed",204);
+ expect(await call(ref)).toEqual({type:"audio",audio:{rid:attachment,mimeType:"audio/webm",transcription:"reviewed"}});
+ expect(await call(`/aip-assist/api/flow-capture/attachments-content/${attachment}`)).toEqual({type:"audio",audio:{mimeType:"audio/webm",binaryContent:"ZGVm"}});
+ expect(await call(`/aip-assist/api/flow-capture/${rid}/details`)).toMatchObject({metadata:{name:"Review"},content,attachments:expect.arrayContaining([{type:"audio",audio:{rid:attachment,mimeType:"audio/webm",transcription:"reviewed"}}])});
+ const imageMetadata = { rid: other, mimeType: "image/png" };
+ expect((await call(`/aip-assist/api/flow-capture/${rid}/details`)).attachments).toContainEqual({ type: "image", image: imageMetadata });
+ await call(`/aip-assist/api/flow-capture/attachments/${attachment}`,"DELETE",undefined,204);
+ await call(ref,"GET",undefined,404);
+ expect((await call(`${capture}/details`)).attachments).toHaveLength(1);
+ expect(await call(`${capture}/content`)).toEqual(content);
+ expect(await call(`/aip-assist/api/flow-capture/attachments-content/${other}`)).toEqual(image);
+ await call(capture,"DELETE",undefined,204);
+ await call(capture,"GET",undefined,404);
+ expect(byRid(rid)).toBeUndefined();
+ await call(`/aip-assist/api/flow-capture/attachments/${other}`,"GET",undefined,404);
+ const second = await call("/aip-assist/api/flow-capture", "POST", {name:"Independent",parentCompassRid});
+ expect(await call(`/aip-assist/api/flow-capture/${second.rid}`)).toMatchObject({name:"Independent",description:""});
+ expect((await call(`/aip-assist/api/flow-capture/${second.rid}/details`)).attachments).toEqual([]);
+ await call(`/aip-assist/api/flow-capture/${second.rid}`,"DELETE",undefined,204);
+});

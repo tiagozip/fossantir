@@ -1,0 +1,53 @@
+import { expect, test } from "bun:test";
+import { flushObjectEdits } from "../lib/object-changes";
+import { objectScan, settleObjectStore } from "../lib/object-store";
+import { files, resources, schemas, transactions } from "../lib/store";
+import machinery from "../services/machinery";
+import objectSets from "../services/object-set-service";
+import { entryEdit } from "../services/objects-writeback";
+import type { Service } from "../router";
+
+const call = async (service: Service, path: string, payload: unknown) => {
+	const url = new URL(`http://localhost${service.prefix}${path}`);
+	const response = await service.handle({ req: new Request(url, { method: "POST" }), url, path: url.pathname, method: "POST", body: async () => payload });
+	if (!response) throw new Error(`Unhandled ${path}`);
+	expect(response.status).toBe(200);
+	return response.json();
+};
+
+test("autopilot history computes membership changes and transitions from persisted object edits", async () => {
+	const id = `history-${crypto.randomUUID().slice(0, 8)}`;
+	const datasetRid = `ri.foundry.main.dataset.${id}`;
+	const stamp = new Date().toISOString();
+	const fields = [{ name: "id", type: "STRING", nullable: false }, { name: "status", type: "STRING", nullable: false }];
+	resources.push({ rid: datasetRid, name: id, type: "dataset", parent: "ri.compass.main.folder.home", createdBy: "test", createdAt: stamp, updatedAt: stamp });
+	schemas.push({ datasetRid, branchId: "master", fields });
+	transactions.push({ rid: `${datasetRid}.txn`, datasetRid, branchId: "master", status: "COMMITTED", type: "SNAPSHOT", startedAt: stamp, closedAt: stamp });
+	const content = "id,status\na,open\nb,open\n";
+	files.push({ datasetRid, transactionRid: `${datasetRid}.txn`, path: "data.csv", sizeBytes: content.length, content });
+	objectScan({ id, rid: `ri.ontology.main.object-type.${id}`, datasetRid, primaryKey: "id", fields });
+	await settleObjectStore();
+	const set = async (status: string) => (await call(objectSets, "/objectSets/temporary", { objectSet: { type: "filtered", filtered: { objectSet: { type: "base", base: { objectTypeId: id } }, filter: { type: "exactMatch", exactMatch: { propertyId: "status", terms: [status] } } } } })).objectSetRid as string;
+	const open = await set("open");
+	const done = await set("done");
+	expect(entryEdit(id, "modify", { id: "a", status: "done" }).ok).toBe(true);
+	await flushObjectEdits();
+	const objectRid = `ri.phonograph2-objects.main.object.${id}.a`;
+	const history = await call(machinery, "/autopilot-edits-history-analysis/get-analyzed-edits-history-for-object", { objectRid, objectSetRids: [open, done], pageSize: 1 });
+	expect(history.analyzedEdits).toHaveLength(1);
+	expect(history.analyzedEdits[0].previousObjectStates).toEqual([open]);
+	expect(history.analyzedEdits[0].nextObjectStates).toEqual([done]);
+	expect(entryEdit(id, "modify", { id: "a", status: "open" }).ok).toBe(true);
+	await flushObjectEdits();
+	const nextPage = await call(machinery, "/autopilot-edits-history-analysis/get-analyzed-edits-history-for-object", { objectRid, objectSetRids: [open, done], pageSize: 1 });
+	expect(nextPage.pageToken).toBe("1");
+	const older = await call(machinery, "/autopilot-edits-history-analysis/get-analyzed-edits-history-for-object", { objectRid, objectSetRids: [open, done], pageSize: 1, pageToken: nextPage.pageToken });
+	expect(older.analyzedEdits[0].previousObjectStates).toEqual([open]);
+	const transitions = await call(machinery, "/autopilot-edits-history-analysis/get-transitions", { objectTypeRid: `ri.ontology.main.object-type.${id}`, filters: { openToDone: { type: "fullTransition", fullTransition: { source: open, target: done } }, doneToOpen: { type: "fullTransition", fullTransition: { source: done, target: open } } } });
+	expect(transitions.discoveredTransitions.openToDone.primaryKeysInTransition).toEqual(["a"]);
+	expect(transitions.discoveredTransitions.doneToOpen.primaryKeysInTransition).toEqual(["a"]);
+	const unmatched = await call(machinery, "/autopilot-edits-history-analysis/get-transitions", { objectTypeRid: `ri.ontology.main.object-type.${id}`, filters: { openToDone: { type: "fullTransition", fullTransition: { source: open, target: done } } }, editsFilters: { actionRids: ["not-a-real-action"] } });
+	expect(unmatched.discoveredTransitions.openToDone.primaryKeysInTransition).toEqual([]);
+	const other = await call(machinery, "/autopilot-edits-history-analysis/get-analyzed-edits-history-for-object", { objectRid: `ri.phonograph2-objects.main.object.${id}.b`, objectSetRids: [open, done] });
+	expect(other.analyzedEdits).toEqual([]);
+});

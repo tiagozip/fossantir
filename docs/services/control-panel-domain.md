@@ -1,0 +1,5 @@
+# control panel domain service
+
+`/control-panel/api/domain` reads and manages environment domains and their aliases in postgres. The installation starts with `localhost` as its protected root; new names must be under a registered root. The root and environment base lists use the same registered roots for this single-environment installation. Creation, alias updates, deletion and migration require an administrator, and missing domains return a `Domain:NotFound` 404.
+
+Non-admin users cannot change or delete a domain; the router regression test confirms failed mutations leave its aliases unchanged. Migration records a local registry transition, not a DNS or proxy change. The list shape and alias inputs come from the client bundle; the contents of `migration-status.completed` are inferred (there is no captured response). `server/test/domain-service.test.ts` and `server/test/control-panel-domain-live.test.ts` exercise all `DomainService` operations, with the latter dispatching through `/control-panel/api/domain/*` and checking the migration timestamp in PostgreSQL as well as aliases and deletion.

@@ -1,0 +1,3 @@
+# fractals agents
+
+`/ai-fde/api/agents/register` stores an agent configuration in the PostgreSQL-backed KV store under its RID (or generates one). `PUT /agents` fetches that configuration by RID; `POST /agents/redirect-link` returns a local configuration URL only for a registered RID. `GET /agents/{agentRid}` supports the bundle's preview panel. Re-registering updates the configuration while retaining its owner. The bundle exposes the paths but no captured response bodies; fields beyond `agent.configuration` are inferred. The assigned three operations are exercised in `server/test/fractals-agents-assigned.test.ts`.

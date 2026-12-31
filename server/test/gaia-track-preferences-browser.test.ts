@@ -1,0 +1,102 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { chromium } from "playwright";
+
+test("failed personal track preferences recover on retry without discarding cards", async () => {
+	const scratch = mkdtempSync(join(tmpdir(), "track-pref-retry-"));
+	const browser = await chromium.launch();
+	const failedRemoval = Promise.withResolvers<void>();
+	try {
+		const path = resolve(import.meta.dir, "../../web/gotham/gaia-panels.tsx");
+		await Bun.write(join(scratch, "preview.tsx"), `import {createRoot} from "react-dom/client";import {TracksPanel} from ${JSON.stringify(path)};const track={key:"fleet/5",id:"5",name:"Van 5",type:"Van",source:"Fleet",lon:5,lat:50,updatedAt:"2026-11-29T20:00:00Z",stale:false,properties:[]};createRoot(document.getElementById("root")).render(<TracksPanel tracks={[track]} loading={false} onRetry={()=>{}} onClose={()=>{}} onLayers={()=>{}} onFollow={()=>{}} onCenter={()=>{}}/>);`);
+		symlinkSync(resolve(import.meta.dir, "../../node_modules"), join(scratch, "node_modules"));
+		const result = await Bun.build({ entrypoints: [join(scratch, "preview.tsx")], target: "browser", format: "iife", define: { "process.env.NODE_ENV": '"production"' } });
+		const js = await result.outputs.find((o) => o.path.endsWith(".js"))?.text();
+		if (!result.success || !js) throw new Error(result.logs.join("\n"));
+		const page = await browser.newPage();
+		let calls = 0;
+		let writes = 0;
+		const retry = Promise.withResolvers<void>();
+		const secondRetry = Promise.withResolvers<void>();
+		const removal = Promise.withResolvers<void>();
+		await page.route("http://localhost/preview", (route) => route.fulfill({ contentType: "text/html", body: `<head><meta charset="utf-8"></head><body class="bp6-dark"><div id="root"></div><script src="/preview.js"></script></body>` }));
+		await page.route("http://localhost/preview.js", (route) => route.fulfill({ contentType: "text/javascript; charset=utf-8", body: js }));
+		await page.route("**/gotham/api/users/me/prefs", async (route) => {
+			calls++;
+			if (calls === 1 || calls === 3) return route.fulfill({ status: 503 });
+			if (calls === 4) await secondRetry.promise;
+			else await retry.promise;
+			return route.fulfill({ json: { trackIds: ["fleet/5"] } });
+		});
+		await page.route("**/gotham/api/users/me/prefs/track-membership", async (route) => {
+			writes++;
+			if (writes === 1) {
+				await failedRemoval.promise;
+				return route.fulfill({ status: 503 });
+			}
+			if (writes === 4) await removal.promise;
+			return route.fulfill({ json: { trackIds: writes === 3 ? ["fleet/5"] : [] } });
+		});
+		await page.goto("http://localhost/preview");
+		await page.locator(".gx-track-prefs-notice").waitFor();
+		expect(await page.getByText("Van 5").count()).toBe(1);
+		expect(await page.getByRole("button", { name: "My objects", exact: true }).isDisabled()).toBe(true);
+		await page.getByRole("button", { name: "Try again" }).click();
+		await page.getByText("Retrying my objects", { exact: true }).waitFor();
+		expect(await page.getByRole("button", { name: "Try again" }).isDisabled()).toBe(true);
+		retry.resolve();
+		await page.getByRole("button", { name: "My objects", exact: true }).waitFor({ state: "visible" });
+		await page.waitForFunction(() => document.querySelector('[aria-label="My objects"]')?.getAttribute("disabled") === null);
+		expect(await page.locator(".gx-track-prefs-notice").count()).toBe(0);
+		await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search tracks", undefined, { timeout: 2000 });
+		await page.getByRole("button", { name: "My objects", exact: true }).click();
+		expect(await page.getByText("Van 5").count()).toBe(1);
+		expect(calls).toBe(2);
+		const remove = page.getByRole("button", { name: "Remove from my objects" });
+		await remove.press("Enter");
+		await page.waitForFunction(() => document.querySelector<HTMLButtonElement>('[aria-label="Remove from my objects"]')?.disabled === true && document.activeElement === document.body);
+		failedRemoval.resolve();
+		await page.getByText("Could not save my objects. Try again.").waitFor();
+		expect(await remove.isDisabled()).toBe(false);
+		expect(await page.getByText("Van 5").count()).toBe(1);
+		await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Remove from my objects", undefined, { timeout: 3000 });
+		await page.keyboard.press("Enter");
+		await page.getByText("Removed from my objects.").waitFor();
+		expect(await page.getByText("No matching tracks").count()).toBe(1);
+		expect(writes).toBe(2);
+		await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search tracks", undefined, { timeout: 2000 });
+		await page.getByRole("button", { name: "Clear filters", exact: true }).click();
+		await page.getByRole("button", { name: "Add to my objects" }).click();
+		await page.getByText("Added to my objects.").waitFor();
+		const mine = page.getByRole("button", { name: "My objects", exact: true });
+		await mine.click();
+		await page.getByRole("button", { name: "Remove from my objects" }).click();
+		const pendingRemoval = page.getByRole("button", { name: "Remove from my objects" });
+		expect(await pendingRemoval.isDisabled()).toBe(true);
+		await pendingRemoval.evaluate((element) => (element as HTMLButtonElement).click());
+		expect(writes).toBe(4);
+		expect(await page.getByText("Van 5", { exact: true }).count()).toBe(1);
+		await mine.focus();
+		removal.resolve();
+		await page.getByText("No matching tracks").waitFor();
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		expect(await mine.evaluate((element) => element === document.activeElement)).toBe(true);
+		expect(writes).toBe(4);
+		await page.reload();
+		await page.getByRole("button", { name: "Try again" }).click();
+		await page.getByText("Retrying my objects", { exact: true }).waitFor();
+		const close = page.getByRole("button", { name: "Close live tracks" });
+		await close.focus();
+		secondRetry.resolve();
+		await page.locator(".gx-track-prefs-notice").waitFor({ state: "hidden" });
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		expect(await close.evaluate((element) => element === document.activeElement)).toBe(true);
+		expect(calls).toBe(4);
+	} finally {
+		failedRemoval.resolve();
+		await browser.close();
+		rmSync(scratch, { recursive: true, force: true });
+	}
+}, 240_000);

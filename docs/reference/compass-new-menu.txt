@@ -1,0 +1,49 @@
+Action type
+AIP Chatbot
+AIP Logic
+Artifacts repository
+Automation
+Autopilot workbench
+Cipher channel
+Code repository
+Compute module
+Contour analysis
+Data Lineage
+Data source
+Dataset
+Derived Series
+Developer Console application
+Evaluation suite
+Fusion Sheet
+Iceberg table
+Interface
+Jupyter workspace
+Link type
+Listener
+Map
+Marketplace store
+Media set
+Model
+Model Studio
+Modeling Objective
+Monitoring view
+Notepad document
+Notepad document template
+Object type
+Pilot
+Pipeline Builder
+Process
+Quiver analysis
+Shared property
+Slate application
+Solution Design
+SQL Worksheet
+Stream
+Time series sync
+Vertex graph
+View
+VS Code workspace
+Walkthrough
+Widget set
+Workflow Lineage
+Workshop module

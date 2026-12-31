@@ -1,0 +1,52 @@
+html.bp6-dark body.bp6-dark .gx-comments-scope {
+	margin: 0;
+	padding: 8px 10px 8px 34px;
+	border-bottom: 1px solid #383e47;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment {
+	display: flex;
+	gap: 8px;
+	padding: 10px;
+	border-bottom: 1px solid #383e47;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-main {
+	flex: 1;
+	min-width: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-meta {
+	font-size: 12px;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-ref {
+	font-size: 11px;
+	overflow-wrap: anywhere;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-text {
+	margin-top: 2px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-actions {
+	display: flex;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px;
+	border-top: 1px solid #383e47;
+	flex: none;
+}
+
+html.bp6-dark body.bp6-dark .gx-comment-form textarea {
+	min-height: 56px;
+	resize: vertical;
+}

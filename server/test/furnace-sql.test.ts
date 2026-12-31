@@ -1,0 +1,61 @@
+import {beforeAll,expect,test} from "bun:test";
+import {dispatch,loadServices} from "../router";
+
+beforeAll(loadServices);
+
+const routes: Record<string,string> = {"/parse":"/ai-fde/api/parse","/transpile":"/ai-fde/api/transpile","/generate":"/ai-fde/api/generate","/publish":"/ai-fde/api/publish"};
+const call = async (method: string, path: string, input: unknown = {}, status = 200) => {
+	const url = new URL(path.startsWith("/ai-fde/api/") ? path : routes[path] ?? `/ai-fde/api${path}`, "http://localhost");
+	const req = new Request(url,{method,...(method === "GET" ? {} : {body:JSON.stringify(input),headers:{"content-type":"application/json"}})});
+	const response = await dispatch(req,url,url.pathname);
+	expect(response?.status).toBe(status);
+	if (!response) throw new Error(`Unhandled ${path}`);
+	return response.json();
+};
+
+test("parse and generate SQL with a real parser and persist publish targets",async () => {
+	const output = `ri.foundry.main.dataset.${crypto.randomUUID()}`;
+	const parsed = await call("POST","/parse",{sql:"select 1 + 2 as total"});
+	expect(parsed.ast.statements).toHaveLength(1);
+	expect(parsed.ast.error).toBe(false);
+	const otherParsed = await call("POST","/parse",{sql:"select 'second' as label"});
+	expect(otherParsed.ast).not.toEqual(parsed.ast);
+	await call("POST","/parse",{sql:"select from"},400);
+	const transpiled = await call("POST","/transpile",{sql:"select nvl(NULL, 7) as value"});
+	expect(transpiled.sql.toLowerCase()).toContain("coalesce");
+	const otherTranspiled = await call("POST","/transpile",{sql:"select if(true, 1, 0) as value"});
+	expect(otherTranspiled.sql).not.toBe(transpiled.sql);
+	const generated = await call("POST","/generate",{table:"sales",columns:["amount","region"]});
+	expect(generated.sql).toContain('"amount"');
+	expect(generated.sql).toContain('"sales"');
+	const otherGenerated = await call("POST","/generate",{table:"sales",columns:["region"]});
+	expect(otherGenerated.sql).not.toContain('"amount"');
+	expect(await call("GET",`/${output}/master/is-furnace-output`)).toBe(false);
+	const first = await call("POST","/publish",{outputRid:output,sql:"select 1 as value"});
+	const second = await call("POST","/publish",{outputRid:output,sql:"select 2 as value"});
+	expect(first.targetId).not.toBe(second.targetId);
+	expect(await call("GET",`/${output}/master/is-furnace-output`)).toBe(true);
+	const batch = await call("GET",`/batch/is-furnace-output?resources=${output}&resources=missing&branch=master`);
+	expect(batch[output]).toBe(true);
+	expect(batch.missing).toBe(false);
+	const targets = await call("GET",`/targets/${output}/master`);
+	expect(targets.targets).toHaveLength(2);
+	expect(targets.targets[0].isDefault).toBe(true);
+	await call("PUT","/targets/default",{outputRid:output,targetId:second.targetId});
+	const switched = await call("GET",`/targets/${output}/master`);
+	expect(switched.targets.filter((target:{isDefault:boolean})=>target.isDefault).map((target:{targetId:string})=>target.targetId)).toEqual([second.targetId]);
+	const payload = await call("GET",`/targets/${output}/${second.targetId}/build-payload`);
+	expect(payload.query).toBe("select 2 as value");
+	const history = await call("GET",`/ai-fde/api/database-history?output=${output}&limit=1`);
+	expect(history.history[0].targetId).toBe(second.targetId);
+	expect(history.nextPageToken).toBe("1");
+	expect((await call("GET","/ai-fde/api/database-history?output=missing")).history).toEqual([]);
+	const next = await call("GET",`/ai-fde/api/database-history?output=${output}&limit=1&pageToken=${history.nextPageToken}`);
+	expect(next).toEqual({history:[first],nextPageToken:null});
+	await call("DELETE",`/targets/${output}/master/${first.targetId}`);
+	expect((await call("GET",`/targets/${output}/master`)).targets).toHaveLength(1);
+	await call("DELETE",`/targets/${output}/master/${second.targetId}`);
+	expect(await call("GET",`/${output}/master/is-furnace-output`)).toBe(false);
+	const archived = await call("GET",`/ai-fde/api/database-history?output=${output}`);
+	expect(archived.history).toEqual([second,first]);
+});

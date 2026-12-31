@@ -1,0 +1,38 @@
+export const codeTemplatesChunkHashes: Record<string, string> = {
+	"64182": "cc7f12a56ddb3bfd188fbdc50cb5c1cb6cff83c5a5360cbdb4854d474f507b3c",
+	"75641": "7d509854d3a2b7c789909c80b6f15d3c2e2f1ed47389f74e24a95ee96214ed92",
+	"78725": "8949572e5df53c11e38373dc26128bfca6088bb3a52379cda44154bb2110b5c0",
+	"81787": "4cc00efd22477507d17132363b0c86a9e9cca3e624598d3218ac19ff99576587",
+	"85879": "481240a2254c02c005f686f7cf87f92d6c4f0d37739fd4e3acf0997dea0d22ab",
+	"20969": "837aa7bcf00c69139275475471793694819f823fcb9b478c9e009200be334750",
+	"87921": "04114b259372d567467c5766d1e22cbfec1a69f8a768a532d145af33c1f8f837",
+	"24488": "a8eb403b7e29c277650c4fcbf7051a5a5233b31eff06477363ff2bd4693cb7fa",
+	"69410": "295476802e4c2589161ed0bae066e6ff0305d9080ec4cc35e88776ef5947469d",
+	"68748": "c6a1715c7b52348b9d44764f0bd6c5c1970c871c8368592900dab87ffdbd1fd8",
+	"6206": "a1d1b73494a23a51b4c12797222b72808d37cff5f88fc8548e1253283c693df7",
+	"20211": "0443b33a92e0a17f751baf75e1284bce1980c1cfb498e582001e9ce0180c6f25",
+	"76502": "ff4709f975f6ad3212098f807dcf45c5ad2ce96669ffd79787d611af2de0d568",
+	"32777": "ba1a37b1111e2d53372257e3ec2e7dcbee8993136e864f8259adaf018a17551a",
+	"74644": "ae84e3e20271004f8d1578efbd9692c2f7bb80d411d67104229709ce7d4bb3c5",
+	"15271": "c45847a28a7740a179a49c45646eb59029017eae258082e313146ad6b3434737",
+};
+
+export const codeTemplatesBundleAliases = (): Record<
+	string,
+	{ from: string }
+> => {
+	const aliases: Record<string, { from: string }> = {};
+	for (const [chunk, hash] of Object.entries(codeTemplatesChunkHashes))
+		aliases[`${hash}.js`] = { from: `../../patches/code-templates/${chunk}.js` };
+	aliases[
+		"36b753c2fc437c96fcdcc7ba4129bc302a6cb61562fbefec77bcefe072cd92e0.css"
+	] = {
+		from: "cd11c878b3fe1b58601bce6477da0a64b8e8ed115870aad8fb84cf57b3b83586.css",
+	};
+	aliases[
+		"aac2aad83c641fd215edcc4df21b45005ecc8e68c6826dc4be2c5597bc6ce820.css"
+	] = {
+		from: "639c61bb8c77fd8338a4b3e2e68869e40814bbcd8561609c6678eb9e1e5fd575.css",
+	};
+	return aliases;
+};

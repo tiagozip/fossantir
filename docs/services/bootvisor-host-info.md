@@ -1,0 +1,3 @@
+# Bootvisor host info
+
+`POST /magritte-coordinator/api/bootvisor/heartbeat` and `POST /magritte-coordinator/api/bootvisor/ping` record a report for an existing Magritte agent identified by `agentId` or `agentRid`. Both update the agent's last heartbeat and persist the latest host details for individual and bulk host lookups. Unknown agents return `Magritte:AgentNotFound`. The lifecycle test checks that both operations update the report returned by the host lookup. The r16 regression verifies independent persisted hosts and rejection of unknown agents; both operations have successful Postgres-backed traces. The r17 router regression again checks independent agents and confirms both successful traces touch Postgres.

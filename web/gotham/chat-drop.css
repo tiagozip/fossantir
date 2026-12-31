@@ -1,0 +1,21 @@
+html.bp6-dark body.bp6-dark .gx-ch-artifact-drop {
+	inset: 0;
+	flex-direction: row;
+	gap: 19px;
+	border: 0;
+	background: rgb(16 17 22 / 0.92);
+	color: #e7edf2;
+	fill: #e7edf2;
+	font-size: 38px;
+	font-weight: 400;
+	letter-spacing: 1.4px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-europa .gx-ch-artifact-drop {
+	top: 74px;
+}
+
+html.bp6-dark body.bp6-dark .gx-ch-artifact-drop svg {
+	width: 34px;
+	height: 34px;
+}

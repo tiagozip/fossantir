@@ -1,0 +1,15 @@
+# ExtractStoreService
+
+The operation extractor now explicitly binds `ExtractStoreService` to `magritteCoordinatorApi`, so regeneration no longer leaves the lifecycle operations unresolved. The r17 isolated PostgreSQL trace verifies all seven requested operations; regression assertions also ensure display-option updates leave older history and other extracts untouched.
+
+`/magritte-coordinator/api/extract-store` uses the existing `magritte-coordinator/extracts` PostgreSQL registry, shared with Hyperauto and the extract runner. Versions are stored in `magritte-coordinator/extract-history`; no parallel extract registry was introduced.
+
+Implemented: POST `/extract`, GET/PUT/DELETE `/extract/{extractId}`, PUT `/extract/{extractId}/display-options`, POST `/extract/history`, DELETE `/extract/history/{extractId}/{extractVersionNumber}`, GET `/extracts` and `/extracts/source`, and POST `/extracts/{source,count,page,metadata}`.
+
+The shipped ExtractStoreService client passes arrays of source IDs to source/count and arrays of extract IDs to metadata. Creates return a JSON RID string. Reads preserve `extractName`, `sourceId`, `datasetId`, `branchName`, and `extractConfig`; updates retain immutable RID and creation time. Display options and updates increment a version; history survives deletion of the current extract. Unknown IDs return a specific 404. Runner configuration is not exposed by this API.
+
+Paging accepts `{sourceId, pageSize, pageToken}` with a numeric offset token and returns `{values, nextPageToken}`. History accepts `{extractId, fromExtractVersionNumber?}` and returns `{storedExtractHistories}` keyed by version. Each entry contains `{storedExtract, extractVersionNumber, versionMetadata: {time, userId}}`, matching the history list, diff and restore clients in `4cfc3f01…js`. Restoring `storedExtract` creates a new version; snapshots stay immutable. Spark profiles survive create, update and restore. The optional upper version bound supports backward pagination in pages of 100. An ID array still returns a map for older local callers. No captured response exists for these operations.
+
+`server/test/magritte-extract-store.test.ts` checks PostgreSQL persistence, grouping and counts by source, pagination, metadata, versions, and deletion. The unfiltered source grouping is verified before and after extract deletion. The test dispatches all seven lifecycle operations through the router; trace verification records PostgreSQL writes and shared registry reads. The operation inventory's unresolved rows are stale, not missing endpoint prefixes. The r16 isolated-database trace reverified all seven listed lifecycle operations. History deletion is also checked for idempotent failure (a second deletion returns 404), leaves the current extract unchanged, and respects the version bound after pruning; an invalid bound returns 400. Regression assertions also check that deleted extracts return 404 while their immutable history and other extracts' versions remain readable.
+
+Reads leave out extracts whose output dataset the caller cannot read. Metadata reports the stored creator. `server/test/audit-tenant-scoping.test.ts` covers both.

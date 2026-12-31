@@ -1,0 +1,7 @@
+# Enrollment preferences
+
+`server/services/enrollment-preferences.ts` implements `EnrollmentPreferencesService` under `/backpack-rest/api/enrollment-preferences`. Preference settings are isolated by enrollment RID and persisted in Postgres KV. PUT applies cross-app and per-app changes, including deletion when `setting` is absent. The two settings reads honor preference and application filters.
+
+Configuration reads use Backpack's live cross-app and application catalog, including stored overrides, instead of snapshotting the defaults. Enrollment responses add the `ORGANIZATION` and `ENROLLMENT` levels without dropping catalog levels. This keeps the fields and override relationships used by the unmodified preferences client while filtering application configuration requests by their input.
+
+`server/test/enrollment-preferences.test.ts` exercises all seven operations through the router, checks persisted settings, filtered catalog results, invalid changes, removal and authorization. A traced run records Postgres access for each operation. The operation inventory records all seven routes as live and verified under `backpack-rest`. Regression coverage includes enrollment isolation, concurrent cross-app and application updates under the advisory lock, and catalog changes made after the initial read. Unknown enrollments return `ControlPanel:NotFound`. The response shapes are inferred from the Backpack user and organization preference clients because no captured enrollment-preference body exists.

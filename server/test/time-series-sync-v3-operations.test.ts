@@ -1,0 +1,75 @@
+import { expect, test } from "bun:test";
+import { kvGet, kvSet, migrate } from "../db";
+import { resources, schemas } from "../lib/store";
+import { getPoints } from "../lib/ts-points";
+import type { Service } from "../router";
+import catalog from "../services/foundry-stream-catalog";
+import proxy from "../services/foundry-stream-proxy";
+import sync from "../services/time-series-sync";
+
+await migrate();
+const callService = async (service: Service, method: string, path: string, body?: unknown) => {
+ const url = new URL(`http://localhost${path}`);
+ const response = await service.handle({ method, path: url.pathname, url, req: new Request(url, { method }), body: async () => body });
+ if (!response) throw new Error(`unhandled ${method} ${path}`);
+ return response;
+};
+const call = (method: string, template: string, args: Record<string, string> = {}, body?: unknown) =>
+ callService(sync, method, `/time-series-catalog/api${template.replace(/\{([^}]+)\}/g, (_, key) => encodeURIComponent(args[key]))}`, body);
+const read = async (method: string, path: string, args: Record<string, string> = {}, body?: unknown) => {
+ const response = await call(method, path, args, body);
+ expect(response.status).toBe(200);
+ return response.json();
+};
+
+test("v3 sync lifecycle persists versions, checkpoints, migration and actual stream points", async () => {
+ const datasetRid = `ri.foundry.main.dataset.sync-contract-${crypto.randomUUID()}`;
+ const projectRid = `ri.compass.main.project.${crypto.randomUUID()}`;
+ const series = `sync-contract-${crypto.randomUUID()}`;
+ const now = new Date().toISOString();
+ resources.push({rid: datasetRid, name: "meter readings", type: "dataset", parent: projectRid, createdBy: "test", createdAt: now, updatedAt: now});
+ schemas.push({datasetRid, branchId: "master", fields: [{name: "series", type: "STRING", nullable: false}, {name: "at", type: "LONG", nullable: false}, {name: "value", type: "DOUBLE", nullable: false}]});
+ const stream = await (await callService(catalog, "POST", "/stream-catalog/api/catalog/streams3", {datasetRid})).json();
+ await callService(proxy, "POST", `/stream-proxy/api/streams/${datasetRid}/views/${stream.viewRid}/publish`, [{series, at: 1000, value: 4}, {series, at: 2000, value: 8}]);
+ expect(await read("POST", "/v3/syncs/get-sync-creation-info", {}, {datasetRid, syncType: "streaming"})).toEqual({canSyncBeCreated: true, datasetFormat: "STREAM"});
+ expect(await read("POST", "/v3/syncs/get-sync-creation-info", {}, {datasetRid: "missing", syncType: "streaming"})).toEqual({canSyncBeCreated: false, datasetFormat: "CSV"});
+ await kvSet("time-series-sync", "allowed-sync-types", ["dataset", "streaming"]);
+ expect(await read("GET", "/v3/syncs/allowedSyncTypes")).toEqual(["dataset", "streaming"]);
+ expect(await read("GET", "/v3/syncs/allowedSyncTypes/{datasetRid}", {datasetRid})).toEqual({allowedSyncInputs: ["ON_DEMAND", "ON_DEMAND_STREAMING"]});
+ expect(await read("GET", "/v3/syncs/allowedSyncTypes/{datasetRid}", {datasetRid: "not-a-stream"})).toEqual({allowedSyncInputs: ["ON_DEMAND"]});
+ const syncId = await read("GET", "/v3/syncs/preallocate");
+ expect(await kvGet("time-series-sync:reservations", syncId)).toHaveProperty("createdAt");
+ expect(await read("POST", "/v3/syncs/create-preallocated", {}, {syncId, name: "meter", parent: projectRid})).toEqual({syncId, version: 1});
+ const other = await read("POST", "/v3/syncs/create", {}, {name: "other meter", parent: projectRid});
+ expect(other.syncId).not.toBe(syncId);
+ expect((await read("GET", "/v3/syncs/{syncId}/latest", other)).name).toBe("other meter");
+ const args = {syncId, projectRid};
+ const configuration = {type: "streaming", streaming: {updateInputs: {type: "replace", replace: {type: "onDemand", onDemand: [{id: datasetRid, seriesIdColumn: "series", valueColumn: "value", timeColumn: {type: "longType", longType: {name: "at", timeUnit: "MILLISECONDS"}}}]}}, isScheduleEnabled: true, skipWritingPerSeriesInfo: true, updateFlinkProfiles: {type: "replace", replace: ["small"]}}};
+ expect(await read("PUT", "/v3/syncs/{syncId}", args, configuration)).toEqual({version: 2});
+ expect((await read("GET", "/v3/syncs/{syncId}/version/{version}", {...args, version: "1"})).configuration).toBeNull();
+ expect((await read("GET", "/v3/syncs/{syncId}/latest", args)).configuration.streaming.inputs.onDemand[0].id).toBe(datasetRid);
+ expect(await read("POST", "/v3/syncs/{syncId}/update", args, {type: "streaming", streaming: {previousVersion: 2, isScheduleEnabled: false}})).toEqual({version: 3});
+ expect((await call("POST", "/v3/syncs/{syncId}/update", args, {type: "streaming", streaming: {previousVersion: 2}})).status).toBe(409);
+ const info = await read("GET", "/v3/syncs/info/{syncId}", args);
+ expect(info.projectRid).toBe(projectRid);
+ expect(info.allowedTransformProfiles).toEqual({type: "flink", flink: ["small"]});
+ expect(info.valueColumnTypes).toEqual({[datasetRid]: "DOUBLE"});
+ expect(await read("GET", `/v3/syncs/skipWritePerSeriesInfo/{projectRid}?syncId=${syncId}`, args)).toEqual({value: true, reason: "SYNC_CONFIGURATION"});
+ expect((await call("POST", "/v3/syncs/{syncId}/allow-overwrite", args, {reason: "replace"})).status).toBe(204);
+ const run = await read("POST", "/v3/syncs/{syncId}/runs/create", args, {});
+ expect(run.status.type).toBe("succeeded");
+ expect(run.viewInfo[datasetRid].pointsWritten).toBe(2);
+ expect(await getPoints(series, 0, 3000)).toEqual([{t: 1000, v: 4}, {t: 2000, v: 8}]);
+ expect((await call("PUT", "/v3/syncs/{syncId}/runs/{runId}/checkpoints/{syncInputRid}", {...args, runId: run.id, syncInputRid: datasetRid}, {offset: 2})).status).toBe(204);
+ const fetched = await read("GET", "/v3/syncs/{syncId}/runs/{syncRunId}", {...args, syncRunId: run.id});
+ expect(fetched.checkpoints[datasetRid]).toEqual({offset: 2});
+ expect((await read("GET", "/v3/syncs/{syncId}/runs/latest", args)).id).toBe(run.id);
+ expect((await call("PUT", "/v3/syncs/{syncId}/migrate-streaming-sync", args, {})).status).toBe(204);
+ expect((await read("GET", "/v3/syncs/{syncId}/latest", args)).version).toBe(4);
+ const batch = await read("POST", "/v3/syncs/latest/batch", {}, [syncId, other.syncId, "missing"]);
+ expect(Object.keys(batch.syncs).sort()).toEqual([syncId, other.syncId].sort());
+ expect(batch.syncs[syncId].configuration.streaming.isScheduleEnabled).toBe(false);
+ const state = await kvGet<any>("time-series-sync", "state");
+ expect(state.syncs[syncId].overwritePolicy).toEqual({reason: "replace"});
+ expect(state.syncs[syncId].migratedAt).toBeString();
+});

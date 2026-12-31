@@ -1,0 +1,13 @@
+# transforms service
+
+`server/services/transforms.ts` handles the 13 `/eddie/api/transformations` operations, also mounted under `/ai-fde/api/transformations` ahead of the generic handlers.
+
+- `all` combines the existing built-in definitions with installed function-registry transforms and derives the supported-transform list.
+- `available-installed-transforms`, `installed-transforms`, `installed-transform-implementations`, `available-logical-types`, and `logical-types` use the existing external-transform installations and pipeline grants. Removing a grant/install removes discovery results. Definitions and implementations resolve the requested function version; logical types come from registered function specs.
+- `external-model-definitions`, `external-model-versions`, and `external-model-search` resolve registered functions. Model results use the bundle's `{identifier, model: {type: "modelResult", modelResult: {model}}}` union; missing references use `errorDetails`. Search supports local name queries, pagination and the client's `stringSearch.searchQuery` predicate nested in conjunction/disjunction filters. Unsupported predicates are rejected rather than silently ignored.
+- `all-models` reads the configured language-model providers and existing logic model definitions.
+- `backends` and both `available-backend-settings` versions read the existing Spark profile store. Settings filter repository-scoped profiles and map them to compute-profile choices.
+
+The client bridge establishes methods and paths; bundle consumers confirm `logicalTypes`, `definitions`, `backends`, `loadedModels`, `models`, and compute-profile fields. Installed implementation envelopes and v2 settings are local inferred shapes; no matching captured responses exist. Only the local Spark-compatible backend is advertised. External model adapters currently cover function-registry models, not arbitrary hosted ML assets. Advanced model search predicates, including model-kind filters, are not implemented and return a Conjure 400. Longer service prefixes override the generic canned handlers; a router-dispatch test checks this.
+
+`server/test/transforms.test.ts` exercises every operation through the loaded router and checks install/grant/remove discovery, version selection, model search, logical types, saved-profile filtering and the provider-specific LMS locator returned for a newly configured model. The test names each full operation path for coverage discovery. The test also checks that `all` removes an uninstalled transform from both the definition list and Spark's supported-transform list. Traces show postgres or shared function-registry state for all 13 operations.

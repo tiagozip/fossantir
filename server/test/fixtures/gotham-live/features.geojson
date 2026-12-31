@@ -1,0 +1,86 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "a",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.35,
+     48.85,
+     35
+    ]
+   },
+   "properties": {
+    "name": "Paris",
+    "pop": 2100000,
+    "nested": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "properties": {
+    "title": "Line"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   "properties": {}
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     200,
+     10
+    ]
+   },
+   "properties": {}
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {}
+  }
+ ]
+}

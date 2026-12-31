@@ -1,0 +1,3 @@
+# ErrorEnhancerService
+
+`POST /ai-fde/api/error-enhancer/is-enabled` computes availability from the application's ID. `POST /ai-fde/api/error-enhancer/explain` classifies the supplied error text into permissions, timeout, memory, syntax or execution failure and generates a basic explanation with actionable advice and available job/resource context. The response is `{response: {type: "basic", basic: {explanation}}}`. The same operations are also mounted under `/code-assist-proxy/api/error-enhancer`, the endpoint used by the workbook client. A missing application ID enables the local diagnostic engine; unsupported explicit IDs disable it. This is local deterministic diagnosis, not a language-model explanation; it does not send errors off-host.

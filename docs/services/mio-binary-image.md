@@ -1,0 +1,15 @@
+# BinaryImageSetService
+
+Base: `/mio/api/image-set/{mediaSetRid}/items/{mediaItemRid}`. The Conjure table supplies the paths, read-token header and binary response type. No captured mio bodies exist.
+
+- `GET /preview` and `/thumbnail` decode stored pixels and fit within 2048 and 256 pixels respectively.
+- `GET /chip/{xOffset}/{yOffset}/{width}/{height}` crops source pixels. Invalid bounds are rejected.
+- `GET /tile/{zoom}/{xParam}/{yParam}` runs the existing source-pyramid renderer, with transparent padding beyond source edges. Invalid negative or fractional coordinates are rejected.
+- `GET /embedding/{modelId}` supports the explicitly local `local-spatial-rgb-v1` model: 4x4 area-pooled, alpha-weighted RGB features, L2 normalized and serialized as 48 little-endian float32 values. This is a reproducible color descriptor, not a neural or semantic embedding, and does not impersonate any upstream model. Other model IDs return 404. The binary encoding is a local convention because the client only specifies an octet stream.
+- `PUT /v2/text` and `/v2/layout` run Tesseract on decoded pixels. The inferred response is `{pages:[{page:0,text}]}` or `{pages:[[block,...]]}` with recognized text, confidence and actual pixel bounding boxes. Images have one page. `config.languages` selects installed Tesseract languages (`en` aliases `eng`). Missing engine/language data returns 503, never synthetic OCR.
+
+Install Tesseract and its desired language data, or set `FOSSANTIR_TESSERACT` to a local executable. `TESSDATA_PREFIX` and `LD_LIBRARY_PATH` are inherited. Execution has a 30-second timeout and one OpenMP thread. The OCR integration test is skipped when no executable is available unless `FOSSANTIR_REQUIRE_OCR=1` is set, which makes missing OCR an explicit test failure. Use that flag for verification so an absent engine cannot silently skip these operations.
+
+`server/test/mio-binary-image.test.ts` uploads images and verifies actual crop pixels, preview identity, thumbnail dimensions, tile edges, normalized color features and OCR of the committed 5KB `LOCAL IMAGE` fixture against an independently uploaded blank image (empty text and layout). Its paths are written in full so the operation coverage scanner identifies each verified call. The fixture was generated locally with ffmpeg drawtext and DejaVu Sans. Traced OCR verification used a worktree-local Debian Tesseract 5.5 extraction, not a remote service.
+
+`server/test/mio-image-ocr-ops.test.ts` always runs, with or without Tesseract installed. It points `FOSSANTIR_TESSERACT` at `server/test/fixtures/fake-tesseract.ts`, a small local stand-in that reads the PNG on stdin and writes Tesseract-format TSV, with one word per connected run of dark columns inside each band of dark rows. The test uploads drawn rectangles and checks that `v2/text` and `v2/layout` return exactly the computed line grouping, bounding boxes and confidences. It also checks blank pages, rejected language codes (400) and engine failure for an unknown language (503). This exercises the real spawn-and-parse path in `server/lib/image-ocr.ts` without needing OCR language data on the host.

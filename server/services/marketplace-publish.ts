@@ -1,0 +1,30 @@
+import { conjureErrorResponse } from "../lib/conjure";
+import { type Ctx, json, type Service } from "../router";
+import blocks from "./marketplace-blocks";
+
+const handle = async (ctx: Ctx, prefix: string) => {
+ const rest = ctx.path.slice(prefix.length);
+ const match = rest.match(/^\/(check-publishable-to(?:-edge)?-marketplace|publish-pipeline(?:-v2)?)\/([^/]+)(?:\/([^/]+))?$/);
+ if (!match) return undefined;
+ const checking = match[1].startsWith("check-");
+ if (ctx.method !== (checking ? "PUT" : "POST")) return undefined;
+ const { pipelineSandboxSnapshots, checkBuildable } = await import("./eddie");
+ const rid = decodeURIComponent(match[2]);
+ const input = await ctx.body();
+ const sandboxes = pipelineSandboxSnapshots(rid);
+ const sandboxId = checking ? decodeURIComponent(match[3] ?? "") : input?.sandboxId ?? sandboxes[0]?.sandboxId;
+ const sandbox = sandboxes.find((entry) => entry.sandboxId === sandboxId);
+ if (!sandbox) return conjureErrorResponse("NOT_FOUND", "Default:NotFound", {pipelineRid: rid, sandboxId});
+ const pipeline = input?.pipeline ?? input?.pipelineSnapshot ?? sandbox.snapshot?.snapshot ?? {};
+ const checked = checkBuildable({pipeline}).result;
+ if (checked.type === "error") return json({type: "notPublishable", notPublishable: {errors: [checked.error]}});
+ if (checking) return json({type: "publishable", publishable: {}});
+ const blockId = typeof input?.blockId === "string" ? input.blockId : rid;
+ const path = `/marketplace/api/blocks/${encodeURIComponent(blockId)}`;
+ const response = await blocks.handle({...ctx, path, body: async () => ({ block: {pipelineRid: rid, sandboxId, pipeline, display: input?.display ?? sandbox.snapshot?.display ?? {}}, packagingRequest: input }) });
+ return response;
+};
+const service = (prefix: string): Service => ({name: "marketplace-publish", prefix, handle: (ctx) => handle(ctx, prefix)});
+export const marketplacePublish = service("/eddie/api/marketplace");
+export const aiFdeMarketplacePublish = service("/ai-fde/api/marketplace");
+export default marketplacePublish;

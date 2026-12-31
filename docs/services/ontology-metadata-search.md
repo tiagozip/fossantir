@@ -1,0 +1,5 @@
+# Ontology metadata search
+
+`OntologyMetadataSearchService` is served under `/ontology-metadata/api/ontology/search/v0`. `GET /objectTypeSemanticSearchStatus` uses the existing ontology metadata inventory and the local embedding engine to count types with nonzero indexed text vectors. The returned `status`, `enabled`, `isEnabled`, and `indexedObjectTypes` therefore change when ontology types are created or deleted through `/ontology/v2/modify`. `indexVersion` reports the persisted ontology changes version, allowing clients to detect index staleness.
+
+`server/test/ontology-metadata-search.test.ts` creates and removes an object type, checks that the index count moves in both directions, and compares the status against the ontology inventory and local embedding vectors. A duplicate unreachable status branch in `server/services/ontology-metadata.ts` was removed so only the live search handler owns the route. No captured body exists for the status route, so the response fields are inferred from the local service and client contract.

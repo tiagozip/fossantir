@@ -1,0 +1,3 @@
+# Gotham artifact imports
+
+`/ai-fde/api/artifact-import` stores imports in postgres KV by import rid. `PUT /create` accepts Foundry and Gotham namespace rids, classification markings and an optional MPX system id; `GET /{foundryNamespaceRid}/all` filters by namespace. `GET /{artifactImportRid}` returns the stored import. `PUT /update-config` merges config, `PUT /{artifactImportRid}/pause` and `/resume` change status, and `DELETE /{artifactImportRid}` removes the import. The response includes `artifactImportRid`, namespace rids, `status` (`ENABLED` or `PAUSED`) and `config`. No captured API body exists for these operations; response envelopes are inferred from bundle call sites.

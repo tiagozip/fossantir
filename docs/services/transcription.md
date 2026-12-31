@@ -1,0 +1,7 @@
+# transcription
+
+`POST /language-model-service/api/transcription/transcribe/{modelApiName}` (`TranscriptionService.transcribe`, `server/services/transcription.ts`) takes `{attribution, request: {type: "whisper", whisper: {audio: {type: "base64", base64}, verbose, language}}}` and returns `{type: "whisper", whisper: {audioTranscription, language?, duration?, segments?}}`, the field the client reads.
+
+The model is resolved from the language model catalog. Only `openai-compatible` providers can transcribe: the audio is sniffed for its container (wav, ogg, flac, mp3, webm, m4a), posted as multipart to `<baseUrl>/audio/transcriptions` with the provider key, and the text is returned. Every call, success or failure, is recorded in LLM usage. Unknown models return 404 `LanguageModelService:LanguageModelNotFound`, bad audio 400, echo or anthropic providers 412, and an upstream failure 502. No speech engine runs locally, so without a configured provider the operation cannot produce text.
+
+`server/test/transcription.test.ts` runs a fake upstream and checks a successful HTTP status, the forwarded model, key, language, format and bytes, the returned text and the usage log. The r15 targeted trace records both postgres and network state on the successful operation. This verifies the provider adapter locally, not speech recognition accuracy; real transcription still requires a configured speech-capable provider.

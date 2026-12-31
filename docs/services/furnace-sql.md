@@ -1,0 +1,7 @@
+# furnace sql
+
+`server/services/furnace-sql.ts` serves `FurnaceSqlService` under `/ai-fde/api` and `/foundry-sql-server/api`. Spark SQL is rewritten using the existing `compileSpark` engine and parsed with DuckDB `json_serialize_sql`; `generate` builds a SELECT from `table` and `columns` or compiles a supplied SQL query.
+
+`POST /publish` accepts `outputRid`, optional `branch` (default `master`), and `sql` or `query`; it validates the SQL and saves a target and history in PostgreSQL `kv`. The `is-furnace-output` routes, `GET /targets/{outputRid}/{branch}`, `PUT /targets/default`, `DELETE /targets/{outputRid}/{branch}/{targetId}`, build payload and database history routes read or mutate these persisted targets. History survives target deletion and supports `output`, `limit`, and `pageToken`. The r13 router-level test reads both pages in newest-first order, filters an absent output, and verifies that deleting all targets leaves history intact. Calls to the explicit `/ai-fde/api/database-history` path show PostgreSQL reads in the tracer. SQL transpilation currently targets the DuckDB subset supported by `compileSpark`.
+
+The bundle identifies query arguments for batch output detection and history; the publish/target and parse response bodies are inferred because no capture was found. `server/test/furnace-sql.test.ts` tests both SQL compilation and target state transitions. The publishing flow stores build payloads but does not yet register a build2 transform or execute builds; its inferred wire shape needs confirmation with a client invocation.

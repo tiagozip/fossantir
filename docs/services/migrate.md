@@ -1,0 +1,3 @@
+# Function migration
+
+`PUT /ai-fde/api/migrate/single`, `/batch`, and `/migrate-snapshot` (also mounted under `/eddie/api`) use the registered Eddie built-in transform definitions. Single accepts `{function}` and returns a `success` union with the latest definition version or an `error` union for an unknown transform. Batch accepts `{functions}` and returns one union per function. Snapshot recursively upgrades nested transform references. Requests and results are recorded in PostgreSQL KV. There is no captured success body for batch or snapshot; their envelopes are inferred from the client and the single-result union. Tests assert changes to transform versions and persisted history.

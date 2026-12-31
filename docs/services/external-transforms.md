@@ -1,0 +1,5 @@
+# External transforms
+
+`/eddie/api/external-transforms` and `/ai-fde/api/external-transforms` use versioned definitions from the function registry. Installation records a `{transform: {transformId, version}}`; grants make a definition visible to a particular pipeline scope. Catalog, information, version, search, and snapshot reads filter installed definitions and grants. Deleting an installation also removes its grants. Enablement reflects available installations; the v2 response uses the client's `enablementStatus` enum. This is the metadata/configuration API, not a new Java/UDF execution engine. Request shapes without client use sites are inferred. `server/test/external-transforms.test.ts` now names all twelve operation paths explicitly for coverage discovery and verifies installation, pipeline grants, filtering, snapshot selection, enablement and removal. A traced run confirms PostgreSQL work for all twelve operations.
+
+The preview configuration routes under `/code-assist-proxy/api` persist repository, source, egress and caller ownership in the shared PostgreSQL KV store and update repository settings. Removal is scoped to the `On-Behalf-Of` owner.

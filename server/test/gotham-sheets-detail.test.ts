@@ -1,0 +1,301 @@
+import { expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const label = "International investigation subjects with extensively qualified object type names";
+const longTitle = "Subject with an exceptionally long title that exceeds the maximum width of the title column ".repeat(8).trim();
+const propertyLabel = "International investigation reference and supporting documentation identifier ".repeat(8).trim();
+const root = join(import.meta.dir, "../..");
+
+test("contains long type, title and column-menu labels with readable empty text", async () => {
+	const scratch = await mkdtemp(join(root, ".sheets-detail-"));
+	try {
+		const entry = join(scratch, "entry.tsx");
+		await Bun.write(entry, `import React from ${JSON.stringify(join(root, "node_modules/react/index.js"))}; import {createRoot} from ${JSON.stringify(join(root, "node_modules/react-dom/client.js"))}; import {Sheets} from ${JSON.stringify(join(root, "web/gotham/sheets.tsx"))}; import ${JSON.stringify(join(root, "web/gotham/gotham.css"))}; createRoot(document.getElementById("root")).render(<Sheets/>);`);
+		const built = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife", define: { "process.env.NODE_ENV": '"production"' } });
+		expect(built.success).toBe(true);
+		const js = await built.outputs.find((output) => output.path.endsWith(".js"))?.text();
+		const css = `${await Bun.file(join(root, "node_modules/@blueprintjs/core/lib/css/blueprint.css")).text()}\n${await built.outputs.find((output) => output.path.endsWith(".css"))?.text()}`;
+		let manyProperties = false;
+		const server = Bun.serve({
+			port: 0,
+			fetch(request) {
+				const path = new URL(request.url).pathname;
+				if (path === "/app.js") return new Response(js, { headers: { "content-type": "text/javascript" } });
+				if (path === "/app.css") return new Response(css, { headers: { "content-type": "text/css" } });
+				if (path.endsWith("/objectTypes")) return Response.json({ data: [{ apiName: "subjects", displayName: label, pluralDisplayName: label, primaryKey: "id", properties: { reference: { displayName: propertyLabel, dataType: { type: "string" } }, ...(manyProperties ? Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`field${i}`, { displayName: `Field ${i}`, dataType: { type: "string" } }])) : {}) } }] });
+				if (path.includes("/objects/")) return Response.json({ data: [{ __apiName: "subjects", __primaryKey: "1", __title: longTitle, reference: "REF-1" }] });
+				return new Response('<html class="bp6-dark"><head><link rel="stylesheet" href="/app.css"></head><body class="bp6-dark"><div id="root"></div><script src="/app.js"></script></body></html>', { headers: { "content-type": "text/html" } });
+			},
+		});
+		try {
+			const browser = await chromium.launch();
+			try {
+				const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+				const errors: string[] = [];
+				page.on("pageerror", (error) => errors.push(error.message));
+				await page.goto(`http://localhost:${server.port}/workspace/sheets`);
+				const row = page.locator(".gx-sh-type");
+				const titleButton = page.getByRole("button", { name: longTitle, exact: true });
+				await titleButton.waitFor();
+				expect(await page.getByRole("button", { name: label, exact: true }).count()).toBe(1);
+				expect(await titleButton.count()).toBe(1);
+				const metrics = await row.evaluate((el) => {
+					const text = el.querySelector(".gx-sh-type-label") as HTMLElement;
+					const icon = el.querySelector("svg") as SVGElement;
+					const bounds = el.getBoundingClientRect();
+					const iconBounds = icon.getBoundingClientRect();
+					const textBounds = text?.getBoundingClientRect();
+					return { label: text?.textContent, title: el.getAttribute("title"), rowHeight: bounds.height, iconWidth: iconBounds.width, labelRight: textBounds?.right ?? Number.POSITIVE_INFINITY, rowRight: bounds.right, overflow: text ? getComputedStyle(text).textOverflow : "", textHeight: textBounds?.height ?? Number.POSITIVE_INFINITY };
+				});
+				expect(metrics.label).toBe(label);
+				expect(metrics.title).toBe(label);
+				expect(metrics.rowHeight).toBe(26);
+				expect(metrics.iconWidth).toBe(16);
+				expect(metrics.labelRight).toBeLessThanOrEqual(metrics.rowRight);
+				expect(metrics.textHeight).toBeLessThan(26);
+				expect(metrics.overflow).toBe("ellipsis");
+				const textContrast = (el: Element) => {
+					const luminance = (color: string) => {
+						const channels = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((value) => value / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+						return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+					};
+					const foreground = luminance(getComputedStyle(el).color);
+					const background = luminance(getComputedStyle(el.closest(".gx-sh-frame") as Element).backgroundColor);
+					return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+				};
+				expect(await page.locator(".gx-sh-side-n").evaluate(textContrast)).toBeGreaterThanOrEqual(4.5);
+				const statusFilter = page.getByRole("textbox", { name: "Filter status" });
+				await statusFilter.fill("New");
+				await page.locator(".gx-sh-filtered input").waitFor();
+				await statusFilter.press("Tab");
+				const blurredFilterShadow = await statusFilter.evaluate(async (el) => {
+					await Promise.all(el.getAnimations().map((animation) => animation.finished));
+					return getComputedStyle(el).boxShadow;
+				});
+				await page.keyboard.press("Shift+Tab");
+				await statusFilter.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+				expect(await statusFilter.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+				expect(await statusFilter.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(blurredFilterShadow);
+				await statusFilter.fill("");
+				const title = await page.locator(".gx-sh-title").evaluate((el) => {
+					const cell = el.closest("td") as HTMLElement;
+					const text = el.querySelector(".gx-sh-title-label") as HTMLElement | null;
+					const bounds = el.getBoundingClientRect();
+					const cellBounds = cell.getBoundingClientRect();
+					return { title: el.getAttribute("title"), right: bounds.right, cellRight: cellBounds.right - Number.parseFloat(getComputedStyle(cell).paddingRight), height: bounds.height, overflow: text ? getComputedStyle(text).textOverflow : "", clipped: text ? text.scrollWidth > text.clientWidth : false };
+				});
+				expect(title.title).toBe(longTitle);
+				expect(title.right).toBeLessThanOrEqual(title.cellRight + 0.5);
+				expect(title.height).toBeLessThanOrEqual(24);
+				expect(title.overflow).toBe("ellipsis");
+				expect(title.clipped).toBe(true);
+				const titleContrast = () => titleButton.evaluate((el) => {
+					const channels = (color: string) => (color.match(/[\d.]+/g) ?? []).map(Number);
+					const luminance = (rgb: number[]) => {
+						const [r, g, b] = rgb.map((value) => value / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+						return r * 0.2126 + g * 0.7152 + b * 0.0722;
+					};
+					let background = [0, 0, 0];
+					let opacity = 0;
+					for (let node: Element | null = el; node && opacity < 1; node = node.parentElement) {
+						const color = channels(getComputedStyle(node).backgroundColor);
+						const alpha = (color[3] ?? 1) * (1 - opacity);
+						background = background.map((value, index) => value + (color[index] ?? 0) * alpha);
+						opacity += alpha;
+					}
+					const foreground = luminance(channels(getComputedStyle(el).color));
+					const behind = luminance(background);
+					return (Math.max(foreground, behind) + 0.05) / (Math.min(foreground, behind) + 0.05);
+				});
+				const dataRow = page.locator(".gx-sh-table tbody tr").first();
+				await page.locator(".gx-sh-head").hover();
+				expect(await titleContrast()).toBeGreaterThanOrEqual(4.5);
+				await dataRow.hover();
+				expect(await titleContrast()).toBeGreaterThanOrEqual(4.5);
+				await dataRow.click();
+				await page.locator(".gx-sh-head").hover();
+				expect(await titleContrast()).toBeGreaterThanOrEqual(4.5);
+				await dataRow.hover();
+				expect(await titleContrast()).toBeGreaterThanOrEqual(4.5);
+				await page.locator(".gx-sh-status").click();
+				await page.locator(".bp6-menu-item").first().waitFor();
+				expect(await page.locator(".bp6-menu-item .bp6-fill").allTextContents()).toEqual(["New", "Reviewed", "Escalated", "Dismissed"]);
+				expect(await page.locator(".bp6-menu-item .bp6-text-overflow-ellipsis").allTextContents()).toEqual(["New", "Reviewed", "Escalated", "Dismissed"]);
+				expect(await page.locator(".bp6-menu-item .bp6-menu-item-label").allTextContents()).toEqual(["1", "2", "3", "4"]);
+				await page.keyboard.press("Escape");
+				await page.locator(".bp6-menu-item").first().waitFor({ state: "hidden" });
+				const shortHeader = page.getByRole("button", { name: "Title", exact: true });
+				const shortLabel = shortHeader.locator(".bp6-button-text");
+				expect(await shortLabel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+				const shortIcon = await shortHeader.locator("svg").boundingBox();
+				expect(shortIcon?.width).toBe(16);
+				expect(shortIcon?.height).toBe(16);
+				const titleMenuButton = page.getByRole("button", { name: "Title column menu", exact: true });
+				const menuIcon = titleMenuButton.locator("svg");
+				const menuButtonBounds = await titleMenuButton.boundingBox();
+				const menuIconBounds = await menuIcon.boundingBox();
+				if (!menuButtonBounds || !menuIconBounds || !shortIcon) throw new Error("Column controls have no bounds");
+				expect(menuIconBounds.x).toBeGreaterThanOrEqual(menuButtonBounds.x);
+				expect(menuIconBounds.x + menuIconBounds.width).toBeLessThanOrEqual(menuButtonBounds.x + menuButtonBounds.width);
+				expect(menuIconBounds.x).toBeGreaterThanOrEqual(shortIcon.x + shortIcon.width);
+				const statusMenuButton = page.getByRole("button", { name: "Status column menu", exact: true });
+				for (const width of [1280, 320]) {
+					await page.setViewportSize({ width, height: 720 });
+					const bounds = await statusMenuButton.boundingBox();
+					if (!bounds) throw new Error("Status column menu has no bounds");
+					expect(bounds.width).toBeGreaterThanOrEqual(24);
+					expect(bounds.height).toBeGreaterThanOrEqual(24);
+				}
+				await page.setViewportSize({ width: 1280, height: 720 });
+				const propertyHeader = page.getByRole("button", { name: propertyLabel, exact: true });
+				const headerBounds = await propertyHeader.boundingBox();
+				expect(headerBounds).not.toBeNull();
+				if (!headerBounds) throw new Error("Property sort header has no bounds");
+				expect(headerBounds.width).toBeLessThanOrEqual(260);
+				expect(await propertyHeader.getAttribute("title")).toBe(propertyLabel);
+				expect(await propertyHeader.locator(".bp6-button-text").evaluate((el) => getComputedStyle(el).textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth)).toBe(true);
+				await propertyHeader.click();
+				expect(await propertyHeader.evaluate((el) => el.classList.contains("gx-sh-sorted"))).toBe(true);
+				await page.setViewportSize({ width: 320, height: 720 });
+				await propertyHeader.click({ trial: true });
+				const propertyMenuButton = page.getByRole("button", { name: `${propertyLabel} column menu`, exact: true });
+				await propertyMenuButton.click({ trial: true });
+				expect(await propertyMenuButton.isEnabled()).toBe(true);
+				await page.setViewportSize({ width: 480, height: 160 });
+				await propertyMenuButton.click();
+				const configureColumns = page.getByRole("menuitem", { name: "Configure columns" });
+				await configureColumns.waitFor();
+				const primaryMenu = configureColumns.locator("xpath=ancestor::ul[1]");
+				await primaryMenu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+				const primaryBounds = await primaryMenu.boundingBox();
+				if (!primaryBounds) throw new Error("Primary column menu has no bounds");
+				expect(primaryBounds.y).toBeGreaterThanOrEqual(0);
+				expect(primaryBounds.y + primaryBounds.height).toBeLessThanOrEqual(160);
+				expect(await primaryMenu.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+				await configureColumns.click({ trial: true });
+				await page.keyboard.press("Escape");
+				await configureColumns.waitFor({ state: "hidden" });
+				await page.setViewportSize({ width: 1280, height: 720 });
+				await page.getByRole("button", { name: "Title column menu", exact: true }).click();
+				await page.mouse.move(0, 0);
+				await page.waitForFunction(() => document.activeElement?.textContent === "Sort ascending");
+				await configureColumns.focus();
+				const propertyItem = page.getByRole("menuitem", { name: propertyLabel, exact: true });
+				await propertyItem.waitFor();
+				const propertyBounds = await propertyItem.boundingBox();
+				expect(propertyBounds).not.toBeNull();
+				if (!propertyBounds) throw new Error("Column menu item has no bounds");
+				expect(propertyBounds.x).toBeGreaterThanOrEqual(0);
+				expect(propertyBounds.x + propertyBounds.width).toBeLessThanOrEqual(1280);
+				expect(await propertyItem.getAttribute("title")).toBe(propertyLabel);
+				expect(await propertyItem.locator(".bp6-fill").evaluate((el) => getComputedStyle(el).textOverflow)).toBe("ellipsis");
+				await page.setViewportSize({ width: 480, height: 720 });
+				await page.waitForFunction((title) => Array.from(document.querySelectorAll(".gx-sh-config-column")).some((item) => {
+					if (item.getAttribute("title") !== title) return false;
+					const bounds = item.getBoundingClientRect();
+					return bounds.width > 0 && bounds.height > 0 && bounds.left >= 0 && bounds.right <= innerWidth;
+				}), propertyLabel);
+				const narrowBounds = await propertyItem.boundingBox();
+				expect(narrowBounds).not.toBeNull();
+				if (!narrowBounds) throw new Error("Narrow column menu item has no bounds");
+				expect(narrowBounds.x).toBeGreaterThanOrEqual(0);
+				expect(narrowBounds.x + narrowBounds.width).toBeLessThanOrEqual(480);
+				await page.setViewportSize({ width: 1280, height: 720 });
+				await page.keyboard.press("Escape");
+				await page.keyboard.press("Escape");
+				await page.locator(".gx-sh-table tbody tr").first().click({ button: "right" });
+				const contextHeading = page.locator(".bp6-menu-header");
+				await contextHeading.waitFor();
+				const contextBounds = await contextHeading.boundingBox();
+				expect(contextBounds).not.toBeNull();
+				if (!contextBounds) throw new Error("Context heading has no bounds");
+				expect(contextBounds.x).toBeGreaterThanOrEqual(0);
+				expect(contextBounds.x + contextBounds.width).toBeLessThanOrEqual(1280);
+				const contextTitle = contextHeading.locator(".gx-sh-context-title");
+				expect(await contextTitle.getAttribute("title")).toBe(longTitle);
+				expect(await contextTitle.evaluate((el) => getComputedStyle(el).textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth)).toBe(true);
+				await page.setViewportSize({ width: 320, height: 720 });
+				await page.waitForFunction(() => {
+					const bounds = document.querySelector(".gx-sh-context-title")?.getBoundingClientRect();
+					return bounds && bounds.left >= 0 && bounds.right <= innerWidth;
+				});
+				const narrowContextBounds = await contextTitle.boundingBox();
+				expect(narrowContextBounds).not.toBeNull();
+				if (!narrowContextBounds) throw new Error("Narrow context title has no bounds");
+				expect(narrowContextBounds.x).toBeGreaterThanOrEqual(0);
+				expect(narrowContextBounds.x + narrowContextBounds.width).toBeLessThanOrEqual(320);
+				const openInDossier = page.getByRole("menuitem", { name: "Open in dossier", exact: true });
+				await openInDossier.click({ trial: true });
+				expect(await openInDossier.isEnabled()).toBe(true);
+				await page.keyboard.press("Escape");
+				await page.setViewportSize({ width: 320, height: 240 });
+				await page.locator(".gx-sh-table tbody tr").first().click({ button: "right" });
+				const compactContext = page.locator(".gx-sh-context-menu");
+				await compactContext.waitFor();
+				const compactContextBounds = await compactContext.boundingBox();
+				expect(compactContextBounds).not.toBeNull();
+				if (!compactContextBounds) throw new Error("Compact context menu has no bounds");
+				expect(compactContextBounds.y + compactContextBounds.height).toBeLessThanOrEqual(240);
+				expect(await compactContext.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+				await page.getByRole("menuitem", { name: "Export to CSV" }).scrollIntoViewIfNeeded();
+				await page.getByRole("menuitem", { name: "Export to CSV" }).hover();
+				await page.getByRole("menuitem", { name: "This row", exact: true }).click({ trial: true });
+				await page.keyboard.press("Escape");
+				await page.setViewportSize({ width: 1280, height: 720 });
+				await titleButton.focus();
+				expect(await titleButton.evaluate((el) => document.activeElement === el)).toBe(true);
+				await page.keyboard.press("Enter");
+				await page.waitForURL("**/workspace/dossier?object=subjects/1");
+				expect(new URL(page.url()).searchParams.get("object")).toBe("subjects/1");
+				manyProperties = true;
+				await page.goto(`http://localhost:${server.port}/workspace/sheets`);
+				await page.locator(".gx-sh-title").first().waitFor();
+				await page.getByRole("button", { name: "Title column menu", exact: true }).click();
+				await page.getByRole("menuitem", { name: "Configure columns" }).hover();
+				const lastColumn = page.getByRole("menuitem", { name: "Field 59", exact: true });
+				await lastColumn.waitFor();
+				const columnsMenu = lastColumn.locator("xpath=ancestor::ul[1]");
+				const menuBounds = await columnsMenu.boundingBox();
+				expect(menuBounds).not.toBeNull();
+				if (!menuBounds) throw new Error("Columns submenu has no bounds");
+				expect(menuBounds.y).toBeGreaterThanOrEqual(0);
+				expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(720);
+				expect(await columnsMenu.evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === "auto")).toBe(true);
+				await lastColumn.scrollIntoViewIfNeeded();
+				await lastColumn.click({ trial: true });
+				await page.keyboard.press("Escape");
+				await page.keyboard.press("Escape");
+				await page.setViewportSize({ width: 320, height: 340 });
+				const compactMenuButton = page.getByRole("button", { name: "Title column menu", exact: true });
+				await compactMenuButton.scrollIntoViewIfNeeded();
+				await compactMenuButton.click();
+				await page.getByRole("menuitem", { name: "Configure columns" }).hover();
+				const compactLastColumn = page.getByRole("menuitem", { name: "Field 59", exact: true });
+				await compactLastColumn.waitFor();
+				const compactMenu = compactLastColumn.locator("xpath=ancestor::ul[1]");
+				await compactLastColumn.scrollIntoViewIfNeeded();
+				await compactLastColumn.click({ trial: true });
+				const compactBounds = await compactMenu.boundingBox();
+				expect(compactBounds).not.toBeNull();
+				if (!compactBounds) throw new Error("Compact columns submenu has no bounds");
+				expect(compactBounds.y + compactBounds.height).toBeLessThanOrEqual(340);
+				await page.setViewportSize({ width: 1280, height: 720 });
+				await page.route("**/objectTypes?*", (route) => route.fulfill({ json: { data: [] } }));
+				await page.goto(`http://localhost:${server.port}/workspace/sheets`);
+				const empty = page.locator(".gx-sh-side-empty");
+				await empty.waitFor();
+				expect(await empty.textContent()).toBe("No object types");
+				expect(await empty.evaluate(textContrast)).toBeGreaterThanOrEqual(4.5);
+				expect(errors).toEqual([]);
+			} finally {
+				await browser.close();
+			}
+		} finally {
+			server.stop(true);
+		}
+	} finally {
+		await rm(scratch, { recursive: true, force: true });
+	}
+}, 240_000);

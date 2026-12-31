@@ -1,0 +1,10 @@
+const dryRun = process.argv.includes("--dry-run");
+if (!process.env.FOSSANTIR_PG) console.warn("FOSSANTIR_PG is not set, using the default database");
+if (!dryRun) console.warn("stop the server first, or use POST /fossantir/api/seed/purge-demo on a running instance");
+const { purgeDemoData } = await import("../server/lib/demo-purge");
+const counts = await purgeDemoData({ dryRun });
+const kinds = Object.entries(counts);
+console.log(dryRun ? "would remove:" : "removed:");
+if (!kinds.length) console.log("  nothing, no demo data found");
+for (const [kind, count] of kinds) console.log(`  ${kind}: ${count}`);
+process.exit(0);

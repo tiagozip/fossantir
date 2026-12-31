@@ -1,0 +1,32 @@
+[
+ {
+  "NORAD_CAT_ID": 25544,
+  "OWNER": "ISS",
+  "LAUNCH_DATE": "1998-11-20"
+ },
+ {
+  "NORAD_CAT_ID": 48274,
+  "OWNER": "PRC",
+  "LAUNCH_DATE": "2021-04-29"
+ },
+ {
+  "NORAD_CAT_ID": 44713,
+  "OWNER": "US",
+  "LAUNCH_DATE": "2019-11-11"
+ },
+ {
+  "NORAD_CAT_ID": 40697,
+  "OWNER": "ESA",
+  "LAUNCH_DATE": "2015-06-23"
+ },
+ {
+  "NORAD_CAT_ID": 36585,
+  "OWNER": "US",
+  "LAUNCH_DATE": "2010-05-28"
+ },
+ {
+  "NORAD_CAT_ID": 37348,
+  "OWNER": "US",
+  "LAUNCH_DATE": "2011-04-15"
+ }
+]

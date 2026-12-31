@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ops map</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+<h1>Ops map</h1>
+<form id="filters">
+<label>Kind <select name="kind"><option value="">All</option><option>Aircraft</option><option>Vessel</option></select></label>
+<label>Status <select name="status"><option value="">All</option><option>Operational</option><option>Monitoring</option><option>Alert</option></select></label>
+</form>
+<label class="time">Time <output id="clock"></output>
+<input id="slider" type="range" min="0" max="360" step="5" value="360">
+</label>
+<div class="row">
+<button type="button" id="draw" aria-pressed="false">Draw area</button>
+<button type="button" id="clear">Clear areas</button>
+</div>
+<p id="status" role="status"></p>
+<form id="save" class="row">
+<input name="name" placeholder="View name" required autocomplete="off">
+<button type="submit">Save view</button>
+</form>
+<form id="routing" class="row">
+<input name="origin" value="JFK" aria-label="Origin" required autocomplete="off">
+<input name="destination" value="SFO" aria-label="Destination" required autocomplete="off">
+<button type="submit">Route &amp; isochrones</button>
+</form>
+<ul id="views"></ul>
+<ul id="assets"></ul>
+</aside>
+<div id="map"></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>

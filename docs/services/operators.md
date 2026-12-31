@@ -1,0 +1,3 @@
+# Operators organization summaries
+
+`/interventions/api/operators/organizations` lists organizations represented by intervention resources in the intervention store. `POST /operators/interventions/{interventionRid}/organizations-summary` and `/v2` and `/v3` aggregate that intervention's resource status per requested organization; the v3 organization and resource-type paths break counts down into projects. The export path returns CSV bytes from the same resources and accepts an optional `organizations` filter. Status updates through `/interventions/{rid}/resources/status` immediately affect all summaries. The exact response bodies for the legacy summary versions and export format remain inferred because no capture exists.

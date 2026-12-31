@@ -1,0 +1,62 @@
+import { expect, test } from "bun:test";
+import { kvGet, migrate } from "../db";
+await migrate();
+const {outboundAppsRegistry, default: oauth} = await import("../services/oauth2-clients");
+const call = async (method: string, path: string, input?: unknown, service = outboundAppsRegistry) => {
+ const url = new URL(`http://localhost${service.prefix}${path}`);
+ const response = await service.handle({req:new Request(url,{method}), url, path:url.pathname, method, body:async()=>input});
+ if (!response) throw Error(`unhandled ${path}`);
+ expect(response.ok).toBe(true);
+ return response.status === 204 ? null : response.json();
+};
+test("registry shares oauth clients, filters organizations and clears data", async () => {
+ const org = `ri.multipass.main.organization.${crypto.randomUUID()}`;
+ const app = (await call("POST", "/oauth2-apps", {organizationRid:org, metadata:{name:"Registry app"}, externalClientId:"external"})).oauth2OutboundApp;
+ const rid = app.rid;
+ expect(app.metadata.name).toBe("Registry app");
+ expect((await call("GET", `/clients/${rid}`, undefined, oauth)).name).toBe("Registry app");
+ await call("PUT", `/oauth2-apps/${rid}`, {metadata:{name:"Updated"}});
+ const bulk = await call("PUT", "/oauth2-apps/getBulk", {rids:[rid, "missing"]});
+ expect(bulk.oauth2OutboundApps[rid].metadata.name).toBe("Updated");
+ expect(Object.keys(bulk.oauth2OutboundApps)).toEqual([rid]);
+ expect((await call("GET", `/organizations/${org}/oauth2-apps`)).oauth2OutboundApps.map((v: {rid:string})=>v.rid)).toEqual([rid]);
+ expect((await call("GET", "/organizations/other/oauth2-apps")).oauth2OutboundApps).toEqual([]);
+ const session = await call("POST", `/clients/${rid}/sessions`, {}, oauth);
+ expect(session.sessionId).toBeTruthy();
+ await call("DELETE", `/oauth2-apps/${rid}/data`);
+ const sessions = await kvGet<Array<{sessionId:string}>>("oauth2-clients", "sessions");
+ expect(sessions?.some((item) => item.sessionId === session.sessionId)).toBe(false);
+ expect((await call("PUT", "/oauth2-apps/getBulk", {rids:[rid]})).oauth2OutboundApps[rid]).toBeTruthy();
+ await call("DELETE", `/oauth2-apps/${rid}`);
+ expect((await call("PUT", "/oauth2-apps/getBulk", {rids:[rid]})).oauth2OutboundApps).toEqual({});
+});
+
+test("registry literal routes persist apps through the router", async () => {
+	const { dispatch, loadServices } = await import("../router");
+	await loadServices();
+	const send = async (method: string, path: string, data?: unknown) => {
+		const url = new URL(path, "http://localhost");
+		const res = await dispatch(new Request(url, { method, body: data === undefined ? undefined : JSON.stringify(data) }), url, url.pathname);
+		expect(res?.ok).toBe(true);
+		return res?.status === 204 ? null : res?.json();
+	};
+	const org = `ri.multipass.main.organization.${crypto.randomUUID()}`;
+	const created = (await send("POST", "/ai-fde/api/v1/outbound-apps/registry/oauth2-apps", { organizationRid: org, metadata: { name: "Literal app", description: "first" } })).oauth2OutboundApp;
+	expect(created.organizationRid).toBe(org);
+	const listed = await send("GET", `/ai-fde/api/v1/outbound-apps/registry/organizations/${org}/oauth2-apps`);
+	expect(listed.oauth2OutboundApps.map((app: { rid: string }) => app.rid)).toEqual([created.rid]);
+	const updated = (await send("PUT", `/ai-fde/api/v1/outbound-apps/registry/oauth2-apps/${created.rid}`, { metadata: { name: "Literal renamed", description: "second" } })).oauth2OutboundApp;
+	expect(updated.metadata).toEqual({ name: "Literal renamed", description: "second" });
+	const bulk = await send("PUT", "/ai-fde/api/v1/outbound-apps/registry/oauth2-apps/getBulk", { rids: [created.rid, "missing"] });
+	expect(Object.keys(bulk.oauth2OutboundApps)).toEqual([created.rid]);
+	expect(bulk.oauth2OutboundApps[created.rid].metadata.name).toBe("Literal renamed");
+	const url = new URL(`/oauth2-clients/api/clients/${created.id}/sessions`, "http://localhost");
+	const session = await (await dispatch(new Request(url, { method: "POST", body: "{}" }), url, url.pathname))?.json();
+	expect(session.sessionId).toBeTruthy();
+	await send("DELETE", `/ai-fde/api/v1/outbound-apps/registry/oauth2-apps/${created.rid}/data`);
+	const sessions = (await kvGet<Array<{ sessionId: string }>>("oauth2-clients", "sessions")) ?? [];
+	expect(sessions.some((item) => item.sessionId === session.sessionId)).toBe(false);
+	await send("DELETE", `/ai-fde/api/v1/outbound-apps/registry/oauth2-apps/${created.rid}`);
+	expect((await send("GET", `/ai-fde/api/v1/outbound-apps/registry/organizations/${org}/oauth2-apps`)).oauth2OutboundApps).toEqual([]);
+	expect((await send("PUT", "/ai-fde/api/v1/outbound-apps/registry/oauth2-apps/getBulk", { rids: [created.rid] })).oauth2OutboundApps).toEqual({});
+});

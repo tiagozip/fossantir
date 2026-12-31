@@ -1,0 +1,17 @@
+{
+ "ac": [
+  {
+   "hex": "a1b2c3",
+   "flight": "DAL12  ",
+   "alt_baro": 35000,
+   "alt_geom": 35500,
+   "gs": 450,
+   "track": 270,
+   "lat": 40.6,
+   "lon": -73.8
+  }
+ ],
+ "msg": "No error",
+ "now": 1764400000000,
+ "total": 1
+}

@@ -1,0 +1,9 @@
+# RegisteredModelService
+
+Mounted under `/language-model-service/api/registered-model/{enrollmentRid}` for the local enrollment administrator. Enrollment configuration is stored and read using PostgreSQL kv. `register` accepts `modelConfiguration` and returns `registeredModel.rid`; `load` pages `{models, nextPageToken}` by RID, updates merge configuration fields, and delete removes the registration. The `foundry-ml-live/base-model-configuration` operation derives configuration from an existing local live deployment. Local deployments currently expose only the `master` branch for this lookup.
+
+The operation extractor explicitly binds `RegisteredModelService` to `languageModelServiceApi`; this prevents inferred bundle candidates from hiding these routes during scoring. The test includes all seven full route templates and checks unknown-enrollment rejection on each.
+
+No captured response exists. The registration and listing wrappers follow the client consumers. The remaining envelopes are inferred. Registration stores metadata; it does not provision an independent inference backend or add the model to the public inference catalog.
+
+The contract test dispatches all seven operations through the production router against the local enrollment and a real live deployment, including persisted config readback, configuration merge, paginated loading, and deletion. Traced calls show PostgreSQL work for stored operations and shared live-deployment state for base configuration derivation. All seven operations were reverified with the operation tracer on 2026-11-29. Invalid pagination, empty display names, unsupported branches and unknown enrollments are also rejected. The r17 verification additionally rejects blank, null and non-string display-name updates and confirms failed updates leave the registration unchanged. All seven operations still produce successful stateful traces.

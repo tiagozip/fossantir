@@ -1,0 +1,7 @@
+# Output metadata
+
+`OutputMetadataService` resolves to `/magritte-coordinator/api/output-metadata` in the local router. All seven operations use the existing `magritte_output_metadata` table and migration 105.
+
+Requests carry `metadataKey`. Single-source writes carry `metadata`; bulk writes carry `metadataByResourceIdentifier`. PUT replaces a source's object and POST patches its top-level fields. Reads at `/resource/{resourceIdentifier}` and `/bulk` return the latest source's value, wrapping it in `{sourceId, metadata: {metadata}}`; bulk reads accept `resourceIdentifiers`. DELETE removes every source's value for that resource and key. Other keys and resources are unaffected. Patching an older source makes it the latest again, but merges with that source's own prior metadata, not another source's value.
+
+`server/test/magritte-output-metadata.test.ts` and `server/test/output-metadata-operations.test.ts` exercise all seven operations, source precedence, replacement, patches, key isolation and deletion. The latter sends requests through the router and checks that bulk reads filter requested resources and isolate metadata keys, including empty requests. There are no captured response bodies for this service; these shapes are inferred from the bundles. The operation extractor maps this service to `magritteCoordinatorApi` for coverage regeneration. The r17 verification confirms all seven operations record PostgreSQL tracer activity and that malformed bulk source payloads return 400 without partially overwriting persisted rows.

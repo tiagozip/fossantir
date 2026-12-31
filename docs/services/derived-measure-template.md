@@ -1,0 +1,5 @@
+# Derived measure templates
+
+`DerivedMeasureTemplateService.parseFormula` at `/opus-server/api/derived-measure-template/parse-formula` uses the shared Codex DSL parser and type checker. It rejects malformed or non-numeric formulas with a Conjure invalid-argument response, extracts free measure variables, and resolves them against the persisted time-series catalog. Non-empty root object lists are rejected until object-scoped measure resolution is implemented. Both `/opus-server/api` (the Vertex client's endpoint) and `/ai-fde/api` expose the same handler. Resolved variables become `seriesChannelResolution` parameters with numeric or enum typing; unresolved variables are returned in `missingMeasures`.
+
+The response contract follows the Vertex formula interceptor in the client bundle: `{formula, missingMeasures, parameters: {type: "noRootObjects", noRootObjects: {parameters}}, returnType}`. There is no captured response body. `server/test/derived-measure-template.test.ts` verifies parsing, syntax rejection, missing measures, and resolution changing after a real catalog write. The tracer records PostgreSQL reads and computed output.

@@ -1,0 +1,1 @@
+(self.foundryObjectsMonitoringAppJsonpFunction=self.foundryObjectsMonitoringAppJsonpFunction||[]).push([["86613"],{775331:function(e,t,r){"use strict";r.d(t,{t:()=>n});var n={isDashboard:function(e){return"dashboard"===e.type},dashboard:function(e){return{dashboard:e,type:"dashboard"}},visit:function(e,t){return"dashboard"===e.type?t.dashboard(e.dashboard):t.unknown(e)}}}}]);

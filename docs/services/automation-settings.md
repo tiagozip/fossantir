@@ -1,0 +1,3 @@
+# Installation automation settings
+
+`AutomationSettingsService` uses `/marketplace/api/automation/settings/block-set-installations/{blockSetInstallationRid}`. GET reads a PostgreSQL kv record (`installation-automation-settings`), with a disabled default; PUT persists the submitted `settings` object and returns `{settings}`. The older `/automation/api/settings/...` path shares that record. The bundle calls `marketplaceApi`, not `/automation/api`. `server/test/marketplace-install-automation.test.ts` checks write/read, isolation and invalid input. The response shape is inferred; no capture exists.

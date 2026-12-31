@@ -1,0 +1,5 @@
+# deployment dashboards
+
+`DashboardService` is served at `/foundry-container-service/api/deployments/{deploymentRid}/dashboards`. The list operation returns a `dashboards` map keyed by dashboard RID. Registering a RID stores the request's `definition`, subsequent registration replaces that definition, and get and unregister read or delete the same PostgreSQL row. All operations require an existing deployment and use its container access policy.
+
+The client contract comes from `408ac0f7…`: its deployment copy flow iterates `getDashboards(...).dashboards` and calls `registerDashboard` with `{definition}`. The operation extractor pins `DashboardService` to `foundryContainerServiceApi`. No captured response exists, so the single-dashboard response is inferred as the stored definition. Tests prove registration, replacement, PostgreSQL readback, listing, deletion, invalid-payload rejection and cross-deployment isolation for the same dashboard RID through router dispatch, with all four operations traced live and verified. The tests also list multiple definitions on one deployment and verify that unregistering an already removed dashboard returns not found.

@@ -1,0 +1,5 @@
+# Stream catalog
+
+The stream catalog uses the shared PostgreSQL-backed stream view and log store. Stream creation, branch and view creation, deletion, bulk latest lookup, view lookup, logical mapping and storage/read bundles use the same views as the proxy. Settings, active state, provenance and archive schedules are persisted across reloads. Storage maps each configured partition to the local queue topic; archive requests currently store a schedule rather than triggering an immediate archive. Request and response shapes are inferred from the client and local implementation.
+
+`POST /catalog/streams2` with `parentRid` and `name` is what the create stream page calls. The answer carries `view.branch`, which the page puts in the address it opens next. `schema.fieldSchemaList` becomes the dataset schema on create and on reset, and `isRaw` is stored per view and read back by the settings and reset pages over GraphQL, together with `types`, `latencyTrackingSamplingRate` and `numberOfPartitions`. A folder the user cannot write to answers `StreamCatalog:CannotCreateStream2`. The schema's `primaryKey` is not stored, because dataset schemas have no key field yet.

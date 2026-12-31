@@ -1,0 +1,173 @@
+html.bp6-dark body.bp6-dark .gx-geo-search {
+	padding: 0 12px 16px;
+	overflow-y: auto;
+	font-size: 13px;
+	color: #abb3be;
+	background: #30343b;
+	flex: 1;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-head {
+	display: flex;
+	align-items: center;
+	margin: 0 -12px 12px;
+	padding: 0 8px;
+	height: 38px;
+	color: #f6f7f9;
+	background: #1d2126;
+	border-bottom: 1px solid #111418;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-modes.gx-geo-search-areas {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 2px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-areas .bp6-button {
+	flex: none;
+	padding: 5px 8px;
+	font-size: 14px;
+}
+
+@media (max-width: 360px) {
+	html.bp6-dark body.bp6-dark .gx-geo-search-modes.gx-geo-search-areas {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 4px;
+	}
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-count {
+	margin: 8px 0 6px;
+	padding-top: 8px;
+	border-top: 1px solid #262a30;
+	color: #f6f7f9;
+	text-align: center;
+	font-size: 14px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-head > button:last-child {
+	margin-left: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-subhead {
+	padding: 3px 0;
+	border: 0;
+	color: #f6f7f9;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search .bp6-html-select select:not(:hover, :focus, :disabled) {
+	background: #393e47;
+	color: #f6f7f9;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search > label {
+	display: block;
+	margin: 12px 0 6px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-modes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-modes:not(.gx-geo-search-areas) .bp6-button {
+	min-height: 28px;
+	height: 28px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-modes .bp6-button:not(:hover, :active, :disabled) {
+	background: #393e46;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-modes .bp6-button[aria-pressed="true"]:not(:hover, :active, :disabled) {
+	background: #1d2126;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-areas .bp6-button:not(:hover, :active, :disabled) {
+	color: #f6f7f9;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-areas .bp6-button:not(:hover, :active, :disabled) .bp6-icon {
+	color: #acb3be;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-dates {
+	display: grid;
+	gap: 4px;
+	margin: 8px 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 18px;
+}
+
+html.bp6-dark body.bp6-dark .gx-geo-search-actions .bp6-button {
+	min-height: 28px;
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-geo-search :is(.bp6-input, .bp6-html-select select) {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-geo-search :is(.bp6-input, .bp6-html-select select):focus {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-geo-search-modes .bp6-button[aria-pressed="true"]:not(:disabled) {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-geo-search-modes .bp6-button[aria-pressed="true"]:not(:disabled) :is(.bp6-icon, .gx-icon) {
+		color: HighlightText;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-tree-row.gx-current::before,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-fp-track span {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-fp-track {
+		border: 1px solid ButtonBorder;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-legend .gx-legend-swatch,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp-diamond {
+		forced-color-adjust: none;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-fp .bp6-button.gx-fp-row.gx-dim,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp .bp6-button.gx-bp-chip {
+		opacity: 1;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-fp .bp6-button.gx-fp-row.gx-on,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp .bp6-button.gx-bp-filter.gx-on,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp .bp6-button.gx-bp-stage.gx-on,
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp .bp6-button.gx-bp-chip.gx-on {
+		border: 2px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-bp .bp6-button.gx-bp-card.gx-on {
+		border-left: 3px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-gaia :is(.gx-fp .bp6-button.gx-fp-row.gx-on, .gx-bp .bp6-button.gx-bp-filter.gx-on, .gx-bp .bp6-button.gx-bp-stage.gx-on, .gx-bp .bp6-button.gx-bp-chip.gx-on, .gx-bp .bp6-button.gx-bp-card.gx-on):focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}

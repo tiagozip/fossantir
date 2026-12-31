@@ -1,0 +1,3 @@
+# source telemetry
+
+`GET /source/telemetry/{sourceId}/details` is available under both `/magritte-coordinator/api` (the source logs client) and `/ai-fde/api`. It verifies the source in the Magritte registry and reads its newest telemetry session from the shared `telemetry_sessions` table, returning `{details: {containerRid, sessionId}}`. If no session is registered, it finds the newest visible service log for that source with a session ID. A source without a session returns `{details: {}}`; an unknown source returns `Magritte:SourceNotFound`. The source itself is the local container ID. The local log and metrics stores are separate, and session-based log retrieval is not yet implemented.

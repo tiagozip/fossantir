@@ -1,0 +1,7 @@
+# terminal
+
+`TerminalService.executeTerminalCommand` uses `/foundry-container-service/api/deployments/{deploymentRid}/terminal/execute-command`. The client sends `{command, directory?}` and reads `{stdout, stderr, exitCode}`.
+
+The handler reuses the persisted deployments, containers and repository files in `code-workspaces.ts`. It snapshots the deployment branch into a temporary workspace, runs the command in a bubblewrap namespace with no network or host data mounts, captures both output streams and exit status, and removes temporary files. `/home/user/repo` directory arguments map into the workspace. Parent traversal is rejected. Commands have a ten-second deadline. Bubblewrap is required; unsupported hosts receive 503 instead of executing on the host.
+
+Each call currently uses a fresh repository snapshot. Files written by terminal commands do not persist between calls or commit back to the repository. No tenant tools such as Maestro are installed automatically. `server/test/terminal.test.ts` uses router dispatch at the container service base and verifies command execution, failures, arithmetic computed from command input, directory handling, absence of host account/network files, isolation and missing deployments. The test also deploys a non-default repository branch and verifies the sandbox reads that branch's file, not the default branch's copy. Its trace records `exec`, memory and compute.

@@ -1,0 +1,3 @@
+# Object-set bounding boxes
+
+`BoundingBoxService` targets `POST /opus-server/api/bbox/compute`. It evaluates the supplied object-set definition, reads selected geometry properties, and returns GeoJSON MultiPoint with the southwest and northeast corners. The optional object type RID filters the evaluated objects before their geometry is considered; no matching geometry returns an empty MultiPoint. The local implementation computes exact coordinate extrema. Router and service tests compare the returned corners with evaluated object-set geometry, and the r16 and r17 traces show Postgres state and input-dependent computation. The r17 router regression also verifies that selecting a missing geometry property returns no coordinates.

@@ -1,0 +1,11 @@
+# SourceStoreV2
+
+The Magritte source registry stores configuration and runtime platform changes. Bulk reads return maps keyed by source ID; agent and certificate/vault reverse lookups return matching source IDs. Vault and certificate lookups index references in stored source configuration, not certificate material from a remote vault.
+
+All four formerly unresolved V2 operations (`GET /source/{sourceId}/config`, `GET /source/{sourceId}/runtimePlatform`, `PUT /sources/{sourceId}`, `PUT /sources/oauth2-metadata/bulk`) are served under `/magritte-coordinator/api/source-store/v2`. The operation extractor explicitly maps `SourceStoreV2` to `magritteCoordinatorApi`. A config patch updates PostgreSQL and changes subsequent OAuth metadata lookups; the runtime read reflects the earlier platform patch.
+
+A patch changes the source in place. Subsequent config and runtime reads return 404 once the source is deleted; a bulk OAuth metadata lookup omits unknown source IDs. The requested existing IDs with no metadata return `null`. `PUT /sources/by-server-certificate-bundles` and `POST /sources/by-vault-entries` return an array of source IDs per requested reference, including an empty array for unmatched references. `POST /sources/vault-entries/bulk` returns vault-entry maps for existing requested sources, omitting missing sources. The request and response shapes are inferred from the client and local store; no captured success bodies are available.
+
+`server/test/source-store-v2.test.ts` calls the router and checks multiple sources, unmatched references, runtime platform transitions (`changeCloudToAgentRuntimePlatform`, `changeAgentToCloudRuntimePlatform`), and changes after vault patches and source deletion. All four requested V2 operations succeed under tracing: the patch writes PostgreSQL, config/runtime reads use the shared mutable source registry, and OAuth metadata bulk reads reflect config changes rather than returning a fixed map. `server/test/source-store-ops-083.test.ts` separately verifies legacy source operations through the router. The checked-in operation inventory is stale and needs regeneration against the existing extractor bindings.
+
+The bulk OAuth metadata read omits sources the caller does not own, matching the config and vault entry reads.

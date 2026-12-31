@@ -1,0 +1,65 @@
+import { beforeAll, expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { resources } from "../lib/store";
+import { dispatch, loadServices } from "../router";
+
+beforeAll(loadServices);
+
+const call = async (method: string, path: string, input?: unknown) => {
+ const url = new URL(`http://localhost/data-health/api${path}`);
+ const req = new Request(url, { method, headers: { "content-type": "application/json" }, body: input === undefined ? undefined : JSON.stringify(input) });
+ const response = await dispatch(req, url, url.pathname);
+ expect(response?.status).toBe(200);
+ return response?.json();
+};
+
+test("legacy monitoring views aggregate persisted checks and associated groups through router", async () => {
+ const datasetRid = `ri.foundry.main.dataset.${crypto.randomUUID()}`;
+ const now = new Date().toISOString();
+ resources.push({ rid: datasetRid, name: "monitoring-router-test", type: "dataset", parent: "ri.compass.main.folder.root", createdBy: "test", createdAt: now, updatedAt: now });
+ const checkRid = await call("POST", "/checks/v2", { checkName: "freshness", participants: [{ datasetRid, branchId: "master", columnNames: [] }] });
+ const group = await call("POST", "/checkgroups", { checkGroupName: "Freshness checks", checkRids: [checkRid] });
+ const view = await call("POST", "/monitoring/views", { monitoringViewName: "Pipeline health", description: "Checks for the pipeline", checkRids: [] });
+ const viewRid = view.monitoringViewRid;
+ const groupAggregate = await call("POST", `/monitoring/check-groups/${group.rid}/aggregate`, {});
+ expect(groupAggregate.counts).toEqual({ FAILED: 1 });
+ expect(groupAggregate.reports.map((report: { check: { checkRid: string } }) => report.check.checkRid)).toEqual([checkRid]);
+ expect((await call("POST", `/monitoring/check-groups/${group.rid}/aggregate`, { filter: { statuses: ["PASSED"] } })).counts).toEqual({});
+ const overview = await call("GET", `/monitoring/check-groups/${group.rid}/overview`);
+ expect(overview.checkGroupRid).toBe(group.rid);
+ expect(overview.monitoringOverview.counts).toEqual(groupAggregate.counts);
+ expect((await call("POST", `/monitoring/views/${viewRid}/aggregate`, {})).reports).toEqual([]);
+ await call("POST", `/monitoring/views/${viewRid}/check-groups/associate/${group.rid}`);
+ const stored = await kvGet<{ groups: Array<{ rid: string; monitoringViewRid: string | null }>; views: Array<{ rid: string; name: string }> }>("data-health", "state");
+ expect(stored?.groups.find((item) => item.rid === group.rid)?.monitoringViewRid).toBe(viewRid);
+ expect(stored?.views.find((item) => item.rid === viewRid)?.name).toBe("Pipeline health");
+ const bulk = await call("PUT", "/monitoring/views/bulk", [viewRid, "missing"]);
+ expect(Object.keys(bulk.monitoringViews)).toEqual([viewRid]);
+ expect(bulk.monitoringViews[viewRid].description).toBe("Checks for the pipeline");
+ expect(bulk.monitoringViews[viewRid].checkGroupRids).toEqual([group.rid]);
+ expect((await call("PUT", "/monitoring/views/bulk", [])).monitoringViews).toEqual({});
+ expect((await call("POST", `/monitoring/views/${viewRid}/aggregate`, {})).counts).toEqual({ FAILED: 1 });
+ expect((await call("POST", `/monitoring/views/${viewRid}/aggregate`, { checkNames: ["rowCount"] })).reports).toEqual([]);
+ await call("POST", `/monitoring/views/${viewRid}/check-groups/dissociate/${group.rid}`);
+ expect((await kvGet<typeof stored>("data-health", "state"))?.groups.find((item) => item.rid === group.rid)?.monitoringViewRid).toBeNull();
+ expect((await call("POST", `/monitoring/views/${viewRid}/aggregate`, {})).reports).toEqual([]);
+ expect((await call("PUT", "/monitoring/views/bulk", [viewRid])).monitoringViews[viewRid].checkGroupRids).toEqual([]);
+ expect((await call("GET", `/monitoring/check-groups/${group.rid}/overview`)).monitoringOverview.counts).toEqual({ FAILED: 1 });
+ const notifying = await call("POST", "/monitoring/views", { name: "Notifying", checks: [], enableExternalNotificationsForLegacyHealthChecks: true });
+ expect((await call("GET", `/monitoring/views/${notifying.monitoringViewRid}`)).monitoringView.enableExternalNotificationsForLegacyHealthChecks).toBe(true);
+ expect((await call("PUT", "/monitoring/views/bulk", [notifying.monitoringViewRid])).monitoringViews[notifying.monitoringViewRid].enableExternalNotificationsForLegacyHealthChecks).toBe(true);
+ await call("POST", `/monitoring/v2/views/${notifying.monitoringViewRid}`, { enableExternalNotificationsForLegacyHealthChecks: false });
+ expect((await call("GET", `/monitoring/views/${notifying.monitoringViewRid}`)).monitoringView.enableExternalNotificationsForLegacyHealthChecks).toBe(false);
+ const direct = await call("POST", "/monitoring/views", { name: "Direct and grouped", checks: [checkRid], description: "Deduplicated checks" });
+ await call("POST", `/monitoring/views/${direct.monitoringViewRid}/check-groups/associate/${group.rid}`);
+ const directAggregate = await call("POST", `/monitoring/views/${direct.monitoringViewRid}/aggregate`, {});
+ expect(directAggregate.counts).toEqual({ FAILED: 1 });
+ expect(directAggregate.reports).toHaveLength(1);
+ await call("POST", `/monitoring/views/${viewRid}/check-groups/associate/${group.rid}`);
+ await call("POST", `/monitoring/views/${direct.monitoringViewRid}/check-groups/dissociate/${group.rid}`);
+ const reassigned = await call("PUT", "/monitoring/views/bulk", [viewRid, direct.monitoringViewRid]);
+ expect(reassigned.monitoringViews[viewRid].checkGroupRids).toEqual([group.rid]);
+ expect(reassigned.monitoringViews[direct.monitoringViewRid].checkGroupRids).toEqual([]);
+ expect(reassigned.monitoringViews[direct.monitoringViewRid].checkRids).toEqual([checkRid]);
+ expect((await call("POST", `/monitoring/views/${direct.monitoringViewRid}/aggregate`, {})).counts).toEqual({ FAILED: 1 });
+});

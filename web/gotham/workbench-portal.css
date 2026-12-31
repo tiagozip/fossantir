@@ -1,0 +1,15 @@
+@media (forced-colors: active) {
+	.gx-wb-portal .bp6-popover {
+		border: 1px solid CanvasText;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.bp6-dark body.bp6-dark .gx-wb :is(.gx-wb-card, .gx-wb-dot) {
+		transition: none;
+	}
+}
+
+.gx-wb-portal .bp6-tooltip {
+	pointer-events: none;
+}

@@ -1,0 +1,49 @@
+html.bp6-dark .gx-br-result-menu .bp6-menu {
+	width: 159px;
+	min-width: 0;
+	padding: 3px 4px;
+	background: #383c47;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu:focus {
+	outline: none;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu-item {
+	box-sizing: border-box;
+	height: 22px;
+	min-height: 22px;
+	align-items: center;
+	padding: 1px 5px;
+	gap: 3px;
+	font-size: 10px;
+	color: #b8bec7;
+	line-height: 20px;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu-item:not(.gx-br-result-link) {
+	height: 20px;
+	min-height: 20px;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu-divider {
+	border-top-color: #4a4e59;
+	margin: 3px 5px 2px;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu-item > .bp6-menu-item-icon {
+	width: 12px;
+	flex: 0 0 12px;
+	margin-right: 0;
+}
+
+html.bp6-dark .gx-br-result-menu .bp6-menu-item-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
+html.bp6-dark .gx-br-result-menu .gx-br-result-link .bp6-menu-item-label {
+	display: flex;
+	align-items: center;
+	margin-right: 10px;
+}

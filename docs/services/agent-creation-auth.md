@@ -1,0 +1,5 @@
+# Agent creation authorization toggle
+
+`AgentCreationAuthToggleService` lives at `/ai-fde/api/agent-creation-auth`, with its state in PostgreSQL `kv` (`agent-creation-auth/organizations`). The client sends an organization RID as a JSON string to `POST /auth-against-coordinator-rid` or `POST /auth-against-organization-rid`. The first enables legacy coordinator authorization for that organization, the second disables it. Both require an administrator and an existing organization. `GET /auth-status/{organizationRid}` returns `{isChangingAuthAllowed, isCurrentlyUsingOldAuth}` from the current user role and stored choice. This response shape follows the control panel reader in the bundle; there is no captured response body. `server/test/agent-creation-auth.test.ts` checks both transitions and access control.
+
+The control panel's connections page builds this client against the `magritteCoordinatorApi` base, so the same handler and state are also served at `/magritte-coordinator/api/agent-creation-auth`.

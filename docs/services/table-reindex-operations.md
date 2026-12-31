@@ -1,0 +1,3 @@
+# Table reindex operations
+
+`/phonograph2/api/reindexJob` reads indexed table state from object type definitions and committed dataset transactions. Running, managing and aborting a reindex job update durable records in the `phonograph2` kv namespace; bulk lookups return only requested known tables. Job responses are locally inferred because no captured body exists. `POST /reindexJob/tables/{tableRid}/manage` persists `enableSchedule` as `reindexJobsAreTriggeredAutomatically`, not its inverse. The caller toggles this value by passing its negation. `server/test/table-operations.test.ts` calls the complete manage path with both values and checks the subsequent GET and PostgreSQL record; the successful trace reports `pg`.

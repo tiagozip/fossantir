@@ -1,0 +1,77 @@
+import { expect, test } from "bun:test";
+import { kvSet, pg } from "../db";
+import { readEnrollments } from "../lib/enrollment-store";
+import { enrollmentRid } from "../lib/workspace-settings-store";
+import { dispatch, loadServices } from "../router";
+
+await loadServices();
+const call = async (method: string, path: string, body?: unknown, headers?: Record<string, string>) => {
+ const url = new URL(`http://localhost/artifacts/api${path}`);
+ const response = await dispatch(new Request(url, { method, headers, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) }), url, url.pathname);
+ if (!response) throw new Error(`Unhandled ${method} ${path}`);
+ return response;
+};
+
+test("clone retains package content and recall status, and get-or-create reuses its clone", async () => {
+ const { artifactsRepositoryRid: rid } = await (await call("PUT", "/repositories", { name: `ops009-${crypto.randomUUID()}`, parentCompassRid: "ri.compass.main.folder.home" })).json();
+ const artifact = "noarch/ops009-1.0-0.tar.bz2";
+ const token = (await (await call("GET", `/repositories/${rid}/conda/token`)).json()).token;
+ const content = `/repositories/${rid}/contents/release/conda/${artifact}`;
+ expect((await call("PUT", content, "small-package", { "x-artifacts-token": token })).status).toBe(200);
+ const bulk = () => call("POST", "/repositories/bulkIsArtifactRecalledFromAllRepositories", { condaLocators: [artifact, "missing"], repositoryRids: [rid] }).then(r => r.json());
+ const single = () => call("POST", `/repositories/isArtifactRecalledFromAllRepositories/${encodeURIComponent(artifact)}`, { repositoryRids: [rid] }).then(r => r.json());
+ expect((await bulk()).packageRecallStatus[artifact].type).toBe("notRecalled");
+ expect(await single()).toBe(false);
+ expect((await call("POST", `/repositories/${rid}/contents/release/recall/conda/recall`, { packages: [artifact], reason: "bad" })).status).toBe(200);
+ expect((await bulk()).packageRecallStatus[artifact].type).toBe("recalled");
+ expect((await bulk()).packageRecallStatus.missing.type).toBe("notRecalled");
+ const byName = await call("POST", "/repositories/bulkIsArtifactRecalledFromAllRepositories", { condaLocators: ["ops009"], repositoryRids: [rid] });
+ expect(await byName.json()).toEqual({ packageRecallStatus: { ops009: { type: "recalled" } } });
+ expect(await single()).toBe(true);
+ expect((await call("POST", "/repositories/bulkIsArtifactRecalledFromAllRepositories", { condaLocators: [artifact], repositoryRids: [12] })).status).toBe(400);
+ const { artifactsRepositoryRid: secondRid } = await (await call("PUT", "/repositories", { name: `recall-copy-${crypto.randomUUID()}`, parentCompassRid: "ri.compass.main.folder.home" })).json();
+ const secondToken = (await (await call("GET", `/repositories/${secondRid}/conda/token`)).json()).token;
+ expect((await call("PUT", `/repositories/${secondRid}/contents/release/conda/${artifact}`, "second-copy", { "x-artifacts-token": secondToken })).status).toBe(200);
+ const both = () => call("POST", "/repositories/bulkIsArtifactRecalledFromAllRepositories", { condaLocators: [artifact], repositoryRids: [rid, secondRid] }).then(r => r.json());
+ expect((await both()).packageRecallStatus[artifact].type).toBe("notRecalled");
+ expect((await call("POST", `/repositories/${secondRid}/contents/release/recall/conda/recall`, { packages: [artifact], reason: "also recalled" })).status).toBe(200);
+ expect((await both()).packageRecallStatus[artifact].type).toBe("recalled");
+ expect((await call("DELETE", `/repositories/${secondRid}`)).status).toBe(200);
+ await pg`update artifacts_objects set recalled_at = null, recalled_reason = null where repository_rid = ${rid} and path = ${artifact}`;
+ expect((await bulk()).packageRecallStatus[artifact].type).toBe("notRecalled");
+ expect((await call("POST", "/repositories/bulkIsArtifactRecalledFromAllRepositories", { condaLocators: [artifact], repositoryRids: [] })).status).toBe(200);
+ expect((await call("POST", `/repositories/${rid}/contents/release/recall/conda/recall`, { packages: [artifact], reason: "bad" })).status).toBe(200);
+ const cloned = await (await call("POST", `/repositories/${rid}/clone`)).json();
+ expect(cloned.rid).not.toBe(rid);
+ expect(cloned.backingRepositoryRids).toEqual([rid]);
+ const again = await (await call("POST", `/repositories/${rid}/getOrCreateClone`)).json();
+ expect(again.rid).toBe(cloned.rid);
+ const stored = await pg`select content, recalled_reason from artifacts_objects where repository_rid = ${cloned.rid} and path = ${artifact}`;
+ expect(Buffer.from(stored[0].content).toString()).toBe("small-package");
+ expect(stored[0].recalled_reason).toBe("bad");
+ const remote = await (await call("GET", "/repositories/remote")).json();
+ expect(remote.repositories.some((repo: {rid: string}) => repo.rid === cloned.rid)).toBe(true);
+ const restricted = await call("POST", "/repositories/getRestrictedRepositoriesAndProxiesForEnrollment", { enrollmentRid, repositoryRids: [rid, rid, "missing"] });
+ expect(restricted.status).toBe(200);
+ expect(await restricted.json()).toEqual({ repositories: [{ rid, type: "LOCAL", backingRepositoryRids: [] }], proxies: [] });
+ const emptyScope = await call("POST", "/repositories/getRestrictedRepositoriesAndProxiesForEnrollment", { enrollmentRid, repositoryRids: [] });
+ expect(await emptyScope.json()).toEqual({ repositories: [], proxies: [] });
+ const cloneScope = await call("POST", "/repositories/getRestrictedRepositoriesAndProxiesForEnrollment", { enrollmentRid, repositoryRids: [cloned.rid] });
+ expect(cloneScope.status).toBe(200);
+ expect(await cloneScope.json()).toEqual({ repositories: [{ rid: cloned.rid, type: "LOCAL", backingRepositoryRids: [rid] }], proxies: [] });
+ const enrollments = await readEnrollments();
+ const isolated = `ri.control-panel.main.enrollment.${crypto.randomUUID()}`;
+ await kvSet("control-panel", "enrollment-management", { enrollments: { ...enrollments.enrollments, [isolated]: { ...enrollments.enrollments[enrollmentRid], rid: isolated, enrollmentRid: isolated, organizations: [] } } });
+ expect(await (await call("POST", "/repositories/getRestrictedRepositoriesAndProxiesForEnrollment", { enrollmentRid: isolated, repositoryRids: [rid] })).json()).toEqual({ repositories: [], proxies: [] });
+ expect((await call("POST", "/repositories/getRestrictedRepositoriesAndProxiesForEnrollment", { enrollmentRid: "missing", repositoryRids: [rid] })).status).toBe(404);
+ await kvSet("control-panel", "enrollment-management", enrollments);
+ expect((await call("DELETE", `/repositories/${cloned.rid}`)).status).toBe(200);
+ expect((await call("DELETE", `/repositories/${rid}`)).status).toBe(200);
+});
+
+test("container registry domain uses configured deployment state", async () => {
+ await kvSet("artifacts", "container-registry", "registry.ops009.local");
+ const response = await call("GET", "/admin/container-registry");
+ expect(response.status).toBe(200);
+ expect(await response.json()).toBe("registry.ops009.local");
+});

@@ -1,0 +1,9 @@
+# monitor events
+
+`server/services/monitor-events.ts` serves all fifteen assigned MonitorEvents operations under `/ai-fde/api/registry/v0`, and delegates from `/object-sentinel/api` for the real object-monitoring client. It uses the existing object-sentinel monitor/event PostgreSQL KV stores, not a separate event log. No captured response body exists.
+
+The bundles specify GET event history (branchRid, excludedFields, pageToken), GET global/metadata history (branchRid, pageToken, pageSize), PUT combined/global history (start/continue unions), bulk events, latest per object, latest of type, event summaries, seen-event updates, time-series job updates and event-set resets. Local request fields include monitorRid/monitorRids, eventIds, eventType, objectRids and pageSize. Responses retain events/values/nextPageToken, with latestEventPerObject and summaries for computed views. Exact union continuation semantics remain inferred: pageToken is an offset, not an opaque remote cursor.
+
+Latest-per-object selects by event timestamp, including objects whose latest event differs from the monitor's latest event. Metadata history includes create/publish/metadata events. Global history excludes user-scoped events. Seen-event writes are idempotent per current user and selected event ids. Time-series job updates upsert events by id with monitor identity/version controlled by the server. Event-set identifiers persist per monitor, branch and user; reset invalidates that identifier without erasing event history.
+
+`server/test/monitor-events.test.ts` creates a monitor through the existing service, writes three job events, verifies PostgreSQL readback, checks all fifteen routes, filters branches/types/objects, follows pagination, checks distinct latest-per-object results, marks one event seen twice and resets a view. Tracer output shows shared object-sentinel memory on all operations and PostgreSQL writes on update/reset/seen paths.

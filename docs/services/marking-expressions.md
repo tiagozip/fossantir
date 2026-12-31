@@ -1,0 +1,5 @@
+# Marking expressions
+
+`/multipass/api/authz/marking-expression` now evaluates the bundle's expression shape `{disjunctiveClauses: string[][]}`. The service resolves expressions from stored mandatory markings and from resource markings, flattens clauses to marking ids, compares implication, computes union and subtracts clauses using implication semantics. An empty outer list imposes no requirements; an empty inner clause has no satisfying marking and is preserved by normalization.
+
+The implementation reads the existing `multipass-markings` kv state once per request and evaluates resource markings rather than using canned shapes. Disjunctive categories collapse same-category marking ids into one any-of clause, while other markings remain required singletons, even when an ID equals a category ID. Retired markings no longer contribute a requirement. `server/test/marking-expressions.test.ts` dispatches all seven operations through the Multipass router; traces show Postgres reads for the three lookups and input-dependent results for the four algebra operations.

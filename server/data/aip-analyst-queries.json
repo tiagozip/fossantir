@@ -1,0 +1,3 @@
+{
+	"b521700bc8ebb40b19b428154b2fe5745ac23b942a620225e5a4dfaf8801906b:SearchAnalysesQuery": "query SearchAnalysesQuery($pageToken: String, $text: String, $creatorUserIds: [String!], $pageSize: Int!, $urlVariables: [ResourceUrlVariableInput!]) {\n  searchResourcesV2(\n    filter: {servicesAndTypes: [{service: \"aip-analyst\", type: \"analysis\", urlVariables: $urlVariables}], text: $text, createdByUserIds: $creatorUserIds, trashedStatus: [NOT_TRASHED]}\n    sort: {direction: DESCENDING, field: LAST_MODIFIED}\n    pageSize: $pageSize\n    pageToken: $pageToken\n  ) {\n    results {\n      resource {\n        ...AnalysisBrowserResourceFragment\n        _id\n      }\n    }\n    nextPageToken\n  }\n}"
+}

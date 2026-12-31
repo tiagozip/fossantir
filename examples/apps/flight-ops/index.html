@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight ops</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Flight ops</h1>
+<form id="filters">
+<label>Origin <input name="origin" maxlength="3" autocomplete="off"></label>
+<label>Minimum delay in minutes <input name="minDelay" type="number" inputmode="numeric" min="0"></label>
+<button type="submit">Apply filters</button>
+</form>
+<p id="status" role="status"></p>
+<table>
+<thead><tr><th>Flight</th><th>Origin</th><th>Destination</th><th>Date</th><th>Delay</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>

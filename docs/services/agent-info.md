@@ -1,0 +1,5 @@
+# AgentInfoService
+
+The twelve lifecycle and proxy operations run under `/magritte-coordinator/api` and use the shared Magritte agent registry. Registration returns the new agent RID. Agent updates, public keys and version reports persist to the same registry; migration creates or updates the linked Compass resource. The migration status read is keyed by agent RID. Proxy enablement and remote configuration reflect connected, enabled agents.
+
+The bundle sends `{explanation}` to disable an agent and reads `disabledAt`, `disabledByUserId` and `explanation` from the agent's optional `disabled` object. Enabling clears that object. No captured response is available for the registration or proxy configuration shapes. `server/test/magritte-agents.test.ts` checks the lifecycle through the router, including persisted disable metadata and proxy visibility before and after enabling. The targeted probe and traced contract run verified all twelve operations on `magritteCoordinatorApi`: the lifecycle writes trace PostgreSQL, while the migration and proxy reads trace shared registry or tunnel state.

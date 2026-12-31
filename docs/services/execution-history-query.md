@@ -1,0 +1,17 @@
+# ExecutionHistoryQueryService
+
+All 24 operations are served under `/foundry-telemetry-service/api/execution-history-query/logs`.
+
+Service, trace and request reads reuse the PostgreSQL-backed log receiver (`POST /log-receiver/api/logs`). Entries carry `logType` (`service`, `trace`, `request`), `traceId`, `traceOwningRid`, `producingRid`, optional `owningRid`, `spanId`, and `time`. Unclassified receiver entries are service logs. The receiver retains at most 1000 entries; history queries additionally exclude entries older than 30 days. Administrators see all entries; other users see only entries they submitted.
+
+- `/service`, `/service/for-owning-rid`, `/service/for-owning-rid/v2`, `/trace`, `/safe-request`, `/safe-request/v2`, `/unsafe-request`, `/unsafe-request/v2` return `{logs, nextPageToken, noLogsReasons}`.
+- `/service/v2`, `/service/v3`, `/service/v4`, `/trace/v2`, `/trace/v3`, `/trace/overviews/v3` return newline-delimited JSON as `application/octet-stream`: a metadata line, followed by logs. This framing is taken directly from the bundled reader. Trace overviews currently carry full span fields.
+- Reads filter identifiers, inclusive/exclusive times, span IDs and Conjure level/status/caller/createdByRequester/service filters; and/or/not compose filters. Content searches use substring matching. Unsupported filters, invalid pagination, malformed time bounds and reversed time ranges return 400, including when submitting a persisted search. `pageSizeLimit` defaults to 100, caps at 1000; tokens are offsets.
+- Safe request reads remove `unsafe`, `requestBody` and `responseBody` fields.
+- `/retention/request/load`, `/retention/execution/load`, `/retention/metric/load` compute actual minimum/maximum timestamps for the requested resource and category. Execution returns separate service/trace metadata. Empty histories expose the configured 30-day window.
+- `/metrics/expression` reuses the telemetry metric expression engine, scoped by `producingRid` (or `owningRid`), accepting a direct query request or nested `request`.
+- `/service/global-search/submit` and `/service/scoped-search/submit` execute a filtered search synchronously, persist its snapshot in the existing PostgreSQL KV store, and return `{queryId}`. `/status` returns `{status, resultCount}`; `/read` pages the stored results; `/cancel` persists `CANCELED` and removes the results. Searches are private to their submitting user. `/can-search` checks administrator status or availability of caller-owned service logs.
+
+The bundled call signatures and read consumers establish identifier fields, retention keys and stream framing. Search result/status envelopes are local inferred semantics: no captured execution-history bodies exist. No production execution engine currently emits these structured entries automatically; callers can ingest locally through the existing receiver.
+
+`server/test/execution-history-query.test.ts` ingests logs through the router, checks persisted state, and calls every operation through dispatch. It verifies matching and empty results, time boundaries, composite filters, safe redaction, stream parsing, retention, metrics, search ownership, and cancellation. A search read also verifies that logs ingested after submission do not change the stored snapshot. All 24 service operations, including the 21 execution-history operations assigned in the endpoint sweep, were reverified together with successful tracer records showing log-receiver/search memory, computation, or PostgreSQL activity.

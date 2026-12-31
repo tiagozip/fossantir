@@ -1,0 +1,5 @@
+# AIP analyst group skills
+
+POST `/aip-analyst/api/group-skills/{enrollmentRid}/groups/list`, `groups/metadata`, and `skills/groups` now query the existing `aip_analyst_group_skills` table. Assignment writes remain at `groups/skills/set`. Queries are enrollment-scoped, include the existing default assignment when appropriate, and do not create parallel storage.
+
+List accepts `pageSize` and `pageToken` and returns `values` of `{groupId}` with a next token. Metadata accepts `groupIds` and returns `groupMetadata` keyed by group id with computed `skillCount`. Reverse lookup accepts `skillRids` and returns `groupsForSkills` keyed by skill rid. These detailed response fields are locally inferred; no matching captures exist. The test writes two groups, checks pagination, metadata, reverse membership, and enrollment isolation; all three query traces show postgres work. Metadata coverage also replaces one group's assignments and verifies the recomputed count, omission of unknown groups, and isolation from another enrollment. The test now spells out the full metadata path for operation discovery.

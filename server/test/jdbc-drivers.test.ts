@@ -1,0 +1,63 @@
+import { expect, test } from "bun:test";
+import { pg } from "../db";
+import { resources } from "../lib/store";
+import { getBlob } from "../services/blobster";
+import { operationDispatch } from "./operation-dispatch";
+
+const base = "/magritte-coordinator/api";
+const call = (method: string, path: string, payload?: unknown, raw?: Uint8Array) => operationDispatch(method, `${base}${path}`, payload, raw);
+
+test("JDBC driver upload, metadata, assignments, migration and deletion persist", async () => {
+	const parent = resources.find((resource) => resource.type === "compass-project")?.rid;
+	expect(parent).toBeString();
+	const bytes = new TextEncoder().encode("jdbc-driver-bytes");
+	const upload = await call("POST", `/driver-store/driver/upload/demo-${crypto.randomUUID()}.jar?parentRid=${parent}`, undefined, bytes);
+	expect(upload.status).toBe(200);
+	const id = upload.data.driverId;
+	expect(upload.data.sha256).toHaveLength(64);
+	expect((await call("GET", "/driver-store/drivers")).data[id].sizeBytes).toBe(17);
+	const other = await call("POST", `/driver-store/driver/upload/other-${crypto.randomUUID()}.jar`, undefined, new Uint8Array([4, 5]));
+	const otherId = other.data.driverId;
+	const metadata = (await call("POST", "/driver-store/driver/metadata", { driverIds: [id] })).data;
+	expect(metadata[id].driverId).toBe(id);
+	expect(metadata[otherId]).toBeUndefined();
+	const agentId = `agent-${crypto.randomUUID()}`;
+	expect((await call("PUT", `/driver-store/driver/${id}/agent/${agentId}`)).status).toBe(204);
+	expect((await call("PUT", `/driver-store/driver/${id}/agent/${agentId}`)).status).toBe(204);
+	expect((await call("GET", `/driver-store/driver/${id}/agents`)).data).toEqual([agentId]);
+	expect((await call("GET", `/driver-store/drivers/agent/${agentId}`)).data[id].driverId).toBe(id);
+	expect((await call("GET", `/driver-store/drivers/agent/${agentId}`)).data[otherId]).toBeUndefined();
+	const migrated = await call("PUT", `/driver-store/driver/${id}/migrate`, { parentRid: parent });
+	expect(migrated.data.migrationStatus).toBe("MIGRATED");
+	expect(resources.some((resource) => resource.rid === migrated.data.resourceRid && resource.parent === parent)).toBe(true);
+	expect(Array.from((await getBlob(migrated.data.resourceRid))?.bytes ?? [])).toEqual(Array.from(bytes));
+	expect((await call("PUT", `/driver-store/driver/${id}/migrate`, { parentRid: parent })).data.resourceRid).toBe(migrated.data.resourceRid);
+	expect((await call("GET", "/driver-store/driver/migration/status")).data[id]).toBe("MIGRATED");
+	const row = await pg`select octet_length(content) as size from jdbc_drivers where id = ${id}`;
+	expect(Number(row[0].size)).toBe(17);
+	expect((await call("DELETE", `/driver-store/driver/${id}/agent/${agentId}`)).status).toBe(204);
+	expect((await call("GET", `/driver-store/driver/${id}/agents`)).data).toEqual([]);
+	expect((await call("GET", `/driver-store/drivers/agent/${agentId}`)).data).toEqual({});
+	expect((await call("GET", "/driver-store/driver/migration/status")).data[otherId]).not.toBe("MIGRATED");
+	expect((await call("DELETE", `/driver-store/driver/${id}`)).status).toBe(204);
+	expect((await call("GET", "/driver-store/drivers")).data[id]).toBeUndefined();
+	expect((await call("GET", "/driver-store/drivers")).data[otherId].sizeBytes).toBe(2);
+	expect((await call("DELETE", `/driver-store/driver/${otherId}`)).status).toBe(204);
+});
+
+test("v2 upload uses bytes and rejects unavailable signature verification", async () => {
+	const name = `v2-${crypto.randomUUID()}.jar`;
+	const bytes = new Uint8Array([1, 2, 3]);
+	const upload = await call("POST", `/driver-store/driver/upload/v2/${name}`, undefined, bytes);
+	expect(upload.status).toBe(200);
+	expect(upload.data.sizeBytes).toBe(3);
+	const id = upload.data.driverId;
+	const [stored] = await pg`select file_name, content from jdbc_drivers where id = ${id}`;
+	expect(stored.file_name).toBe(name);
+	expect(Array.from(stored.content)).toEqual(Array.from(bytes));
+	const rejected = await call("POST", `/driver-store/driver/upload/v2/${name}?verifySignature=true`, undefined, bytes);
+	expect(rejected.status).toBe(400);
+	const rows = await pg`select id from jdbc_drivers where file_name = ${name}`;
+	expect(rows.map((row) => row.id)).toEqual([id]);
+	expect((await call("DELETE", `/driver-store/driver/${id}`)).status).toBe(204);
+});

@@ -1,0 +1,28 @@
+# map rendering API
+
+`mapRenderingApi` uses `/map-rendering-service/api` in `docs/reference/endpoints.json`. the local bundles expose 26 routes across `MapRenderingService`, `MapRenderingSetService`, `MapRenderingRendererV2Service`, `MapRenderingSymbolService`, and `MapRenderingSymbolTypeService`. no captured responses exist for this prefix.
+
+## endpoints
+
+- `PUT /searchObjectTypes`, `/searchInterfaceTypes`, `/searchRenderers`, `/renderer-v2/search`, `/symbols/types/search`, and `/symbols/types/searchV2`: symbol-type searches merge ontology-derived generic symbols with persisted managed symbol types from `map-symbol-management` (`map-symbols` KV namespace), matching `query` or `text` against display name, id, and `apiName`, with integer `pageSize`/`limit` and `pageToken` paging. `scripts/operations/extract.ts` maps `MapRenderingSymbolTypeService` to `map-rendering-service`.
+- `PUT /styleMetadata` and `/renderMetadata` return `objectTypes` and `interfaceTypes` maps.
+- `PUT /symbols/objects/icons` resolves each `{type: "rid", rid}` object whose rid has the `ri.phonograph2-objects.main.object.<apiName>.<pk>` form to its seed object type and returns `{result: {type: "icon", icon: {symbol: {type: "generic", generic: "object-type.<apiName>"}}}}`. unknown objects stay null. the icon consumer in bundle `a002878d...` reads `result.icon.symbol.generic` and loads it as a blob URL. `PUT /renderer-v2/load` returns one null renderer per requested reference.
+- `PUT /renderer-set/load` accepts a `ref` union with `literal`, `stored`, or `defaults`. responses contain `definition` and `resolved`, whose `items` map wraps each item in a `success` state. see "renderer-set resolution" below.
+- `POST /renderer-set/stored/create`, `POST /renderer-set/defaults/update` and `PUT /renderer-set/loadBulk`: see `docs/services/map-rendering-service.md`.
+- `PUT /symbols/types/load` and `/symbols/types/resolve` return an empty `symbolTypes` map. `/loadFunctionRendererSpecs` returns an empty `specs` map. `/propertyParameterCompatibility` and `/bulkCheckMrsCompatibility` are ontology-driven, see `docs/services/map-rendering-service.md`.
+- `GET /symbols/generic/{id}` serves an SVG circle in the object type's seed icon color for `object-type.<apiName>` ids, sized by the `size` query (8 to 256, default 32). `/symbols/generic/{id}/inspect` returns `{id, type: "svg", objectTypeRid, color}`, an inferred shape. other ids return a Conjure `NOT_FOUND` error. `/symbols/sdf/...` derives distance-field PNGs from uploaded symbol PNG files; see `map-symbol-management.md`. `/renderer-v2/list/versions` returns the same error for a renderer because this service has no renderer definitions. The map-rendering-service renderer-v2 load endpoint resolves requested `{rid, version}` references against the geo-source renderer catalog, preserves request order and returns null for unknown or mismatched versions; the client also supplies a context object.
+- `PUT /render` and `/renderV2` return an explicit 400 `MapRenderingService:UnsupportedRenderer` error. the local service does not execute ontology renderers.
+
+## evidence and limits
+
+bundle `a002878d137c740905d58b27e2e9d6118a69618437cbd6495bb80be216e8329e.js` contains the main service table and the icon consumer, which reads `icons` by request index. bundle `96f9e3431b9a0841d72b4444e6f0ab444aa90ea7ad112aa4c9bb97847b75daa2.js` contains the renderer-set table and union helpers. `loadRendererSet` callers inspect `resolved.items`, `resolved.errors`, and `state.success.definition`; renderer-v2 consumers read `renderers` and `functions`. `styleMetadata` consumers read `objectTypes`, `interfaceTypes`, and optional per-type style maps.
+
+`map-rendering-api.ts` is now a thin alias that delegates every request to `map-rendering-service.ts`, so both registrations share one set of stores and one resolver. the earlier divergent copy (literal-only resolution, different rids and bulk envelope) is gone.
+
+Generic object symbols are derived from the seed object types. Managed symbol search records expose the latest stored version and logic, or null when no version exists. Search returns the same page as `results`, `values`, and `symbolTypes`; the bundles expose the operation signature but no matching response capture, so these envelope aliases remain compatibility conventions. Renderer and function execution are described in `map-rendering-service.md`.
+
+`server/test/map-symbol-type-search-v2.test.ts` exercises search through router dispatch before and after symbol creation, rename, and version publication. It checks case-insensitive matching, whitespace, pagination, absent results, the latest definition after a second publication, that rejecting a duplicate version does not alter the search result, and PostgreSQL persistence. Changing the API name makes the new API name searchable immediately; removing both the old API name and display name removes that old match without losing the published version or definition. The operation tracer records shared `map-symbol-management` memory and input-dependent compute for searchV2. An isolated-database traced run on 2026-11-29 returned 200 with both memory and compute evidence; the unresolved checked-in inventory row predates the existing endpoint mapping and needs regeneration.
+
+## validation
+
+curl checks on port 5414 passed for renderer search, stored creation and retrieval, defaults update and retrieval, missing stored sets, missing symbols, and unsupported rendering. the router loaded this service without a skip message. biome passed. one unrelated `mio-tiling.ts` module failed to load during this check.

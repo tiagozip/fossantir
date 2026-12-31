@@ -1,0 +1,95 @@
+import { expect, test } from "bun:test";
+import { chromium } from "playwright";
+
+const root = new URL("../../", import.meta.url);
+
+test("stages a range and drags its objects onto the canvas without duplicates", async () => {
+	const bundle = await Bun.build({ entrypoints: [new URL("web/gotham/main.tsx", root).pathname], target: "browser", format: "iife", define: { "process.env.NODE_ENV": '"production"', "import.meta.url": "document.baseURI" } });
+	const js = await bundle.outputs.find((output) => output.path.endsWith(".js"))?.text();
+	if (!js) throw new Error("Missing graph bundle");
+	const core = await Bun.file(new URL("node_modules/@blueprintjs/core/lib/css/blueprint.css", root)).text();
+	const own = await bundle.outputs.find((output) => output.path.endsWith(".css"))?.text();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1143, height: 691 } });
+		const type = { apiName: "City", displayName: "City", primaryKey: "id", properties: {} };
+		const objects = ["Boston", "Boulder", "Boise", "Bonn", "Bordeaux"].map((name, i) => ({ __apiName: "City", __primaryKey: String(i), __title: name }));
+		await page.route("http://localhost:8907/**", (route) => {
+			const path = new URL(route.request().url()).pathname;
+			if (path === "/workspace/graph") return route.fulfill({ contentType: "text/html", body: '<html class="bp6-dark"><body class="bp6-dark"><div id="root"></div></body></html>' });
+			if (path.endsWith("/objectTypes")) return route.fulfill({ json: { data: [type] } });
+			if (path.endsWith("/objects/City")) return route.fulfill({ json: { data: objects } });
+			return route.fulfill({ json: { data: [] } });
+		});
+		await page.goto("http://localhost:8907/workspace/graph");
+		await page.addStyleTag({ content: `${core}\n${own}` });
+		await page.addScriptTag({ content: js });
+		await page.getByPlaceholder("Find artifacts, objects and links…").fill("Bo");
+		const rows = page.locator(".gg-import-results button");
+		await rows.nth(0).click();
+		await rows.nth(2).click({ modifiers: ["Shift"] });
+		expect(await page.locator(".gg-import-results button[aria-pressed=true]").count()).toBe(3);
+		expect(await page.locator("[data-node]").count()).toBe(0);
+		const canvas = page.locator(".gg-canvas");
+		await rows.nth(0).dragTo(canvas, { targetPosition: { x: 540, y: 440 } });
+		await page.locator('[data-node="City:2"]').waitFor();
+		expect(await page.locator("[data-node]").count()).toBe(3);
+		await page.getByRole("button", { name: "Import", exact: true }).click();
+		expect(await page.locator("[data-node]").count()).toBe(3);
+		const node = page.locator('[data-node="City:0"]');
+		await node.click();
+		expect(await node.getAttribute("aria-pressed")).toBe("true");
+		const box = await canvas.boundingBox();
+		if (!box) throw new Error("Missing canvas bounds");
+		await page.mouse.move(box.x + 350, box.y + 300);
+		await page.mouse.down();
+		await page.mouse.move(box.x + 670, box.y + 550, { steps: 8 });
+		await page.mouse.up();
+		expect(await page.locator('[data-node][aria-pressed="true"]').count()).toBe(3);
+		const positions = await page.locator("[data-node]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")));
+		const tile = node.locator(".gg-tile");
+		const beforeZoom = await tile.boundingBox();
+		await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+		const afterZoom = await tile.boundingBox();
+		if (!beforeZoom || !afterZoom) throw new Error("Missing node bounds");
+		expect(afterZoom.width).toBeGreaterThan(beforeZoom.width);
+		await page.mouse.move(box.x + 200, box.y + 250);
+		await page.mouse.down({ button: "middle" });
+		await page.mouse.move(box.x + 320, box.y + 330, { steps: 5 });
+		await page.mouse.up({ button: "middle" });
+		const afterPan = await tile.boundingBox();
+		if (!afterPan) throw new Error("Missing panned node bounds");
+		expect(afterPan.x - afterZoom.x).toBeCloseTo(120, 0);
+		expect(afterPan.y - afterZoom.y).toBeCloseTo(80, 0);
+		await page.getByPlaceholder("Find artifacts, objects and links…").fill("Bo");
+		await rows.nth(3).waitFor();
+		await rows.nth(0).click();
+		await rows.nth(3).click({ modifiers: ["Shift"] });
+		await rows.nth(0).dragTo(canvas, { targetPosition: { x: 450, y: 300 } });
+		await page.locator('[data-node="City:3"]').waitFor();
+		expect(await page.locator("[data-node]").count()).toBe(4);
+		expect(await page.locator('[data-node]:not([data-node="City:3"])').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")))).toEqual(positions);
+		const center = await page.locator('[data-node="City:3"] .gg-tile').evaluate((tile) => {
+			const bounds = tile.getBoundingClientRect();
+			return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+		});
+		expect(center.x).toBeCloseTo(box.x + 450, 0);
+		expect(center.y).toBeCloseTo(box.y + 300, 0);
+		await page.getByPlaceholder("Find artifacts, objects and links…").fill("Bordeaux");
+		await rows.first().waitFor();
+		expect(await rows.first().getAttribute("aria-pressed")).toBe("false");
+		await rows.first().dragTo(canvas, { targetPosition: { x: 350, y: 400 } });
+		await page.locator('[data-node="City:4"]').waitFor();
+		expect(await page.locator("[data-node]").count()).toBe(5);
+		const staleDrag = await page.evaluateHandle(() => new DataTransfer());
+		await rows.first().dispatchEvent("dragstart", { dataTransfer: staleDrag });
+		await page.evaluate(() => window.dispatchEvent(new CustomEvent("gotham:command", { detail: "new" })));
+		await page.locator('[data-node="City:4"]').waitFor({ state: "detached" });
+		await canvas.dispatchEvent("drop", { dataTransfer: staleDrag, clientX: box.x + 350, clientY: box.y + 400 });
+		await page.evaluate(() => new Promise(requestAnimationFrame));
+		expect(await page.locator("[data-node]").count()).toBe(0);
+		await staleDrag.dispose();
+	} finally {
+		await browser.close();
+	}
+});

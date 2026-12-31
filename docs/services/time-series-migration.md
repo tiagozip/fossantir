@@ -1,0 +1,7 @@
+# Legacy time series export migration
+
+`POST /time-series-catalog/api/v1/migration/migrate/{datasetRid}` finds an existing dataset, checks its schema for `series_id`/`seriesId`/`series`/`id`, `value`/`measurement`, and `timestamp`/`time`/`date`, and creates a real v3 dataset time series sync with that dataset as its input. Repeated calls return the persisted sync id instead of duplicating it. Concurrent requests for the same dataset in one server process share a single migration; the test checks that they all return the same sync and only one sync resource is created. Datasets without a usable schema fail with an invalid argument. The response `{syncId,version}` is inferred because there is no captured upstream body. `server/test/time-series-migration.test.ts` reads the created sync back through v3 and verifies that a second dataset with integer timestamps gets a distinct sync with millisecond time mapping. Successful migration calls record `pg` in the operation tracer.
+
+`scripts/operations/extract.ts` explicitly binds `MigrationService` to `timeSeriesCatalogApi`; the bundle's migration action uses that catalog client. This corrects the historical unhandled inventory on regeneration.
+
+The test calls the operation through router dispatch, reads the sync back through `/v3/syncs/{syncId}/latest` and its versioned configuration from postgres KV, and checks that a missing dataset returns `404` and a dataset with no time series columns returns `400` without persisting a migration.

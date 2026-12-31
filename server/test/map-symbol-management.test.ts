@@ -1,0 +1,72 @@
+import { expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { encodePng } from "../lib/raster";
+import ai from "../services/ai-fde";
+import type management from "../services/map-symbol-management";
+import rendering, { activitySymbolRoutes } from "../services/map-rendering-service";
+
+const call = async (service: typeof ai | typeof management | typeof rendering, method: string, base: string, path: string, body: unknown = {}) => {
+	const url = new URL(`http://localhost${base}${path}`);
+	const response = await service.handle({ req: new Request(url, { method }), url, path: url.pathname, method, body: async () => body });
+	if (!response) throw new Error(`unhandled ${path}`);
+	return { status: response.status, data: response.headers.get("content-type")?.includes("json") ? await response.json() : await response.text() };
+};
+const manage = (path: string, body: unknown, method = "PUT") => call(ai, method, "/ai-fde/api", path, body);
+const render = (path: string, body: unknown, method = "PUT") => call(rendering, method, "/map-rendering-service/api", path, body);
+
+ test("symbol types, versions and examples round trip through persistent management state", async () => {
+	const created = await manage("/symbols/types/manage/create", { parentRid: "ri.compass.main.folder.test", metadata: { apiName: "mapTest", displayName: "Map test", description: "first" } }, "POST");
+	expect(created.status).toBe(200);
+	const id = created.data.id as string;
+	expect(id).toStartWith("ri.map-rendering-service.main.symbol-type.");
+	const updated = await manage("/symbols/types/manage/update", { id, metadata: { displayName: "Map updated" } });
+	expect(updated.data.metadata.description).toBe("first");
+	const first = await manage("/symbols/types/manage/versions/create", { id, priorVersion: null, commitAsVersion: null, logic: { type: "fileBacked", fileBacked: { symbols: {} } } }, "POST");
+	expect(first.data.incorrectVersion.expectedVersion).toBe("1.0.0");
+	const saved = await manage("/symbols/types/manage/versions/create", { id, priorVersion: null, commitAsVersion: "1.0.0", logic: { type: "fileBacked", fileBacked: { symbols: {} } } }, "POST");
+	expect(saved.data.success.version).toBe("1.0.0");
+	const loaded = await manage("/symbols/types/manage/load", { types: [{ id, versions: { limit: 1 } }, { id: "missing" }] });
+	expect(loaded.data.types[0].success.versionIds).toEqual(["1.0.0"]);
+	expect(loaded.data.types[1].type).toBe("notFound");
+	const search = await render("/symbols/types/searchV2", { query: "Map updated" });
+	expect(search.data.results.map((item: { id: string }) => item.id)).toContain(id);
+	const icon = await render(`/symbols/generic/${encodeURIComponent(id)}/inspect`, {}, "GET");
+	expect(icon.data.metadata.displayName).toBe("Map updated");
+	const activityIcon = await call(activitySymbolRoutes, "GET", "/activity/api", `/symbols/generic/${encodeURIComponent(id)}/inspect`);
+	expect(activityIcon.data.metadata.displayName).toBe("Map updated");
+	const svg = await call(activitySymbolRoutes, "GET", "/activity/api", `/symbols/generic/${encodeURIComponent(id)}?size=48`);
+	expect(svg.data).toContain('width="48"');
+	const createExamples = await manage("/symbols/examples/manage/edit", { symbolType: id, create: [{ definition: { metadata: { displayName: "Example A" }, version: "1.0.0", value: { string: "one" } } }], update: [], delete: [] }, "POST");
+	const example = createExamples.data.create[0].success;
+	expect(example.revision).toBe(1);
+	const list = await manage("/symbols/examples/manage/list", { symbolType: id, pageSize: 1 });
+	expect(list.data.examples.map((item: { id: string }) => item.id)).toContain(example.id);
+	const loadedExample = await manage("/symbols/examples/manage/load", { symbolType: id, examples: [example.id, "not-found"] });
+	expect(loadedExample.data.examples[example.id].definition.value.string).toBe("one");
+	expect(loadedExample.data.examples["not-found"]).toBeNull();
+	const changed = await manage("/symbols/examples/manage/edit", { symbolType: id, create: [], update: [{ id: example.id, ifRevision: 1, definition: { metadata: { displayName: "Example B" }, version: "1.0.0", value: { string: "two" } } }], delete: [] }, "POST");
+	expect(changed.data.update[0].updated.revision).toBe(2);
+	expect((await manage("/symbols/examples/manage/list", { symbolType: id })).data.examples[0].definition.metadata.displayName).toBe("Example B");
+	const del = await manage("/symbols/examples/manage/edit", { symbolType: id, create: [], update: [], delete: [{ id: example.id, ifRevision: 2 }] }, "POST");
+	expect(del.data.delete[0].success.id).toBe(example.id);
+	expect((await manage("/symbols/examples/manage/list", { symbolType: id })).data.examples).toEqual([]);
+	const stored = await kvGet<Record<string, { metadata: { displayName: string } }>>("map-symbols", "types");
+	expect(stored?.[id].metadata.displayName).toBe("Map updated");
+});
+
+ test("temporary symbol files feed file-backed previews", async () => {
+	const created = await manage("/symbols/types/manage/create", { metadata: { apiName: "preview", displayName: "Preview" } }, "POST");
+	const id = created.data.id as string;
+	const png = Buffer.from(encodePng(Uint8Array.from([255, 0, 0, 255]), 1, 1)).toString("base64");
+	const upload = await manage("/symbols/files/manage/upload/temporary", { symbolType: id, usage: { type: "direct", direct: {} }, files: [{ content: png }] }, "POST");
+	expect(upload.status).toBe(200);
+	const fileId = upload.data.files[0].success.id as string;
+	expect((await kvGet<Record<string, { content: string }>>("map-symbols", "files"))?.[fileId].content).toBe(png);
+	const logic = { type: "fileBacked", fileBacked: { symbols: { one: { file: fileId, metadata: { displayName: "One" } } } } };
+	const preview = await manage("/symbols/types/manage/versions/preview", { logic, symbols: [{ string: "one" }, { string: "absent" }] });
+	expect(preview.data.symbols[0].success.image.fileId).toBe(fileId);
+	expect(preview.data.symbols[0].success.image.width).toBe(1);
+	expect(preview.data.symbols[0].success.image.height).toBe(1);
+	expect(preview.data.symbols[0].success.image.src).toStartWith("data:image/png;base64,");
+	expect(preview.data.symbols[1].type).toBe("failure");
+});

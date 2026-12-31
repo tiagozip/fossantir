@@ -1,0 +1,67 @@
+.gx-wb-profile-editor.bp6-dialog {
+	width: min(720px, calc(100vw - 24px));
+	max-height: calc(100dvh - 24px);
+}
+
+@media (forced-colors: active) {
+	.gx-wb-profile-editor .bp6-input:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
+.gx-wb-profile-editor .bp6-dialog-body {
+	min-height: 0;
+	overflow: auto;
+}
+
+.gx-wb-config-list {
+	padding-inline-start: 24px;
+}
+
+.gx-wb-config-list > li {
+	margin-block-end: 10px;
+}
+
+.gx-wb-config-row {
+	display: flex;
+	align-items: end;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.gx-wb-config-row > .bp6-form-group {
+	flex: 1 1 150px;
+	margin: 0;
+}
+
+.gx-wb-config-list fieldset {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.gx-wb-config-list select {
+	max-width: 100%;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-tabs.gx-wb-configured-tabs > .bp6-tabs {
+	min-width: 0;
+	overflow-x: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb:has(.gx-wb-configured-tabs) .gx-wb-reqs .gx-wb-req {
+	height: auto;
+	min-height: 53px;
+	padding-block: 10px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb:has(.gx-wb-configured-tabs) .gx-wb-reqs .gx-wb-req .bp6-button-text > span:not(.gx-wb-dot, .gx-toolbar-spacer) {
+	min-width: 0;
+	flex: 1 1 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb:has(.gx-wb-configured-tabs) .gx-wb-reqs .gx-wb-req :is(.gx-wb-dot, .gx-wb-updown) {
+	flex-shrink: 0;
+}

@@ -1,0 +1,3 @@
+# Custom stylesheets
+
+`/slate/api/customStylesheet` and `/ai-fde/api/customStylesheet` support creating, listing by namespace (`GET /customStylesheet/{namespaceRid}`), loading (`GET /customStylesheet/load/{stylesheetRid}`), updating (`POST /customStylesheet/{stylesheetRid}`) and deleting (`DELETE /customStylesheet/{stylesheetRid}`) stylesheets. The client supplies `parentNamespaceRid`, `name`, `content` and `organizationMarkingIds`; responses expose the rid, content and versioned metadata. The inferred shapes are stored in PostgreSQL's shared kv store. Mutations serialize on a transaction lock to avoid lost concurrent updates.

@@ -1,0 +1,1 @@
+(self.foundryAipAssistTutorialsAppJsonpFunction=self.foundryAipAssistTutorialsAppJsonpFunction||[]).push([["96855"],{}]);

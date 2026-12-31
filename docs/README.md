@@ -1,0 +1,1099 @@
+# docs
+
+## guides
+
+newcomer and conceptual docs, start here.
+
+- [beyond-foundry.md](guides/beyond-foundry.md): original app ideas from pltcorp's defense products, ranked by value and build cost
+- [gotham.md](guides/gotham.md): what serving pltcorp Gotham apps would take, and a phased plan
+- [Gotham Sheets component detail](reference/footage/ref-gotham-sheets-look-detail.md): public reference search and local visual baseline
+- [app-shells.md](guides/app-shells.md): how app shells are built and which ones exist
+- [architecture.md](guides/architecture.md): architecture
+- [custom-apps.md](guides/custom-apps.md): building, hosting and testing custom apps on the public api
+- [development.md](guides/development.md): developing fossantir
+- [security-model.md](guides/security-model.md): the one authorize function, organization scoping, and how row and column policies apply
+- [error-shapes.md](guides/error-shapes.md): conjure error bodies, the client's status mapping and the errorName registry
+- [foundry-for-humans.md](guides/foundry-for-humans.md): foundry for humans
+- [getting-started.md](guides/getting-started.md): getting started
+- [osdk.md](guides/osdk.md): building custom apps with the official OSDK packages, generating typed SDKs and installing them from the artifacts npm registry
+- [custom-apps-and-osdk.md](guides/custom-apps-and-osdk.md): building your own app against the Ontology API v2 with a personal token
+- [porting-guide.md](guides/porting-guide.md): porting guide
+- [recon.md](guides/recon.md): foundry-oss recon, round 1
+- [shell-chunks.md](guides/shell-chunks.md): rebuilding missing workspace chrome chunks from donor bundles
+- [testing.md](guides/testing.md): testing
+- [time-series-alert-management.md](services/time-series-alert-management.md): traced verification of alert registry, instances, validation and replay
+
+## self-hosting
+
+running, configuring and securing your own instance. the main guide is [self-hosting/README.md](self-hosting/README.md).
+
+- [ai-models.md](self-hosting/ai-models.md): adding model providers and enabling models
+- [auth.md](self-hosting/auth.md): login, sessions, admins and tokens
+- [operations.md](self-hosting/operations.md): probes, metrics, logs, limits, backups, shutdown and the load test
+- [client-config.md](self-hosting/client-config.md): client origin config
+- [connectivity-config.md](self-hosting/connectivity-config.md): connectivity config
+- [seed-extra.md](self-hosting/seed-extra.md): opt-in sample seed
+- [settings.md](self-hosting/settings.md): settings slice
+- [product-flavor.md](self-hosting/product-flavor.md): presenting the instance as Foundry, AIP, Gotham or Maven
+
+## data
+
+the dataset and pipeline layer. the overview will live at [data/data-layer.md](data/data-layer.md).
+
+- [branch.md](data/branch.md): branch service (`branchapi`)
+- [build2-dag-orchestration.md](data/build2-dag-orchestration.md): build2 dependency graph orchestration
+- [build2.md](data/build2.md): build2
+- [build-info.md](services/build-info.md): versioned build and job reports
+- [build-service.md](services/build-service.md): job step logs from persisted build runs
+- [build-manager.md](services/build-manager.md): persisted submissions, cancellations, policies and dependency resolution
+- [build-state.md](services/build-state.md): filtered bulk build overviews
+- [connectors.md](data/connectors.md): custom connectors
+- [data-health.md](data/data-health.md): data health service
+- [data-health-checks.md](services/data-health-checks.md): checks and snooze history
+- [monitoring-view-checks.md](services/monitoring-view-checks.md): monitoring view check membership
+- [checks-monitoring.md](services/checks-monitoring.md): checks, code check results and monitoring views
+- [client-addresses.md](services/client-addresses.md): how the client picks a backend address and how handlers answer at it
+- [code-checks.md](services/code-checks.md): PostgreSQL-backed code check definition registration and lookup
+- [code-check-results.md](services/code-check-results.md): persisted runs, replacement and per-job summaries
+- [compass-alias.md](services/compass-alias.md): validated batch aliases and persistence
+- [dataset.md](data/dataset.md): dataset
+- [demo-ontology.md](data/demo-ontology.md): demo ontology
+- [flink-profiles.md](data/flink-profiles.md): flink profiles
+- [flink-clusters.md](services/flink-clusters.md): register a Flink cluster, submit streaming jobs and manage savepoints
+- [fossantir-data.md](data/fossantir-data.md): fossantir data api
+- [fossantir-layer.md](data/fossantir-layer.md): fossantir layer
+- [foundry-catalog.md](data/foundry-catalog.md): foundry-catalog
+- [foundry-data-proxy.md](data/foundry-data-proxy.md): foundry-data-proxy
+- [foundry-file-conversion.md](data/foundry-file-conversion.md): foundry file conversion
+- [file-conversion-formats.md](data/file-conversion-formats.md): csv, json, jsonl and parquet uploads
+- [foundry-metadata.md](data/foundry-metadata.md): foundry-metadata
+- [metadata-operations.md](services/metadata-operations.md): dataset and transaction metadata versions and events
+- [migrate.md](services/migrate.md): transform function migration against registered definitions
+- [container-operations.md](services/container-operations.md): container checkpoints and project resource profiles
+- [excel-operations.md](services/excel-operations.md): verified workbook options and existing-dataset imports
+- [foundry-schema-inference.md](data/foundry-schema-inference.md): foundry-schema-inference
+- [foundry-sql-server.md](data/foundry-sql-server.md): foundry-sql-server
+- [pbx-expression-library.md](data/pbx-expression-library.md): Pipeline Builder expressions compiled to duckdb sql
+- [pbx-translate-graph.md](data/pbx-translate-graph.md): Pipeline Builder client graphs translated for the executor
+- [scheduler-triggers.md](data/scheduler-triggers.md): scheduler trigger evaluation and build starts
+- [spark-sql-compat.md](data/spark-sql-compat.md): spark sql to duckdb rewrites and create table as / insert writes for foundry-sql-server
+- [foundry-stats.md](data/foundry-stats.md): foundry-stats
+- [foundry-stream-catalog.md](data/foundry-stream-catalog.md): stream catalog ([service note](services/foundry-stream-catalog.md))
+- [foundry-stream-proxy.md](data/foundry-stream-proxy.md): stream proxy records and live websocket ([service note](services/foundry-stream-proxy.md))
+- [foundry-stream-worker.md](data/foundry-stream-worker.md): stream worker
+- [foundry-sync-lime.md](data/foundry-sync-lime.md): foundry sync lime
+- [iceberg.md](data/iceberg.md): iceberg
+- [ingest.md](data/ingest.md): ingest
+- [job-tracker.md](data/job-tracker.md): job-tracker
+- [lime2.md](data/lime2.md): lime2
+- [magritte-coordinator.md](data/magritte-coordinator.md): magritte-coordinator
+- [managed-sources.md](services/managed-sources.md): local connector manifests and installed source metadata
+- [maintenance.md](services/maintenance.md): object funnel maintenance, storage assignments and debug packets
+- [make2.md](services/make2.md): monocle build previews and graph builds
+- [safe-restart.md](services/safe-restart.md): coordinator restart requests and states
+- [bootvisor-token.md](services/bootvisor-token.md): bootvisor coordinator token rotation
+- [bootvisor-download.md](services/bootvisor-download.md): single-use bootvisor archive download secrets
+- [media-sets.md](data/media-sets.md): media-sets and blobster
+- [objects-data-funnel.md](data/objects-data-funnel.md): objects data funnel
+- [pipeline-executor.md](data/pipeline-executor.md): pipeline executor for builder outputs
+- [provenance.md](data/provenance.md): provenance
+- [scheduler.md](data/scheduler.md): scheduler
+- [spark-configuration-service.md](data/spark-configuration-service.md): spark-configuration-service
+- [spark-module-manager.md](data/spark-module-manager.md): spark-module-manager
+- [spark-reporter.md](data/spark-reporter.md): spark-reporter
+- [spark-reporter.md](services/spark-reporter.md): persisted Spark Reporter job, module, resource and query plan operations
+- [spark-ui.md](data/spark-ui.md): spark-ui
+- [stream-live-view.md](data/stream-live-view.md): stream records as a live dataset view
+- [stream-log-engine.md](data/stream-log-engine.md): partitioned stream record log
+- [stream-materialization.md](data/stream-materialization.md): stream to dataset materialization and live object edits
+- [stream-proxy-ingest.md](data/stream-proxy-ingest.md): stream proxy publish and consume
+- [stream-transform-engine.md](data/stream-transform-engine.md): streaming transforms from source to sink streams
+- [sync-service.md](data/sync-service.md): sync service
+- [sync-service.md](services/sync-service.md): SyncJobService and SyncRunnerService cancellation verification
+- [tables.md](data/tables.md): tables
+- [tables.md](services/tables.md): TableService operation coverage
+- [time-series-catalog.md](data/time-series-catalog.md): time series catalog
+- [series-catalog.md](services/series-catalog.md): series, locators and derived definitions
+- [time-series-sync.md](data/time-series-sync.md): time series syncs from datasets and streams
+- [transforms-worker.md](data/transforms-worker.md): transformsworkerapi
+- [ts-point-store.md](data/ts-point-store.md): time series point store in postgres
+
+## services
+
+- [configuration-service-v7.md](services/configuration-service-v7.md): versioned object view configuration, publishing, conflict merging and permissions
+- [browser-config.md](services/browser-config.md): revisioned browser application configuration
+
+- [color-groups-v2.md](services/color-groups-v2.md): Vector workbook color groups
+- [code-resource-source-import.md](services/code-resource-source-import.md): code resource imports and usage restrictions on Magritte sources
+- [workbook-merges.md](services/workbook-merges.md): Vector workbook branch merge operations
+- [connector-credentials.md](services/connector-credentials.md): encrypted external connector credentials
+- [container-governance.md](services/container-governance.md): enrollment settings and resource status for containerized apps
+- [data-lifetime-policy.md](services/data-lifetime-policy.md): explicit lifetime policies and dataset/transaction assignments
+- [data-connections.md](services/data-connections.md): source CRUD, sync execution, who can create sources and the outbound network checks every connector runs
+- [data-transfer.md](services/data-transfer.md): MIME conversions and server-side transfers
+- [data-overlays.md](services/data-overlays.md): namespaced Gaia overlay lookup and refresh state
+- [dataset-preview-operations.md](services/dataset-preview-operations.md): dataset, table and restricted-view previews with persisted polling
+- [oql-databases.md](services/oql-databases.md): database registration and permissions
+- [aip-skills.md](services/aip-skills.md): skill saves, rebase and version history
+- [aip-agents-sessions.md](services/aip-agents-sessions.md): persisted agent sessions and files
+- [aip-agents-terminal.md](services/aip-agents-terminal.md): terminal sessions and handoffs
+- [aip-analyst-analysis.md](services/aip-analyst-analysis.md): exact saved analysis versions
+- [aip-analyst-group-skills.md](services/aip-analyst-group-skills.md): persisted group skill membership queries
+- [graph-service.md](services/graph-service.md): Monocle lineage operations
+- [analysis.md](services/analysis.md): persisted Insight analyses by object set
+- [hub-computation.md](services/hub-computation.md): Codex Hub computation and Arrow stream evaluation
+- [insight-stash.md](services/insight-stash.md): saved Hubble analyses
+- [insight-layout.md](services/insight-layout.md): saved Insight layouts and per-scope defaults
+- [ingress-configuration.md](services/ingress-configuration.md): persisted ingress patches and migrations
+- [iceberg-settings.md](services/iceberg-settings.md): Iceberg enrollment and inherited catalog settings
+- [iceberg-table.md](services/iceberg-table.md): Iceberg table metadata and snapshot branches
+- [indirect-metric-values.md](services/indirect-metric-values.md): dataset-backed metric charts and images
+- [granular-usage.md](services/granular-usage.md): dataset and project usage buckets
+- [deployment-git.md](services/deployment-git.md): deployment Git work states
+- [import-resource-requests.md](services/import-resource-requests.md): Compass import approval requests
+- [container-images.md](services/container-images.md): configured workspace images and licenses
+- [avatars.md](services/avatars.md): user profile pictures, the OIDC picture claim and where they render
+- [auth-chooser-config.md](services/auth-chooser-config.md): versioned auth chooser rules
+- [auth-presets-config.md](services/auth-presets-config.md): versioned enterprise auth presets
+- [authless-mode.md](services/authless-mode.md): per-document Slate authless flags
+- [authoring-branch.md](services/authoring-branch.md): code authoring branch checks and function rebases
+- [authoring-push.md](services/authoring-push.md): persisted workbook authoring push events
+- [local-dev-access.md](services/local-dev-access.md): local development access checks
+- [local-extension.md](services/local-extension.md): local repository extension releases
+- [blobster-cookie-files.md](services/blobster-cookie-files.md): blob downloads
+- [backends.md](services/backends.md): pipeline snapshot backend conversions
+- [bootvisor-latest-version.md](services/bootvisor-latest-version.md): configured agent-manager version
+- [backup.md](services/backup.md): object edit history backups and retention extensions
+- [media-search.md](services/media-search.md): local semantic document search over Mio media items
+
+- [maverick-mt-config.md](services/maverick-mt-config.md): organization-scoped application configuration
+- [workflow preview](services/workflow-preview.md)
+- [email-feature-flags.md](services/email-feature-flags.md): email feature flags
+
+one note per backend service.
+
+- [experimental-ontology-metadata.md](services/experimental-ontology-metadata.md): branch-aware entity loads and persisted ontology maintenance
+- [experimental-ontology-provenance.md](services/experimental-ontology-provenance.md): branch-scoped ontology dependencies and tags
+- [experimental-ontology-usage.md](services/experimental-ontology-usage.md): reported ontology usage and settings
+- [guardian-notifications.md](services/guardian-notifications.md): per-user repository notification subscriptions
+- [guardian-pull-requests.md](services/guardian-pull-requests.md): commit-bound pull request authorization
+- [guardian-task-management.md](services/guardian-task-management.md): repository task history, applied commit snapshots and pull request previews
+- [helios.md](services/helios.md): stored config sessions and revoked version listing
+
+- [kubernetes-namespace-permissions.md](services/kubernetes-namespace-permissions.md): persisted Kubernetes namespace grants and role patches
+- [kubernetes-software-management.md](services/kubernetes-software-management.md): Apollo-backed Rubix state, service configuration, restarts and encrypted secrets
+- [spark-profile-service.md](services/spark-profile-service.md): persisted Spark and container profiles, imports and resource selection
+- [library-builder-proposals.md](services/library-builder-proposals.md): proposal reviews, lifecycle and events
+- [library-builder.md](services/library-builder.md): library records, sandboxes, snapshots and settings
+- [library-builder-workstate.md](services/library-builder-workstate.md): persisted library editing workstate
+- [library-builder-approval-policy.md](services/library-builder-approval-policy.md): library approval policy storage
+
+- [roles-activity.md](services/roles-activity.md): paginated role mutation log
+- [rollback.md](services/rollback.md): persisted dataset branch rewind and reset
+- [sap-odata-intervention.md](services/sap-odata-intervention.md): SAP OData affected sync inventory
+- [running-extracts-status.md](services/running-extracts-status.md): active extracts by agent
+- [scheduler-suggestion.md](services/scheduler-suggestion.md): input-derived cron suggestions
+- [scoped-session-organization.md](services/scoped-session-organization.md): organization scoped-session settings
+- [section-snapshots.md](services/section-snapshots.md): versioned object section snapshots
+- [monocle-saved-graph.md](services/monocle-saved-graph.md): legacy saved graph routes
+- [action-submission-criteria.md](services/action-submission-criteria.md): action type submission criteria checks
+- [action-side-effects.md](services/action-side-effects.md): writeback webhooks, action notifications, the action log and per-user criteria
+- [agent-tool-loop.md](services/agent-tool-loop.md): agent tool-calling loop
+- [bootvisor-configuration.md](services/bootvisor-configuration.md): persisted Magritte agent bootvisor configuration
+- [bootvisor-host-info.md](services/bootvisor-host-info.md): persisted agent heartbeat and ping reports
+- [client-installations.md](services/client-installations.md): organization-scoped client installations
+- [model-checkpoints.md](services/model-checkpoints.md): training checkpoint registration and lookup
+- [cbac-banner.md](services/cbac-banner.md): classification banners derived from marking grants and resources
+- [cbac-config.md](services/cbac-config.md): classification UI notices derived from public marking categories
+- [cbac-markings-and-mutations.md](services/cbac-markings-and-mutations.md): classification catalog reads and mutation semantics
+- [cdc-streaming-extract.md](services/cdc-streaming-extract.md): persisted CDC extract definitions
+- [build-extract.md](services/build-extract.md): executable Magritte build extracts
+- [build-service-settings.md](services/build-service-settings.md): persisted build service settings
+- [bounding-box.md](services/bounding-box.md): object-set geometry bounds
+- [budget.md](services/budget.md): budget templates and computed usage instances
+- [object-store.md](services/object-store.md): indexed postgres object store behind ontology reads
+- [track-correlation.md](services/track-correlation.md): correlating streamed point observations into tracks
+- [geotime-management.md](services/geotime-management.md): persisted dataset registrations and local observation indexes
+- [geotime-search.md](services/geotime-search.md): v1 and v2 track observation queries over registered or direct datasets
+- [geotime-debug.md](services/geotime-debug.md): admin inspection and mutation of datasource indexes, specs and streams
+- [geotime-spec-info.md](services/geotime-spec-info.md): destination, observation spec, source system spec and security reads and writes over registered datasources
+- [analyst-query-runner.md](services/analyst-query-runner.md): AIP Analyst analysis loop over datasets
+- [approvals-task-types.md](services/approvals-task-types.md): approval task types that apply their actions
+- [code-ci-checks.md](services/code-ci-checks.md): code repository CI checks
+- [code-transform-runner.md](services/code-transform-runner.md): python transforms run from code repositories, with window functions, nested columns and incremental runs
+- [named-credentials.md](services/named-credentials.md): magritte credential lifecycle and one-time access
+- [preview-source-adapter.md](services/preview-source-adapter.md): local table previews
+- [eddie-preview.md](services/eddie-preview.md): persisted dataset and Pipeline Builder previews
+- [preview-filters.md](services/preview-filters.md): saved dataset filters
+- [product-automation.md](services/product-automation.md): release channels and recall history
+- [project-bootstrapper-template.md](services/project-bootstrapper-template.md): state-backed blank project templates
+- [connector-rest-api.md](services/connector-rest-api.md): rest api connector kind
+- [connector-family.md](services/connector-family.md): database, warehouse, object store and file connector family
+- [connector-saas.md](services/connector-saas.md): saas source engine, 61 sources, oauth, webhook listeners and exports
+- [connector-sql-kinds.md](services/connector-sql-kinds.md): sqlite and mysql connector kinds
+- [evals-suite-runner.md](services/evals-suite-runner.md): evaluation suite execution
+- [function-runtime.md](services/function-runtime.md): registered TypeScript and JavaScript functions run in a bun worker; Python functions run in a Linux sandbox
+- [foundry-catalog.md](services/foundry-catalog.md): datasets, branches, transactions, file views, filesystem assignments and catalog events
+- [internal-catalog.md](services/internal-catalog.md): batch catalog lookups and filesystem reporting
+- [integration-observability.md](services/integration-observability.md): latest indexed geotime observations and errors
+- [gatekeeper-authz.md](services/gatekeeper-authz.md): shared authorization decisions
+- [geotime-catalog.md](services/geotime-catalog.md): live integration and schema catalog metadata, validation and ontology mapping
+- [geotime-catalog-admin.md](services/geotime-catalog-admin.md): administrative catalog mutations
+- [geotime-catalog-debug.md](services/geotime-catalog-debug.md): administrative catalog inspection and cleanup
+- [geotime-catalog-load-live-metadata.md](services/geotime-catalog-load-live-metadata.md): geotime live schema and integration reads
+- [geotime-catalog-ontology-mapping.md](services/geotime-catalog-ontology-mapping.md): object type mapping to persisted geotime integrations
+- [io-s3-proxy.md](services/io-s3-proxy.md): s3 compatible api over datasets
+- [llm-embeddings-index.md](services/llm-embeddings-index.md): embeddings and vector index
+- [logic-block-runtime.md](services/logic-block-runtime.md): AIP Logic block runtime with per-block trace
+- [machinery-process-engine.md](services/machinery-process-engine.md): machinery process instances and state transitions
+- [job-search-v3.md](services/job-search-v3.md): build-run search, filtering and pagination
+- [table-jobs.md](services/table-jobs.md): table job details and reported query links
+- [multipass-aum-rules.md](services/multipass-aum-rules.md): provider group mapping rules
+- [jdbc-drivers.md](services/jdbc-drivers.md): JDBC driver files, assignments and migration
+- [magritte-extract-runner.md](services/magritte-extract-runner.md): magritte extract runner with incremental cursor and run history
+- [source-store-v2.md](services/source-store-v2.md): source configuration, runtime platform and reference lookups
+- [source-store.md](services/source-store.md): legacy source lifecycle, config, agent assignments and bulk indexes
+- [source-telemetry.md](services/source-telemetry.md): source session lookup from persisted telemetry and visible logs
+- [streaming-task-service.md](services/streaming-task-service.md): streaming extract definitions, source indexes and SDK selection
+- [stream-worker.md](services/stream-worker.md): state-backed worker diagnostic verification
+- [table-based-source-exploration.md](services/table-based-source-exploration.md): source table listing, preview and metadata
+- [block-set-transport.md](services/block-set-transport.md): signed package exports, imports and user quota
+- [block-set-installation-operations.md](services/block-set-installation-operations.md): installation jobs, previews and resolved shapes
+- [installation-job-draft.md](services/installation-job-draft.md): persistent installation drafts, input resolution and validation
+- [block-sets.md](services/block-sets.md): marketplace block set drafts, versions and attachments
+- [file-source-exploration.md](services/file-source-exploration.md): file tree browsing and filtered previews
+- [magritte-extract-store.md](services/magritte-extract-store.md): versioned extract configuration and history
+- [exploration-readiness.md](services/exploration-readiness.md): persistent local exploration readiness
+- [export-control.md](services/export-control.md): source export state and marking decisions
+- [export-connector-administration.md](services/export-connector-administration.md): connector configuration validation and encrypted migration
+- [hubble-explorations.md](services/hubble-explorations.md): persisted explorations, comparison views and layout defaults
+- [exporting.md](services/exporting.md): Fusion sheet and region snapshots into datasets
+- [external-model-source.md](services/external-model-source.md): local external model discovery and configuration status
+- [external-stack-sharing.md](services/external-stack-sharing.md): persisted destination project shares and dataset discovery
+- [magritte-external-stacks.md](services/magritte-external-stacks.md): external stack registration and source creation
+- [marketplace-install-engine.md](services/marketplace-install-engine.md): marketplace block set install engine
+- [marketplace-install-information.md](services/marketplace-install-information.md): pipeline marketplace upgrade acknowledgement versions
+- [block-installation-v2.md](services/block-installation-v2.md): installation queries, block reads and immutability
+- [install-manager.md](services/install-manager.md): persisted installation management and namespace release settings
+- [marketplace-packaging.md](services/marketplace-packaging.md): marketplace product packaging, block graph and versions
+- [marketplace-store-search.md](services/marketplace-store-search.md): marketplace store product search
+- [marble-layers.md](services/marble-layers.md): persisted marble layer metadata and tier relationships
+- [marking-presets.md](services/marking-presets.md): organization marking presets and ordering
+- [marking-expressions.md](services/marking-expressions.md): marking-expression algebra and resource resolution
+- [constraint-verification.md](services/constraint-verification.md): marking and resource constraint checks
+- [matrix-companion.md](services/matrix-companion.md): MatrixCompanionService channels, chat integrations and dataset syncs
+- [mandatory-controls.md](services/mandatory-controls.md): mandatory control category and marking operations
+- [markings-enforcement.md](services/markings-enforcement.md): markings enforced on data proxy reads
+- [mandatory-controls.md](services/mandatory-controls.md): persisted mandatory marking categories, access, and resource summaries
+- [organization-management.md](services/organization-management.md): organization lifecycle and permission operations
+- [organization-permission.md](services/organization-permission.md): membership decisions and principal visibility settings
+- [organization-service.md](services/organization-service.md): v2 organization metadata, pagination, and permission reads
+- [roles2.md](services/roles2.md): custom role set and role preview operations
+- [revdb-import.md](services/revdb-import.md): persisted RevDB import lifecycle and jobs
+- [mcp-server-runtime.md](services/mcp-server-runtime.md): Model Context Protocol server
+- [ml-batch-inference.md](services/ml-batch-inference.md): ML batch inference jobs over datasets
+- [ml-live-serving.md](services/ml-live-serving.md): live model deployments
+- [live-deployment-config.md](services/live-deployment-config.md): live deployment configuration and previews
+- [ml-objectives-engine.md](services/ml-objectives-engine.md): ML objective lifecycle
+- [ml-trainers-trees.md](services/ml-trainers-trees.md): tree, forest, boosting, logistic and k-means learners
+- [ml-training-queue.md](services/ml-training-queue.md): in-process training job queue
+- [objects-data-funnel-indexing.md](services/objects-data-funnel-indexing.md): object type indexing states
+- [ontology-v2-actions.md](services/ontology-v2-actions.md): public Ontology API v2 action execution
+- [ontology-v2-metadata.md](services/ontology-v2-metadata.md): public Ontology API v2 metadata reads
+- [ontology-v2-object-sets.md](services/ontology-v2-object-sets.md): public Ontology API v2 object sets
+- [cloud-migration-v2.md](services/cloud-migration-v2.md): reversible Magritte source runtime configuration
+- [multipass-clients.md](services/multipass-clients.md): organization and personal inbound OAuth clients, grants and secret rotation
+- [multipass-oauth2.md](services/multipass-oauth2.md): oauth2 authorize and token endpoints for OSDK apps
+- [scoped-session-definitions.md](services/scoped-session-definitions.md): persisted scoped session definitions
+- [scoped-session-selection.md](services/scoped-session-selection.md): persisted scoped session selections
+- [scoped-titanium-app-config.md](services/scoped-titanium-app-config.md): verified scoped Titanium config revisions and validation
+- [notepad.md](services/notepad.md): Notepad operation contracts and document engines
+- [osdk-sdk.md](services/osdk-sdk.md): ontology SDK generation into the artifacts npm registry
+- [ontology-v2-objects.md](services/ontology-v2-objects.md): public Ontology API v2 object reads, search and count
+- [retention-sweeper.md](services/retention-sweeper.md): scheduled retention policy sweeps
+- [row-level-policy-eval.md](services/row-level-policy-eval.md): granular row level policies applied on reads
+- [sync-incremental.md](services/sync-incremental.md): incremental syncs
+- [time-series-sync-v3.md](services/time-series-sync-v3.md): time series sync operation verification
+- [time-series-migration.md](services/time-series-migration.md): legacy dataset export to v3 sync migration
+- [timeseries-model-training.md](services/timeseries-model-training.md): Quiver forecast compile, evaluate and metrics
+- [transcription.md](services/transcription.md): audio transcription through a provider speech endpoint
+- [resource-token.md](services/resource-token.md): resource-scoped bearer tokens for embedded notepads
+- [ts-quiver-runner.md](services/ts-quiver-runner.md): quiver time series job runner
+- [value-types-app.md](services/value-types-app.md): value-types-manager Conjure and GraphQL handlers
+
+- [actions.md](services/actions.md): actions
+- [scenario-run.md](services/scenario-run.md): Vertex scenario runs and results
+- [scenarios-v2.md](services/scenarios-v2.md): save and apply Vertex scenarios
+- [scenarios-model.md](services/scenarios-model.md): scenario model graph domains
+- [activity.md](services/activity.md): activity
+- [advanced-search-around.md](services/advanced-search-around.md): advanced search around
+- [search-around.md](services/search-around.md): saved search arounds and versions
+- [search-around-v2.md](services/search-around-v2.md): verified v2 copies and bulk reads
+- [secure-tunnels.md](services/secure-tunnels.md): tunnel control-plane clusters, nodes and tokens
+- [secure-development-space.md](services/secure-development-space.md): Apollo connections and local publishing policy
+- [allow-deny-proxy-v2.md](services/allow-deny-proxy-v2.md): allow-deny-proxy-v2
+- [api.md](services/api.md): api gateway
+- [agent-creation-auth.md](services/agent-creation-auth.md): agent creation authorization toggle
+- [action-execution-config.md](services/action-execution-config.md): action execution configuration
+- [ai-fde.md](services/ai-fde.md): ai-fde
+- [job-specs.md](services/job-specs.md): persistent JobSpecService writes, lookups and graph traversal
+- [jobs.md](services/jobs.md): JobsService overview and recent build selection
+- [kairos.md](services/kairos.md): persisted AI FDE matrices and object-set materialization
+- [multipass-exchanger-user.md](services/multipass-exchanger-user.md): user admin status and available remote systems
+- [apollo-mm-player-creator.md](services/apollo-mm-player-creator.md): local managed player provisioning
+- [apollo.md](services/apollo.md): local Apollo control plane
+- [apollo-template.md](services/apollo-template.md): Apollo template lifecycle and applications
+- [bridge-admin.md](services/bridge-admin.md): scoped bridge accounts and gateways
+- [browser-app-config.md](services/browser-app-config.md): versioned browser application configuration
+- [custom-stylesheet.md](services/custom-stylesheet.md): persisted namespace stylesheets
+- [cosmos-config.md](services/cosmos-config.md): Cosmos configuration revisions and validation
+- [custom-approval-policies.md](services/custom-approval-policies.md): enrollment custom approval policies and self-approval settings
+- [custom-source-exploration.md](services/custom-source-exploration.md): Magritte custom source exploration queries
+- [curated-dataset-configuration.md](services/curated-dataset-configuration.md): trace curation dataset configuration and snapshot builds
+- [links-ontologize-jobs.md](services/links-ontologize-jobs.md): persisted link migration job configurations
+- [logic-annotations.md](services/logic-annotations.md): execution annotations
+- [lms-token.md](services/lms-token.md): LMS bearer token issuance
+- [logic-work-state.md](services/logic-work-state.md): shared Eddie draft state
+- [source-creation-auth.md](services/source-creation-auth.md): organization source creation toggle
+- [shared-state-streaming.md](services/shared-state-streaming.md): shared artifacts and presentations
+- [stencil.md](services/stencil.md): persistent stencil decks, reviews, templates, and binaries
+- [namespaced-gaia-config.md](services/namespaced-gaia-config.md): scoped Gaia configuration revisions
+- [ai-fde-namespaces.md](services/ai-fde-namespaces.md): Fusion function namespaces and persisted experiment settings
+- [scoped-pace-app-config.md](services/scoped-pace-app-config.md): scoped Pace application configuration
+- [scoped-pgl-app-config.md](services/scoped-pgl-app-config.md): scoped PGL application configuration
+- [approvals.md](services/approvals.md): approvals
+- [apps-promotion.md](services/apps-promotion.md): apps-promotion
+- [datasets-info.md](services/datasets-info.md): code repository outputs and downstream impact
+- [datasets-v2.md](services/datasets-v2.md): authenticated public dataset and file operations for the platform SDK
+- [env-promotion.md](services/env-promotion.md): Marketplace-backed project promotion and upgrades
+- [backpack.md](services/backpack.md): user preferences and theme
+- [bellaso.md](services/bellaso.md): bellaso and cipher evaluation
+- [deployment-service.md](services/deployment-service.md): Pipeline Builder and workspace deployments
+- [derived-series.md](services/derived-series.md): versioned derived-series artifacts
+- [detailed-security-policy.md](services/detailed-security-policy.md): object-type security policies
+- [derived-measure-template.md](services/derived-measure-template.md): formula parsing and catalog measure resolution
+- [derived-properties.md](services/derived-properties.md): object-derived property loading and aggregation
+- [deployment-catalog.md](services/deployment-catalog.md): ML objective releases and model downloads
+- [slate-datasources-v2.md](services/slate-datasources-v2.md): Slate service API datasources
+- [descriptions.md](services/descriptions.md): batch Compass description patches
+- [artifacts.md](services/artifacts.md): artifacts service
+- [docker-artifacts-recall.md](services/docker-artifacts-recall.md): persisted Docker image recall status
+- [direct-write.md](services/direct-write.md): direct source allocation, views, schema and object publishing
+- [attachments.md](services/attachments.md): blobster attachments
+- [agent-health.md](services/agent-health.md): Magritte agent heartbeat and health
+- [magritte-agents.md](services/magritte-agents.md): persisted agent lifecycle, migration and live proxy configuration
+- [agent-info.md](services/agent-info.md): Magritte agent lifecycle and proxy configuration
+- [agent-builder-transforms.md](services/agent-builder-transforms.md): agent transform, model, and external function definitions
+- [agent-checks.md](services/agent-checks.md): structural and publishability validation for agent graphs
+- [agent-telemetry.md](services/agent-telemetry.md): heartbeat telemetry sessions and observed metric metadata
+- [agent-session.md](services/agent-session.md): verified session events, snapshots, filters and cancellation
+- [ai-fde-settings.md](services/ai-fde-settings.md): per-user settings unions and isolation
+- [ai-service.md](services/ai-service.md): legacy AI completion adapter and ontology suggestions
+- [audit-export.md](services/audit-export.md): audit-export
+- [audit-log-v2-export-orchestration.md](services/audit-log-v2-export-orchestration.md): branch-scoped audit snapshots and cutover
+- [audit-log-v3-export-orchestration.md](services/audit-log-v3-export-orchestration.md): audit snapshots and Iceberg export orchestration
+- [audit-log.md](services/audit-log.md): fossantir audit trail of user actions
+- [audit-log-export.md](services/audit-log-export.md): audit export jobs, pipeline status and the hash chain
+- [channel-service.md](services/channel-service.md): channel service
+- [workshop-module-configuration.md](services/workshop-module-configuration.md): workshop module configuration
+- [cerberus-mt-config-app-config.md](services/cerberus-mt-config-app-config.md): Cerberus configuration revisions
+- [chat-bridge-configuration-app-config.md](services/chat-bridge-configuration-app-config.md): chat bridge configuration revisions
+- [chat-configuration-app-config.md](services/chat-configuration-app-config.md): chat configuration revisions
+- [chat.md](services/chat.md): assist chat lifecycle and availability
+- [checkpoints.md](services/checkpoints.md): checkpoints
+- [check-groups.md](services/check-groups.md): check group permissions
+- [check-issues.md](services/check-issues.md): check incident issue lookup
+- [check-notifications.md](services/check-notifications.md): check and group notification subscriptions
+- [check-state.md](services/check-state.md): check pause, incidents and snooze history
+- [comments.md](services/comments.md): comments service
+- [comment-attachment.md](services/comment-attachment.md): PostgreSQL-backed comment attachment upload and download
+- [units.md](services/units.md): codex hub units service
+- [fossantir-annotations.md](services/fossantir-annotations.md): comment threads on any object, mentions and shareable briefings
+- [on-prem-proxy.md](services/on-prem-proxy.md): on-prem-proxy agent tunnel websocket
+- [compass.md](services/compass.md): compass
+- [organization-and-project.md](services/organization-and-project.md): legacy organization and project hierarchy
+- [project-import.md](services/project-import.md): Compass project import roots and resource context
+- [project-limits.md](services/project-limits.md): enrollment project limits and group overrides
+- [compass-linked-items.md](services/compass-linked-items.md): Compass linked items
+- [compass-tags.md](services/compass-tags.md): Compass tags
+- [compass-search-index.md](services/compass-search-index.md): Compass search metadata, text history and facets
+- [namespace-and-project.md](services/namespace-and-project.md): Compass namespace and project hierarchy
+- [namespace-roles.md](services/namespace-roles.md): namespace custom roles and grants
+- [publication.md](services/publication.md): project previews and granted roles
+- [compass-shares.md](services/compass-shares.md): recipient share inbox
+- [code-assist-proxy.md](services/code-assist-proxy.md): code-assist-proxy
+- [code-environment-executor.md](services/code-environment-executor.md): code-environment-executor
+- [container-vuln-scanner.md](services/container-vuln-scanner.md): container-vuln-scanner
+- [contour.md](services/contour.md): contour
+- [analysis-dashboard.md](services/analysis-dashboard.md): dashboard state, overrides and export permission verification
+- [analysis-dataset.md](services/analysis-dataset.md): batch reference freshness and persisted version verification
+- [analysis-dashboard.md](services/analysis-dashboard.md): dashboard sessions, overrides and export permission verification
+- [analysis-dataset.md](services/analysis-dataset.md): batch reference source refresh verification
+- [analysis-dashboard.md](services/analysis-dashboard.md): dashboard sessions, overrides and export permissions
+- [analysis-dashboard.md](services/analysis-dashboard.md): dashboard session state, overrides and export permission verification
+- [analysis-dataset.md](services/analysis-dataset.md): dataset saving, refresh, project scope and partition verification
+- [analysis-path-service.md](services/analysis-path-service.md): persisted analysis metadata, references, copying and ACL information
+- [column-stats-service.md](services/column-stats-service.md): computed Contour column statistics and enumerations
+- [long-polling-service.md](services/long-polling-service.md): Contour computation job status
+- [mitigation-service.md](services/mitigation-service.md): source access warnings for Contour analyses
+- [contour-backend-multiplexer.md](services/contour-backend-multiplexer.md): compute module runtime and diagnostics shim
+- [control-panel.md](services/control-panel.md): control panel service and organization permissions
+- [authentication-provider.md](services/authentication-provider.md): provider administration, OIDC discovery and SAML metadata
+- [cors-configuration.md](services/cors-configuration.md): enrollment CORS configuration and public API origins
+- [contour-sets.md](services/contour-sets.md): dataset and graph set resolution
+- [contour-results.md](services/contour-results.md): query jobs and computed results
+- [contour-backend-multiplexer.md](services/contour-backend-multiplexer.md): compute module runtime and diagnostics shim
+- [control-panel.md](services/control-panel.md): control panel service and organization permissions
+- [application-permissions.md](services/application-permissions.md): administrator role membership
+- [authentication-provider-scim.md](services/authentication-provider-scim.md): provider-scoped SCIM settings and token generation
+- [enrollment-permissions.md](services/enrollment-permissions.md): enrollment role grants and custom roles
+- [enrollments-permissions.md](services/enrollments-permissions.md): resource-policy-manager enrollment permission checks
+- [enrollment-management.md](services/enrollment-management.md): persisted enrollment lifecycle, hosts and organization assignments
+- [enrollment-preferences.md](services/enrollment-preferences.md): enrollment preference settings and configuration
+- [enrollment-setup-management.md](services/enrollment-setup-management.md): enrollment setup contexts and link lifecycle
+- [test-login.md](services/test-login.md): persisted authentication provider test logins
+- [container-transforms.md](services/container-transforms.md): deployment transform registrations
+- [transforms.md](services/transforms.md): installed transforms, backend profiles and external model discovery
+- [transforms-agents.md](services/transforms-agents.md): persisted repository conversion analysis and agent status
+- [transform-generator.md](services/transform-generator.md): workflow rule code generation
+- [control-panel-domain.md](services/control-panel-domain.md): persisted environment domain registry
+- [customer-managed-domains.md](services/customer-managed-domains.md): local certificate and customer domain lifecycle
+- [deployment-dashboards.md](services/deployment-dashboards.md): deployment dashboard registration and persistence
+- [enrollment-subdomain.md](services/enrollment-subdomain.md): enrollment subdomain registrations, approval tasks and policies
+- [enrollment-resources.md](services/enrollment-resources.md): enrollment queue resource limits
+- [control-panel-filesystems.md](services/control-panel-filesystems.md): filesystem ownership, defaults and migration
+- [deletion-coordinator.md](services/deletion-coordinator.md): deletion coordinator
+- [retention.md](services/retention.md): retention policies for the retention-app, applied through approvals
+- [deployed-apps.md](services/deployed-apps.md): deployed apps and compute module backend (deployedappsapi)
+- [documentation.md](services/documentation.md): documentation service
+- [eddie.md](services/eddie.md): eddie
+- [natural-language-converter.md](services/natural-language-converter.md): graph explanations, suggestions and model-backed generation
+- [pipeline-backend-feature-flags.md](services/pipeline-backend-feature-flags.md): persisted per-pipeline flags
+- [pipeline-builder-user-settings.md](services/pipeline-builder-user-settings.md): per-user builder preferences
+- [pipeline-proposals.md](services/pipeline-proposals.md): persisted proposal reviews, events and lifecycle
+- [pipeline-exporter.md](services/pipeline-exporter.md): repository export and latest status
+- [planning-object-set.md](services/planning-object-set.md): logical object set planning
+- [platform-sdks.md](services/platform-sdks.md): locally supported platform SDK versions
+- [plugin-store.md](services/plugin-store.md): legacy plugins, assignments and Compass migration
+- [instantiated-transforms.md](services/instantiated-transforms.md): instantiated transform validation and expression types
+- [logic-builder.md](services/logic-builder.md): logic resource batch lookup
+- [logic-checks.md](services/logic-checks.md): logic validation and publishability checks
+- [logic-transforms.md](services/logic-transforms.md): logic transform and model catalogs
+- [log-redaction-configuration.md](services/log-redaction-configuration.md): unredacted log enablement and overrides
+- [logic-proposals.md](services/logic-proposals.md): proposal filtering, reviews, events, reset, and close
+- [natural-language-converter.md](services/natural-language-converter.md): local pipeline language helpers
+- [global-monitors.md](services/global-monitors.md): global monitor status reports
+- [pipeline-diff.md](services/pipeline-diff.md): pipeline diffs and reviewed changes
+- [eddie-check-buildable.md](services/eddie-check-buildable.md): pipeline builder buildability checks and output schemas
+- [unmarking-approvals.md](services/unmarking-approvals.md): repository marking modes and pull request decisions
+- [unit-test-runner.md](services/unit-test-runner.md): pipeline unit test jobs and results
+- [upgrade-entities.md](services/upgrade-entities.md): validate and replace logic resource references
+- [user-container-http-proxy.md](services/user-container-http-proxy.md): user container proxy contract and runtime blocker
+- [user-input-table.md](services/user-input-table.md): pipeline input table versions and sandbox usages
+- [user-intake-configuration.md](services/user-intake-configuration.md): provider intake configuration, publication and attributes
+- [user-intake-submission.md](services/user-intake-submission.md): form submissions, challenge-scoped files and intake revocation
+- [edits.md](services/edits.md): edits api
+- [dataset-views.md](services/dataset-views.md): view configuration and dataset snapshot refresh
+- [work-state-operations.md](services/work-state-operations.md): pipeline and workflow drafts
+- [workflow-dependency.md](services/workflow-dependency.md): registered dependency provenance
+- [workflow-migration.md](services/workflow-migration.md): migration progress
+- [workshop-control-panel.md](services/workshop-control-panel.md): kiosk and external URI settings
+- [workshop-llm.md](services/workshop-llm.md): unresolved generation and selection payloads
+- [workshop-migration.md](services/workshop-migration.md): failed-transform migration previews
+- [workshop-usage-metrics.md](services/workshop-usage-metrics.md): metrics computed from received events
+- [webhook-executor.md](services/webhook-executor.md): saved and unsaved webhook execution
+- [email-service.md](services/email-service.md): email-service
+- [email-domain.md](services/email-domain.md): enrollment custom sender domains
+- [enrollment-host-settings.md](services/enrollment-host-settings.md): enrollment login host settings
+- [eulamanager.md](services/eulamanager.md): eulamanager
+- [aip-agents.md](services/aip-agents.md): agent versions, publishing, deployments, metrics and dependencies
+- [agent-definitions.md](services/agent-definitions.md): agent definition and spec lookups
+- [agent-engine-branches.md](services/agent-engine-branches.md): agent session branches and snapshots
+- [agent-engine-forms.md](services/agent-engine-forms.md): shared forms definition routes
+- [extended-token-ttl.md](services/extended-token-ttl.md): namespace extended token TTL allowlists
+- [external-transforms.md](services/external-transforms.md): external function installation and pipeline grants
+- [external-transforms-config.md](services/external-transforms-config.md): repository transform setup and caller-scoped removal
+- [external-systems.md](services/external-systems.md): container source and direct credential configuration
+- [fforms.md](services/fforms.md): fforms
+- [flow-capture.md](services/flow-capture.md): capture metadata, markdown, and media attachments
+- [fork.md](services/fork.md): Vertex fork records and status
+- [deployment-files.md](services/deployment-files.md): deployment file contents, search and moves
+- [user-container-http-proxy.md](services/user-container-http-proxy.md): deployment-scoped user container HTTP proxy and used ports
+- [ai-fde-regions.md](services/ai-fde-regions.md): AI FDE region operations backed by Fusion documents
+- [ai-fde-report-attachments.md](services/ai-fde-report-attachments.md): report attachment metadata and trash
+- [report-lock.md](services/report-lock.md): persisted report widget locks and ownership
+- [report-replacement.md](services/report-replacement.md): persisted report replacement links and primary selection
+- [vector-report.md](services/vector-report.md): Vector report widget references and computed table previews
+- [workbook-console.md](services/workbook-console.md): SQL console execution, polling, cancellation and reset
+- [fusion.md](services/fusion.md): fusion dataset sources and lookup formulas
+- [furnace-stored-procedures.md](services/furnace-stored-procedures.md): versioned SQL stored procedures and function publication
+- [furnace-sql.md](services/furnace-sql.md): SQL parsing, transpilation and persisted output targets
+- [stored-procedures.md](services/stored-procedures.md): camel-case stored-procedure routes and executable function versions
+- [fusion-file-conversion.md](services/fusion-file-conversion.md): fusion file conversion
+- [fusion-objects.md](services/fusion-objects.md): source refresh for fusion object sessions
+- [fusion-function-library.md](services/fusion-function-library.md): fusion core namespace function registry
+- [flow.md](services/flow.md): flow
+- [workbook-stash.md](services/workbook-stash.md): workbook stash recents
+- [workbook-v1.md](services/workbook-v1.md): workbook documents and sheets
+- [streaming-profiles.md](services/streaming-profiles.md): streaming profile discovery and imports
+- [logic-execution-telemetry.md](services/logic-execution-telemetry.md): logic execution telemetry
+- [logic-interactive-code.md](services/logic-interactive-code.md): isolated interactive TypeScript execution
+- [logic-transforms.md](services/logic-transforms.md): logic transform, model, and external transform catalogs
+- [log-redaction-configuration.md](services/log-redaction-configuration.md): persisted project and resource log redaction enablement
+- [logs-query.md](services/logs-query.md): filtered session log reads and downloads
+- [make2.md](services/make2.md): dependency-aware build previews and execution
+- [computed-stats-v2.md](services/computed-stats-v2.md): computed dataset statistics and persisted indexes
+- [foundry-dependency-service.md](services/foundry-dependency-service.md): foundry dependency service
+- [foundry-evals.md](services/foundry-evals.md): foundry evals
+- [feedback-loop.md](services/feedback-loop.md): versioned feedback loop configuration
+- [evaluator-registry.md](services/evaluator-registry.md): evaluator registry and versioned specifications
+- [foundry-inference.md](services/foundry-inference.md): sensitive data scanner registries, configs and scans
+- [foundry-ml-live.md](services/foundry-ml-live.md): ml live
+- [inference-ledger.md](services/inference-ledger.md): persistent inference history dataset and toggles
+- [foundry-sql-server.md](services/foundry-sql-server.md): SQL query explain, info, and multi-stream
+- [compute.md](services/compute.md): pluggable compute providers for transforms, training, inference and serving
+- [foundry-telemetry-service.md](services/foundry-telemetry-service.md): foundry telemetry service
+- [excavator.md](services/excavator.md): persisted pipeline migration runs, selections, status and cancellation
+- [execution-history-query.md](services/execution-history-query.md): persisted execution logs, request history, streamed spans and searches
+- [telemetry-storage-config.md](services/telemetry-storage-config.md): organization telemetry export configurations
+- [telemetry-logs.md](services/telemetry-logs.md): persistent client telemetry log ingestion
+- [telemetry-info.md](services/telemetry-info.md): metric session and container metadata lookups
+- [telemetry-monitor-template.md](services/telemetry-monitor-template.md): producer templates and Object Sentinel monitor drafts
+- [telemetry-ingest-query.md](services/telemetry-ingest-query.md): telemetry ingest rings, histogram buckets and metric queries
+- [foundry-templates.md](services/foundry-templates.md): foundry templates (create, versions, blacklist, configuration)
+- [templates-entity-migration.md](services/templates-entity-migration.md): migration client contract and singleton ontology blocker
+- [foundryml.md](services/foundryml.md): foundryml
+- [function-executor.md](services/function-executor.md): function-executor
+- [foundry-stats.md](services/foundry-stats.md): column overlap and batch stats operations
+- [fractals-agents.md](services/fractals-agents.md): persisted Fractals agent configurations and redirects
+- [function-branches.md](services/function-branches.md): function branch membership, rebase and range validation
+- [function-contracts.md](services/function-contracts.md): versioned function contracts and implementation validation
+- [function-registry.md](services/function-registry.md): function registry
+- [functions-back-compat.md](services/functions-back-compat.md): published function signature compatibility checks
+- [functions-examples.md](services/functions-examples.md): computed Pipeline Builder function examples
+- [gaia-app-config.md](services/gaia-app-config.md): scoped Gaia application config revisions and validation
+- [gaia-enhancements-app-config.md](services/gaia-enhancements-app-config.md): scoped Gaia enhancements revisions and validation
+- [gotham-gaia-follow-along.md](services/gotham-gaia-follow-along.md): shared camera, cursor, selection and session handoff
+- [gaia-map.md](services/gaia-map.md): persisted Gaia maps, layers, annotations, filters, copies and Opus conversion
+- [functions.md](services/functions.md): functions
+- [fossantir-agent-mcp.md](services/fossantir-agent-mcp.md): planned fossantir agent and mcp prefixes
+- [gatekeeper.md](services/gatekeeper.md): gatekeeper (authorization)
+- [graphql-gateway.md](services/graphql-gateway.md): graphql-gateway
+- [highbury-coordinator-api.md](services/highbury-coordinator-api.md): highbury coordinator
+- [highbury-search-node-master-api.md](services/highbury-search-node-master-api.md): highbury search node master
+- [hyperauto.md](services/hyperauto.md): hyperauto
+- [object-view-configuration.md](services/object-view-configuration.md): Hubble v7/v8 configuration history and branch rebase
+- [inbound-message-listener.md](services/inbound-message-listener.md): inbound-message-listener
+- [interventions.md](services/interventions.md): interventions
+- [unified-management-metrics.md](services/unified-management-metrics.md): telemetry and tile source buckets
+- [unified-search.md](services/unified-search.md): unified search rulesets, query inspection, and persisted feeds
+- [unit-test-preview.md](services/unit-test-preview.md): pipeline unit-test transform previews
+- [io.md](services/io.md): io / s3 proxy
+- [issues.md](services/issues.md): issues (`issuesapi`, prefix `/issues/api`)
+- [issue-search-v2.md](services/issue-search-v2.md): filtered issue search and aggregation verification
+- [issues-comments.md](services/issues-comments.md): issue comment paging and the shared comment thread
+- [issue-templates.md](services/issue-templates.md): persisted issue templates
+- [issue-rules.md](services/issue-rules.md): scoped issue rules and status transitions
+- [issue-config.md](services/issue-config.md): persisted support teams and issue support configuration
+- [jemma.md](services/jemma.md): jemma
+- [code-security-tokens.md](services/code-security-tokens.md): persisted authoring git tokens and secret associations
+- [jigsaw.md](services/jigsaw.md): jigsaw
+- [judy.md](services/judy.md): judy
+- [language-model-service.md](services/language-model-service.md): language-model-service
+- [semantic-search.md](services/semantic-search.md): persisted semantic indexes, document embedding updates, and cosine search
+- [licenses.md](services/licenses.md): organization container licenses and seat usage
+- [llm-usage.md](services/llm-usage.md): LLM usage attribution and timeseries
+- [ml-toolkit.md](services/ml-toolkit.md): model adapters, python-backed training and model versions
+- [linter.md](services/linter.md): linter
+- [log-receiver.md](services/log-receiver.md): log receiver
+- [log-deletion.md](services/log-deletion.md): owner-scoped persisted log and search deletion
+- [logs-query.md](services/logs-query.md): container session log reads, filters, blobs, and downloads
+- [gaia-search-template-config.md](services/gaia-search-template-config.md): versioned Gaia search-template configuration
+- [map-layer.md](services/map-layer.md): map layer persistence
+- [map-routing.md](services/map-routing.md): dataset-backed routes and isochrones
+- [map-rendering-api.md](services/map-rendering-api.md): map rendering api
+- [map-rendering-service-ws.md](services/map-rendering-service-ws.md): map rendering websocket
+- [map-rendering-service.md](services/map-rendering-service.md): map rendering service
+- [map-symbol-management.md](services/map-symbol-management.md): symbol types, versions, examples, and uploads
+- [marble-server.md](services/marble-server.md): marble-server map tiles
+- [mcp-service-api.md](services/mcp-service-api.md): mcp service api
+- [pipeline-markings.md](services/pipeline-markings.md): pipeline marking inheritance and unmarking settings
+- [marketplace.md](services/marketplace.md): marketplace product versions and packaged outputs
+- [marketplace-stores.md](services/marketplace-stores.md): marketplace definitions and managed-store settings
+- [marketplace-draft-groups.md](services/marketplace-draft-groups.md): persisted draft group versions and finalization
+- [autosaved-app-state.md](services/autosaved-app-state.md): versioned Hubble autosave storage
+- [automatic-upgrades-status.md](services/automatic-upgrades-status.md): persisted installation upgrade state
+- [automation-settings.md](services/automation-settings.md): persisted installation upgrade settings
+- [billing-metadata.md](services/billing-metadata.md): enrollment and project billing era metadata
+- [blobster-files.md](services/blobster-files.md): Blobster metadata and health operations
+- [marketplace-blocks.md](services/marketplace-blocks.md): Marketplace block versions and shape generation
+- [marketplace-maven-group.md](services/marketplace-maven-group.md): persisted marketplace Maven identifiers
+- [marketplace-installables.md](services/marketplace-installables.md): state-backed installable products, versions, attachments and diffs
+- [mcp.md](services/mcp.md): mcp
+- [osdk-sdk-graphql.md](services/osdk-sdk-graphql.md): Ontology SDK generation GraphQL operations for Developer Console applications
+- [mio-tiling.md](services/mio-tiling.md): mio tiling
+- [mio.md](services/mio.md): mio
+- [mio-binary-image.md](services/mio-binary-image.md): binary image rendering, local embeddings and OCR
+- [mio-media-schema.md](services/mio-media-schema.md): compatible media input formats
+- [model-import.md](services/model-import.md): configured model provider imports
+- [model-metric-pinning.md](services/model-metric-pinning.md): persistent chart and metric pins
+- [model-metrics.md](services/model-metrics.md): metric sets, subset indexes and queries
+- [model-registration.md](services/model-registration.md): deployment model registrations
+- [monitoring-incidents.md](services/monitoring-incidents.md): monitoring view incident lifecycle and categories
+- [monitoring.md](services/monitoring.md): legacy monitoring view and check-group aggregation
+- [monitoring-v2.md](services/monitoring-v2.md): v2 monitoring views, default actions and target rule queries
+- [proxied-multipart-upload.md](services/proxied-multipart-upload.md): proxied multipart uploads
+- [property-security-group-evaluation.md](services/property-security-group-evaluation.md): property security group policy previews
+- [models.md](services/models.md): models
+- [ai-fde-model-v2.md](services/ai-fde-model-v2.md): ai-fde model v2 catalog management
+- [ai-fde-model-v3.md](services/ai-fde-model-v3.md): ai-fde model v3 versions and codegen metadata
+- [ai-fde-model-graph.md](services/ai-fde-model-graph.md): ai-fde temporary model graphs
+- [glutton-import.md](services/glutton-import.md): glutton imports backed by postgres kv and catalog datasets
+- [gotham-activity-consumer.md](services/gotham-activity-consumer.md): activity feed, read state and subscriptions
+- [gotham-subscriptions.md](services/gotham-subscriptions.md): private Gotham Inbox object watches, search feeds and geofence event snapshots
+- [gotham-inbox-producer.md](services/gotham-inbox-producer.md): public send inbox messages endpoint for external alert producers
+- [gotham-public-links.md](services/gotham-public-links.md): opt-in public read-only snapshot links, oEmbed and link previews for Gotham artifacts
+- [model-enrollment-management.md](services/model-enrollment-management.md): model enrollment configuration and replica profiles
+- [ml-studio-runs.md](services/ml-studio-runs.md): model studio experiment runner, grid search and cross validation
+- [models-experiments.md](services/models-experiments.md): models ExperimentService, training runs as experiments, series, tables and parquet reads
+- [models-registry.md](services/models-registry.md): models ModelService, branches, versions and promotion
+- [models-evaluations.md](services/models-evaluations.md): models EvaluationsService, sets, evaluations and logged artifacts
+- [foundryml-evaluation-config.md](services/foundryml-evaluation-config.md): objective evaluators, evaluation config and data
+- [foundryml-evaluation-runs.md](services/foundryml-evaluation-runs.md): objective metric runs and queued evaluation pipeline batches
+- [foundryml-deployments.md](services/foundryml-deployments.md): objective deployment management
+- [foundryml-acls.md](services/foundryml-acls.md): foundry ml permission flags
+- [foundryml-objective-details.md](services/foundryml-objective-details.md): ObjectiveService detail state, evaluation and verification
+- [submission-comments.md](services/submission-comments.md): persisted objective submission comments
+- [foundryml-model-dataset.md](services/foundryml-model-dataset.md): model dataset transaction metadata and replacements
+- [artifact-service.md](services/artifact-service.md): shared contour and quiver ArtifactService
+- [artifact-snapshots.md](services/artifact-snapshots.md): persisted Quiver artifact snapshots
+- [artifacts-drivers.md](services/artifacts-drivers.md): uploaded source driver archives
+- [artifact-admin.md](services/artifact-admin.md): artifact security, bulk jobs, graveyard and RTP queues
+- [artifact-frontend-config.md](services/artifact-frontend-config.md): artifact frontend configuration and revision history
+- [artifact-peering.md](services/artifact-peering.md): local artifact peering queue, status, clock and allowlist operations
+- [artifact-peering-config.md](services/artifact-peering-config.md): persisted artifact peering configuration
+- [artifact-replatforming-peering-management.md](services/artifact-replatforming-peering-management.md): persisted ARP flags
+- [widget-registry-sets.md](services/widget-registry-sets.md): widget sets, releases and widgets
+- [webhook-registry.md](services/webhook-registry.md): versioned webhook registry
+- [module.md](services/module.md): module
+- [monocle-search.md](services/monocle-search.md): monocle search
+- [opus-search-arounds.md](services/opus-search-arounds.md): saved search-around indexing
+- [multipass-groups.md](services/multipass-groups.md): multipass group administration
+- [group-interface.md](services/group-interface.md): AI FDE bulk groups and nested memberships
+- [multipass-consent.md](services/multipass-consent.md): OAuth consent requests and grants
+- [table-metadata.md](services/table-metadata.md): monocle table metadata
+- [transaction-metadata.md](services/transaction-metadata.md): transaction code and build history lookup
+- [transformation-support.md](services/transformation-support.md): local media transformation capabilities
+- [troubleshooting.md](services/troubleshooting.md): monitoring reports and status history
+- [trash.md](services/trash.md): Compass trash and permanent deletion tracking
+- [test-results.md](services/test-results.md): CI job test results
+- [time-series-alert-validation.md](services/time-series-alert-validation.md): time series alert validation, template instances, and replay
+- [monocle-refresh.md](services/monocle-refresh.md): monocle lineage refresh
+- [monocle-graph.md](services/monocle-graph.md): graph lineage and traversal operations
+- [monocle-graphql.md](services/monocle-graphql.md): monocle graphql schema and transaction queries
+- [notifications.md](services/notifications.md): notifications
+- [subscriptions.md](services/subscriptions.md): persisted channel subscriptions
+- [notifications-redaction.md](services/notifications-redaction.md): organization notification redaction settings
+- [oauth2-clients.md](services/oauth2-clients.md): oauth2 clients
+- [outbound-apps-registry.md](services/outbound-apps-registry.md): organization-scoped outbound OAuth2 apps
+- [organization-triaging.md](services/organization-triaging.md): provider user and group rules
+- [output-metadata.md](services/output-metadata.md): source-scoped output metadata
+- [overview-v3.md](services/overview-v3.md): filtered data health reports
+- [parameter-service.md](services/parameter-service.md): workbook parameters and usage lookup
+- [path-v2.md](services/path-v2.md): persisted workbook paths and node ordering
+- [object-sentinel.md](services/object-sentinel.md): object sentinel
+- [nexus-configuration.md](services/nexus-configuration.md): namespace-scoped Nexus configuration
+- [object-set-scroll.md](services/object-set-scroll.md): object set scrolling
+- [monitor-registry-operations.md](services/monitor-registry-operations.md): monitor registry branch, ownership, reference and configuration operations
+- [monitor-validation.md](services/monitor-validation.md): monitor create and update validation
+- [monitor-events.md](services/monitor-events.md): persisted monitor event history and views
+- [monitor-executor.md](services/monitor-executor.md): monitor batch validation, effect summaries and retries
+- [module-group-multiplexing.md](services/module-group-multiplexing.md): verified worker job submission, results, status and cancellation
+- [monitor-metrics.md](services/monitor-metrics.md): derived automation dependencies, telemetry and traces
+- [object-set-service.md](services/object-set-service.md): object-set-service
+- [object-set-watcher.md](services/object-set-watcher.md): object set watcher
+- [ts-monitors.md](services/ts-monitors.md): time series monitors
+- [objects-writeback.md](services/objects-writeback.md): objects-writeback / actions
+- [ontologize-jobs.md](services/ontologize-jobs.md): persisted object import job state
+- [ontology-access-requests.md](services/ontology-access-requests.md): approval-backed ontology entity access requests
+- [object-set-suggest.md](services/object-set-suggest.md): object-set term suggestions
+- [ontology-associations.md](services/ontology-associations.md): persisted ontology entity-to-resource associations
+- [ontology-branch.md](services/ontology-branch.md): ontology branch operations
+- [ontology-metadata.md](services/ontology-metadata.md): ontology-metadata
+- [ontology-interface.md](services/ontology-interface.md): legacy ontology metadata and resources
+- [ontology-metadata-search.md](services/ontology-metadata-search.md): live ontology search and semantic index status
+- [ontology-metadata-workflow.md](services/ontology-metadata-workflow.md): ontology Taurus workflow listing
+- [ontology-modification.md](services/ontology-modification.md): ontology metadata changes and lifecycle
+- [ontology-entity-metadata.md](services/ontology-entity-metadata.md): persisted system metadata and streaming profiles
+- [ontology-formatting.md](services/ontology-formatting.md): persisted formatting rule-set loaders
+- [ontology-entities-migration.md](services/ontology-entities-migration.md): migration reads and cross-ontology migration blockers
+- [ontology-gotham-type-mapping.md](services/ontology-gotham-type-mapping.md): local ontology type mapping catalog and translation eligibility
+- [ontology-scenarios-internal.md](services/ontology-scenarios-internal.md): preallocated ontology scenarios and shared fork resolution
+- [ontology-scenarios-service.md](services/ontology-scenarios-service.md): persisted scenario fork resolution and router verification
+- [ontology-transactions.md](services/ontology-transactions.md): persisted edit buffers and transaction lifecycle
+- [operators.md](services/operators.md): intervention organization summaries and exports
+- [ontology-schema-migrations.md](services/ontology-schema-migrations.md): schema transitions and implementing object compliance
+- [openapi-generate.md](services/openapi-generate.md): generated object API descriptions
+- [ontology-organization.md](services/ontology-organization.md): persisted organization settings
+- [ontology-packages.md](services/ontology-packages.md): ontology package ownership and membership
+- [ontology-llm.md](services/ontology-llm.md): configured model string plugins
+- [ontology-permissions.md](services/ontology-permissions.md): ontology entity roles, project migrations and permissions
+- [organization-preferences.md](services/organization-preferences.md): organization preference settings
+- [ontology-v2-aggregate.md](services/ontology-v2-aggregate.md): public ontology api v2 aggregation
+- [ontology-v2-links.md](services/ontology-v2-links.md): ontology API v2 linked object reads
+- [ontology-v2-queries.md](services/ontology-v2-queries.md): ontology v2 query execution
+- [ontology-v2-timeseries.md](services/ontology-v2-timeseries.md): ontology v2 object time series routes
+- [opus-server.md](services/opus-server.md): opus server
+- [orchestrator.md](services/orchestrator.md): orchestrator
+- [pltcorp-communications.md](services/pltcorp-communications.md): pltcorp communications
+- [pass.md](services/pass.md): pass (/pass/api), no client caller found
+- [people.md](services/people.md): people (/people/api)
+- [peering.md](services/peering.md): persistent Multipass peering mappings and local payload exchange
+- [pipeline-approval-policy.md](services/pipeline-approval-policy.md): pipeline approval policy persistence and migration preview
+- [pipeline-bootstrap.md](services/pipeline-bootstrap.md): time-series backing pipeline generation
+- [pipeline-builder-evals.md](services/pipeline-builder-evals.md): pipeline evaluation checks and jobspec persistence
+- [permissions.md](services/permissions.md): resource, marking and series permission previews
+- [restricted-view.md](services/restricted-view.md): persisted branch rebases and transaction snapshots
+- [resource-updates.md](services/resource-updates.md): persisted Carbon walkthroughs and archival
+- [resolution.md](services/resolution.md): entity-resolution synonyms and paging
+- [repository-exports.md](services/repository-exports.md): repository export settings and allowed markings
+- [resource-stats.md](services/resource-stats.md): resource view, favorite and contribution aggregates
+- [registered-model.md](services/registered-model.md): enrollment and live model registration
+- [repository-inventory.md](services/repository-inventory.md): default-branch resource and transform discovery
+- [request-access.md](services/request-access.md): Compass requests backed by versioned Approvals tasks
+- [persistence-state.md](services/persistence-state.md): persistent service state helpers
+- [phonograph2-export.md](services/phonograph2-export.md): phonograph2-export
+- [phonograph2-objects.md](services/phonograph2-objects.md): phonograph2-objects
+- [phonograph2.md](services/phonograph2.md): phonograph2
+- [table-metadata-operations.md](services/table-metadata-operations.md): table metadata service operations
+- [table-registry-operations.md](services/table-registry-operations.md): table registry service operations
+- [table-reindex-operations.md](services/table-reindex-operations.md): table reindex job service operations
+- [table-search-operations.md](services/table-search-operations.md): table search service operations
+- [quiver.md](services/quiver.md): quiver persistence and publication
+- [release-notes.md](services/release-notes.md): release note queries and media
+- [repository-bootstrapper.md](services/repository-bootstrapper.md): repository bootstrapper
+- [repository-upgrades.md](services/repository-upgrades.md): repository upgrade operations
+- [recipes.md](services/recipes.md): recipes (workflow automation helper)
+- [resource-policy-manager.md](services/resource-policy-manager.md): resource-policy-manager
+- [clips.md](services/clips.md): persistent clips, captures, media and tokens
+- [cloud-identity.md](services/cloud-identity.md): cloud identities and credential lookup
+- [resource-queues.md](services/resource-queues.md): persisted resource queues and scope queries
+- [usage-accounts-v2.md](services/usage-accounts-v2.md): persisted usage accounts and enrollment permissions
+- [network-egress-policies.md](services/network-egress-policies.md): network egress policies
+- [network-policy.md](services/network-policy.md): ai-fde network policy persistence and groups
+- [resource-renderer.md](services/resource-renderer.md): resource renderer
+- [rosetta.md](services/rosetta.md): rosetta
+- [rosetta-content.md](services/rosetta-content.md): persisted documentation publications and Conjure definitions
+- [row-level-policy-service-api.md](services/row-level-policy-service-api.md): row level policy service
+- [secure-development-space-manager-api.md](services/secure-development-space-manager-api.md): secure development space manager
+- [share-link-service.md](services/share-link-service.md): share link service
+- [scheduler.md](services/scheduler.md): scheduler persistence, run now and monitored items
+- [scheduler-deployments.md](services/scheduler-deployments.md): keyed schedule deployments and delegated builds
+- [sites-service.md](services/sites-service.md): sites service
+- [hosted-apps.md](services/hosted-apps.md): static custom apps under `/fossantir/apps` and their kv state
+- [soho-service.md](services/soho-service.md): soho-service
+- [solution-design.md](services/solution-design.md): persisted pattern lookup
+- [simulation-v2.md](services/simulation-v2.md): persisted simulation batches, graphs, summaries, mappings, and cancellation
+- [spark-ui-reporter.md](services/spark-ui-reporter.md): spark-ui applications from build runs and reported Spark runs
+- [stargate.md](services/stargate.md): stargate
+- [user-directory.md](services/user-directory.md): legacy directory accounts and passkeys
+- [user-history.md](services/user-history.md): persisted per-user recent resource views
+- [user-settings.md](services/user-settings.md): favorites, builder and batch settings
+- [stemma-git-transport.md](services/stemma-git-transport.md): git smart http transport for code repositories
+- [stemma-pull-request.md](services/stemma-pull-request.md): stemma pull request
+- [policy-service.md](services/policy-service.md): repository branch and approval task policies
+- [stemma-settings.md](services/stemma-settings.md): repository checks and merge modes
+- [eddie-ontology-proxy.md](services/eddie-ontology-proxy.md): pipeline ontology proxy
+- [stemma.md](services/stemma.md): stemma
+- [branch-protection.md](services/branch-protection.md): branch protection policy and code repository branch protection
+- [polis-config.md](services/polis-config.md): verified Polis configuration revisions and validation
+- [polis-admin.md](services/polis-admin.md): organization configuration and secret exports
+- [polis.md](services/polis.md): local gazetteer search and reverse geocoding
+- [policy.md](services/policy.md): repository and approval task PolicyService mounts
+- [branch-service.md](services/branch-service.md): persisted BranchService operations, proposals and deployments
+- [support-manager.md](services/support-manager.md): support manager
+- [task-store.md](services/task-store.md): Magritte task and source metadata storage
+- [taurus.md](services/taurus.md): taurus
+- [third-party-applications.md](services/third-party-applications.md): third-party-applications
+- [tiles2.md](services/tiles2.md): tiles2
+- [type-group-orgs.md](services/type-group-orgs.md): type group organizations
+- [twofa-totp.md](services/twofa-totp.md): twofa totp enrollment, verify, recovery codes and admin reset
+- [twofamanager.md](services/twofamanager.md): twofamanagerapi
+- [usage-aggregator.md](services/usage-aggregator.md): usage-aggregator
+- [usage-monitors.md](services/usage-monitors.md): enrollment usage monitors
+- [user-activity-metrics.md](services/user-activity-metrics.md): useractivitymetricsapi
+- [vector.md](services/vector.md): vector
+- [environment-service.md](services/environment-service.md): workbook environments and package discovery
+- [error-enhancer.md](services/error-enhancer.md): local error explanations
+- [session-history.md](services/session-history.md): persisted Vector session history
+- [session-rollback.md](services/session-rollback.md): branch session pinning
+- [template-group.md](services/template-group.md): persisted workbook template groups and node changes
+- [workbook-service.md](services/workbook-service.md): Insight workbook updates and version history
+- [workbook-build-v2.md](services/workbook-build-v2.md): workbook build selection and cancellation
+- [workbook-duplicate.md](services/workbook-duplicate.md): workbook branch duplication and cross-project imports
+- [tagging-config.md](services/tagging-config.md): tagging configuration revisions and validation
+- [video-app-config.md](services/video-app-config.md): scoped video configuration versions, validation and import
+- [video-config.md](services/video-config.md): edge stream and observation configuration reads
+- [wire-titanium-workspace-config.md](services/wire-titanium-workspace-config.md): workspace metadata and command configuration
+- [terminal.md](services/terminal.md): isolated workspace terminal commands
+- [template-service.md](services/template-service.md): Vector and Codex template operations
+- [webhooks.md](services/webhooks.md): webhooks
+- [webhooks-runtime.md](services/webhooks-runtime.md): webhook execution runtime, output mapping and execution history
+- [websocket-shims.md](services/websocket-shims.md): websocket endpoint shims
+- [widget-registry.md](services/widget-registry.md): widget-registry
+- [workflow-builder-service.md](services/workflow-builder-service.md): legacy sandboxes, publishing, migration and commit graph operations
+- [workflow-builder-transforms.md](services/workflow-builder-transforms.md): backend transform and model definitions
+- [workflow-diff.md](services/workflow-diff.md): snapshot diffs
+- [workflow-execution-history.md](services/workflow-execution-history.md): execution logs
+- [workflow-release.md](services/workflow-release.md): release resource lookup
+- [application-metadata.md](services/application-metadata.md): workspace application metadata and commands
+- [workspace-preview.md](services/workspace-preview.md): developer preview sessions
+- [workspace-user-settings.md](services/workspace-user-settings.md): per-user feature flags
+- [workbench.md](services/workbench.md): persisted workbench boards and configuration
+- [workspace.md](services/workspace.md): workspace service
+- [workspace-settings.md](services/workspace-settings.md): organization and enrollment settings, platform logo and the login logo
+- [speedtest.md](services/speedtest.md): local transfer generation and persisted network measurements
+- [space.md](services/space.md): persisted space ownership, domains, markings and visibility
+- [static-subscription.md](services/static-subscription.md): namespace-scoped feed configuration
+- [gotham-artifact-import.md](services/gotham-artifact-import.md): persisted import configuration and lifecycle
+- [gotham-appbar-config.md](services/gotham-appbar-config.md): versioned app bar configuration
+- [guardian-managed-repository.md](services/guardian-managed-repository.md): repository registration
+
+- [smtp.md](services/smtp.md): enrollment SMTP configuration and encrypted credentials
+- [solution-design-review.md](services/solution-design-review.md): diagram review message persistence
+- [source-certificates.md](services/source-certificates.md): encrypted source certificate bundles and redaction
+- [source-service.md](services/source-service.md): tiles2 source id encoding
+- [source-runtime.md](services/source-runtime.md): grant-checked source connection parameters, proxy tokens and resolved credentials
+- [spark-reporter-metrics.md](services/spark-reporter-metrics.md): executor ids, stack traces, jstack, memory histograms and JFR recordings captured to postgres
+- [write-mode.md](services/write-mode.md): legacy workflow sandboxes, publication, version history and object runs
+- [mfa-management.md](services/mfa-management.md): authentication provider MFA configuration
+- [mm-environments.md](services/mm-environments.md): mission manager environments and Apollo plans
+- [metrics.md](services/metrics.md): bucketed build metrics
+- [spark-session.md](services/spark-session.md): workbook branch preview cache listing and invalidation
+
+## apps
+
+one note per frontend app.
+
+- [admin.md](apps/admin.md): admin dashboard
+- [agent-manager.md](apps/agent-manager.md): agent-manager, blocked on missing app shell
+- [ai-fde.md](apps/ai-fde.md): ai-fde
+- [aip-agents.md](apps/aip-agents.md): aip-agents and agent-engine
+- [aip-analyst.md](apps/aip-analyst.md): aip-analyst
+- [aip-assist.md](apps/aip-assist.md): aip-assist
+- [aip-assist-tutorials.md](apps/aip-assist-tutorials.md): walkthroughs app
+- [workbench-profile.md](apps/workbench-profile.md): persisted civilian board panels, checklist requirements and ontology property configuration
+- [gotham.md](apps/gotham.md): our own Gotham-style Gaia, Graph, Object Explorer and Dossier apps under `/gotham`
+- [gotham-slides-collaboration.md](apps/gotham-slides-collaboration.md): revision-checked standalone deck saves and explicit draft recovery
+- [linter.md](apps/linter.md): linter app at /workspace/linter
+- [application-portal.md](apps/application-portal.md): application portal at /workspace/apps, blocked on missing chunks
+- [blacksmith-app.md](apps/blacksmith-app.md): preparation editor at /workspace/blacksmith-app
+- [builder.md](apps/builder.md): pipeline builder at /workspace/builder
+- [blueprint-apps.md](apps/blueprint-apps.md): fossantir connections and access apps built with blueprint
+- [aip-autopilot.md](apps/aip-autopilot.md): aip-autopilot
+- [pilot-app.md](apps/pilot-app.md): pilot-app, prompt screen and the model api names it accepts
+- [preview-app.md](apps/preview-app.md): preview-app, blobster file previews and Compass file uploads
+- [cipher-app.md](apps/cipher-app.md): cipher splash page, rebuilt chunks and what still breaks
+- [approvals-app.md](apps/approvals-app.md): approvals inbox and request details
+- [artifacts.md](apps/artifacts.md): artifacts app
+- [authoring.md](apps/authoring.md): authoring (code workspace)
+- [cop.md](apps/cop.md): common operating picture example app with the ops map, alerts inbox and tasking on one screen
+- [carbon.md](apps/carbon.md): carbon
+- [carbon-configuration-read.md](services/carbon-configuration-read.md): legacy workspace version reads
+- [carbon-configuration-write.md](services/carbon-configuration-write.md): legacy workspace writes
+- [carbon-resource-updates.md](services/carbon-resource-updates.md): persisted resource update content
+- [checkpoints-app.md](apps/checkpoints-app.md): checkpoints-app
+- [code-templates.md](apps/code-templates.md): code templates picker and repository bootstrap
+- [code-workspaces.md](apps/code-workspaces.md): code workspaces (foundry-container-service)
+- [code.md](apps/code.md): code repositories
+- [codex-hub.md](apps/codex-hub.md): codex-hub
+- [template-service.md](services/template-service.md): persisted Codex template lifecycle, rendering, and compilation
+- [template-storage.md](services/template-storage.md): versioned Codex template storage
+- [compute-module.md](apps/compute-module.md): compute modules
+- [contour.md](apps/contour.md): contour app
+- [control-panel.md](apps/control-panel.md): control-panel
+- [compass-data-catalog.md](apps/compass-data-catalog.md): Compass data catalog collections and promoted files
+- [custom-widgets.md](apps/custom-widgets.md): custom-widgets, blocked on missing chunks
+- [data-ingestion-app.md](apps/data-ingestion-app.md): data ingestion app, blocked on missing chunks
+- [data-integration.md](apps/data-integration.md): retired data-integration prefix and its deep-link redirects
+- [dataset-app.md](apps/dataset-app.md): dataset app
+- [investigations.md](apps/investigations.md): our own hosted investigation app with search, dossier, link graph and saved cases
+- [dev-console-app.md](apps/dev-console-app.md): developer console, renders, three chunks missing
+- [developer-branching.md](apps/developer-branching.md): developer branching app
+- [developer-settings-app.md](apps/developer-settings-app.md): developer settings, opt-in developer mode and preview overrides
+- [documentation.md](apps/documentation.md): local documentation app that renders the docs folder and release notes
+- [foundry-inference-app.md](apps/foundry-inference-app.md): foundry inference app (Sensitive Data Scanner), home, lists, create and scan detail pages
+- [marketplace-packaging-app.md](apps/marketplace-packaging-app.md): devops marketplace packaging app, blocked on missing chunks
+- [evals.md](apps/evals.md): evals-foundry-app
+- [flow-capture.md](apps/flow-capture.md): flow-capture disabled route shell
+- [deployment-files.md](services/deployment-files.md): deployment file contents, search and moves
+- [fforms.md](apps/fforms.md): forms app shell and compass listing
+- [fusion.md](apps/fusion.md): fusion
+- [granular-permissions-app.md](apps/granular-permissions-app.md): restricted view creation wizard, both create routes rendering, save dialog blocked on missing chunks
+- [home.md](apps/home.md): /workspace/home redirect to Compass home
+- [foundry-rules.md](apps/foundry-rules.md): foundry-rules, the Taurus rule workflow app
+- [hubble.md](apps/hubble.md): hubble (`hubbleapi`, `/hubble-server/api`)
+- [hyperauto.md](apps/hyperauto.md): hyperauto app, blocked on missing chunks
+- [insight.md](apps/insight.md): insight
+- [issues-app.md](apps/issues-app.md): issues-app, blocked on missing chunks
+- [link.md](apps/link.md): link placeholder route
+- [logic-app.md](apps/logic-app.md): logic app
+- [m.md](apps/m.md): foundry mobile app at /workspace/m, blocked on missing chunks
+- [machinery.md](apps/machinery.md): machinery
+- [map.md](apps/map.md): map
+- [map-layer-app.md](apps/map-layer-app.md): map layer editor
+- [marketplace.md](apps/marketplace.md): marketplace
+- [mcp-hub-app.md](apps/mcp-hub-app.md): mcp hub (ontology mcp servers, tools, codex plugins, ide setup)
+- [ml.md](apps/ml.md): ml app
+- [model.md](apps/model.md): model app tabs, rebuilt shell chunks and the experiments view
+- [model.md](apps/model.md): model app route, GraphQL coverage and missing chunk audit
+- [model-studio.md](apps/model-studio.md): model studio create dialog, studio page and replacement chunks
+- [model-catalog.md](apps/model-catalog.md): model catalog, blocked on missing chunks
+- [monocle.md](apps/monocle.md): monocle
+- [narrative.md](apps/narrative.md): narrative homepage
+- [notepad.md](apps/notepad.md): notepad
+- [oauth2-clients.md](apps/oauth2-clients.md): oauth2 authorization callback page
+- [object-monitoring.md](apps/object-monitoring.md): Automate app and its rebuilt shell chunks
+- [object-view-editor.md](apps/object-view-editor.md): object view editor
+- [object-view.md](apps/object-view.md): object-view
+- [ontology.md](apps/ontology.md): ontology manager
+- [quiver.md](apps/quiver.md): quiver api
+- [report.md](apps/report.md): reportapi
+- [report.md](services/report.md): persisted report adapter, widget refresh and client identities
+- [resource-management.md](apps/resource-management.md): resource management, overview, analysis and reports render, other pages need missing chunks
+- [restricted-view.md](apps/restricted-view.md): restricted-view app, preview, history, health and compare render with row policy applied, bare route is client-only 404
+- [showcase-app.md](apps/showcase-app.md): showcase app (`/workspace/now`), blocked on missing chunks
+- [slate.md](apps/slate.md): slate
+- [solution-design.md](apps/solution-design.md): solution design
+- [splash.md](apps/splash.md): splash redirect shell
+- [symbols-management-app.md](apps/symbols-management-app.md): map symbols management
+- [target-workbench.md](apps/target-workbench.md): target workbench
+- [tasking.md](apps/tasking.md): tasking board example app served from `examples/apps/tasking`
+- [training.md](apps/training.md): training app, the learn.palantir.com onboarding hub
+- [training-app.md](apps/training-app.md): training app
+- [templates.md](apps/templates.md): templates app (template create, versions, configuration)
+- [time-series-catalog-app.md](apps/time-series-catalog-app.md): time series catalog home, rebuilt lazy chunks
+- [upgrade-assistant.md](apps/upgrade-assistant.md): upgrade assistant
+- [vertex.md](apps/vertex.md): vertex
+- [graph-service-v2.md](services/graph-service-v2.md): versioned Vertex graphs and templates
+- [vulcan.md](apps/vulcan.md): vulcan
+- [workflow-automation-helper.md](apps/workflow-automation-helper.md): workflow-automation-helper
+- [workflow-builder.md](apps/workflow-builder.md): workflow-builder
+- [workshop.md](apps/workshop.md): workshop
+
+## reference
+
+- [Workbench interactions](reference/footage/ref-gotham-workbench-flows.md): card context actions, drag, checklist transitions and persistence checks
+- [Maverick interactions](reference/footage/ref-gotham-maverick-flows.md): review workflows, persistence regressions and public reference limits
+- [Browser non-default states](reference/footage/ref-gotham-browser-look-states.md): public footage limits, filtered selections, empty results and menu state verification
+- [Workbench non-default states](reference/footage/ref-gotham-workbench-look-states.md): public animation, selected panes, popover audit and request-state recovery
+- [Gaia live track interactions](reference/footage/ref-gotham-tracks-flows.md): civilian footage, map follow, personal objects and task assignment
+- [Satellites interactions](reference/footage/ref-gotham-satellites-flows.md): collection window workflow, globe menu, keyboard and timeline windows
+
+inventories and raw lists.
+
+- [Gotham Browser interaction footage](reference/footage/ref-gotham-browser-flows.md): document tagging and object links
+- [War Room frame audit](reference/footage/ref-gotham-warroom-look-frame.md): public reference limits and narrow toolbar verification
+- [Dossier frame comparison](reference/footage/ref-gotham-dossier-look-frame.md): public editor reference, native viewport measurements and browser verification
+- [Dossier component detail](reference/footage/ref-gotham-dossier-look-detail.md): toolbar and document comparisons, forced-colors checks and reference limits
+- [Gaia frame footage audit](reference/footage/ref-gotham-gaia-look-frame.md): public 1080p reference, Selection panel geometry and comparison limits
+- [ref-gotham-graph-look-detail.md](reference/footage/ref-gotham-graph-look-detail.md): public references and component measurements for Graph's Histogram helper
+
+- [slides component footage audit](reference/footage/ref-gotham-slides-look-detail.md): public reference search and local comparison
+- [gaia track state footage](reference/footage/ref-gotham-tracks-look-states.md): civilian references, state verification and visual evidence limits
+- [Slides non-default states](reference/footage/ref-gotham-slides-look-states.md): verified public reference, browser state inventory and deck-list recovery
+
+- [ai-api.md](reference/ai-api.md): ai api (fossantir value-add)
+- [readiness.md](reference/readiness.md): production readiness checklist
+- [unfetchable-chunks.json](reference/unfetchable-chunks.json): bundle references that return 503 on the tenant
+- [client-error-names.json](reference/client-error-names.json): the 2,279 errorName literals the client branches on
+- [endpoints.json](reference/endpoints.json): every backend endpoint and app route extracted from the client
+- [compass-new-menu.txt](reference/compass-new-menu.txt): the 49 resource types the tenant Compass new menu offers, checked by `server/test/compass-new-menu.test.ts`
+- [footage/ref-gotham-shell-flows.md](reference/footage/ref-gotham-shell-flows.md): Gotham shell interactions checked against public footage
+- [operations.json](reference/operations.json): every conjure operation the client calls, with handled, live, verified and tested flags
+- [capabilities.json](reference/capabilities.json): end-to-end capability checklist with linked tests, scored by `scripts/operations/capabilities.ts`
+- [ref-gotham-chat-flows.md](reference/footage/ref-gotham-chat-flows.md): Chat sharing gestures, public sources and browser checks
+- [endpoint-tests.md](reference/endpoint-tests.md): contract test coverage per endpoint and per operation
+- [fossantir-ai.md](reference/fossantir-ai.md): fossantir ai api
+- [fossantir-api.md](reference/fossantir-api.md): fossantir api reference
+- [readiness.md](reference/readiness.md): production readiness checklist with pass or fail state
+- [ref-gotham-browser-look-detail.md](reference/footage/ref-gotham-browser-look-detail.md): public reader typography evidence and component comparison
+- [ref-gotham-workbench-look-detail.md](reference/footage/ref-gotham-workbench-look-detail.md): Workbench card and detail-panel component comparison
+- [ref-gotham-shell-look-frame.md](reference/footage/ref-gotham-shell-look-frame.md): Gotham shell footage and frame comparison
+- [screen-coverage.md](reference/screen-coverage.md): screen coverage
+- [Gotham Graph frame footage](reference/footage/ref-gotham-graph-look-frame.md): public frame sources, native measurements, comparisons and evidence limits
+- [footage/ref-gotham-inbox-look-states.md](reference/footage/ref-gotham-inbox-look-states.md): Inbox hover, selected, focus, menu, loading and empty states against public footage
+- [ref-gotham-chat-look-detail.md](reference/footage/ref-gotham-chat-look-detail.md): Gotham Chat component detail audit
+- [Object Explorer frame footage](reference/footage/ref-gotham-explorer-look-frame.md): public references, geometry measurements and matching limits
+- [Gaia non-default states](reference/footage/ref-gotham-gaia-look-states.md): public footage and state audit
+- [Graph import and selection](reference/footage/ref-gotham-graph-flows.md): public workflow references and local interaction checks
+- [War Room component detail](reference/footage/ref-gotham-warroom-look-detail.md): public evidence limits and log text containment verification
+- [Gotham Inbox component detail](reference/footage/ref-gotham-inbox-look-detail.md): public references and measured component differences
+- [Gotham Inbox frame](reference/footage/ref-gotham-inbox-look-frame.md): public reference and pixel comparison
+- [ref-gotham-logx-look-frame.md](reference/footage/ref-gotham-logx-look-frame.md): LogX frame reference audit and local geometry baseline
+- [LogX non-default states](reference/footage/ref-gotham-logx-look-states.md): public reference limits and selected store hover regression
+- [Gotham Inbox interactions](reference/footage/ref-gotham-inbox-flows.md): public reference and the triage workflow, keyboard shortcuts, context menus and feed muting
+- [Gotham War Room interactions](reference/footage/ref-gotham-warroom-flows.md): task keys, context menus, drag reorder, object drop and confirmed room delete, with the missing public sources
+- [Slides interaction research](reference/footage/ref-gotham-slides-flows.md): public editor reference, verified local workflows and unverified product behavior
+- [screenshots](reference/screenshots): browser captures cited by the notes
+- [Gotham Browser frame footage](reference/footage/ref-gotham-browser-look-frame.md): public frame evidence and the 1920x1080 layout comparison
+- [Satellites frame audit](reference/footage/ref-gotham-satellites-look-frame.md): public request-workspace evidence and measured catalog layout
+- [Gotham Sheets frame](reference/footage/ref-gotham-sheets-look-frame.md): public references checked and local frame measurements
+- [Gotham Video frame](reference/footage/ref-gotham-video-look-frame.md): native FMV tagging screenshot, measured panel and timeline geometry, and pixel comparison
+- [footage/ref-gotham-sheets-look-states.md](reference/footage/ref-gotham-sheets-look-states.md): Sheets non-default states, sources and gaps
+- [services.md](reference/services.md): backend services
+- [ref-gotham-explorer-look-detail.md](reference/footage/ref-gotham-explorer-look-detail.md): Object Explorer component detail notes
+- [Explorer ontology property tree](reference/footage/ref-gotham-explorer-property-tree.md): real datatype rows, selected property, filter access and native paired measurements
+- [value-add.md](reference/value-add.md): console and runtime tools
+- [Chat non-default states](reference/footage/ref-gotham-chat-look-states.md): public reference audit and keyboard-selected mention suggestions
+- [Graph non-default states](reference/footage/ref-gotham-graph-look-states.md): public footage, selection and keyboard focus verification
+- [LogX component detail footage](reference/footage/ref-gotham-logx-look-detail.md): public reference search and comparison limitations
+- [Satellites component detail audit](reference/footage/ref-gotham-satellites-look-detail.md): public references, facet-label verification and comparison limits
+- [Slides frame footage audit](reference/footage/ref-gotham-slides-look-frame.md): public reference search, local frame measurements and unverified visual gaps
+- [Gaia live tracks card footage](reference/footage/ref-gotham-tracks-look-detail.md): civilian map references and card styling comparison
+- [Gotham shell component detail footage audit](reference/footage/ref-gotham-shell-look-detail.md): public references, typography, icons, search and menu detail
+- [footage/ref-gotham-explorer-flows.md](reference/footage/ref-gotham-explorer-flows.md): Object Explorer interactions compared with public pltcorp footage and docs
+- [footage/ref-gotham-explorer-look-states.md](reference/footage/ref-gotham-explorer-look-states.md): Object Explorer hover, selected, loading, empty, typeahead and preview states
+
+## todo
+
+
+- [dsl.md](services/dsl.md): shared DSL compiler and batch evaluation
+
+- [dossier-internal-configuration.md](services/dossier-internal-configuration.md): namespaced configuration persistence
+- [gotham-dossier-activity.md](services/gotham-dossier-activity.md): persisted dossier review threads, replies, resolution and audit events
+
+- [edge-control-panel.md](services/edge-control-panel.md): enrollment-scoped edge settings
+
+- [action-type-organizations.md](services/action-type-organizations.md): persisted action type organization assignments
+- [admin-app-config.md](services/admin-app-config.md): Tiles2 admin configuration
+- [agent-builder.md](services/agent-builder.md): persisted agent definitions and commits
+- [external-system-connector-control-panel-config.md](services/external-system-connector-control-panel-config.md): connector control panel config revisions
+- [coordinator-version.md](services/coordinator-version.md): coordinator and bootstrapper version settings
+- [contour-converter.md](services/contour-converter.md): executable Contour input and column projection conversion
+- [sql-query-v2.md](services/sql-query-v2.md): SQL v2 execution, streams, history and shared queries
+- [staged-actions.md](services/staged-actions.md): automation actions held for review
+- [staleness.md](services/staleness.md): lineage, workbook and dataset version staleness
+- [sql-studio.md](services/sql-studio.md): worksheet REST persistence, history, branch staging and scratch ownership
+- [repository-status.md](services/repository-status.md): code repository ref status
+
+- [build2-query-computation.md](services/build2-query-computation.md): build2 query computation service
+- [scim-v2.md](services/scim-v2.md): SCIM 2.0 user and group provisioning
+
+- [logic-diff.md](services/logic-diff.md): persisted and unsaved logic snapshot comparisons
+
+- [logic-execution.md](services/logic-execution.md): REST block execution and persisted async node outputs
+
+- [logic-interactive-code.md](services/logic-interactive-code.md): sandboxed TypeScript execution for Logic helpers
+
+- [vector-spark-config.md](services/vector-spark-config.md): Spark profile and resource configuration resolution for Vector
+
+
+- [Gotham Sheets flows](reference/footage/ref-gotham-sheets-flows.md): public references checked and the row selection, menu and shortcut interactions
+- [Gotham Video non-default states](reference/footage/ref-gotham-video-look-states.md): public FMV references, observation disclosure, source loading and evidence limits
+- [Target Workbench frame audit](reference/footage/ref-gotham-workbench-look-frame.md): public video sources, geometry and pixel-comparison limits
+- [Video interaction audit](reference/footage/ref-gotham-video-flows.md): timeline keyboard, markers, shortcut guards, observation save serialization and public evidence limits
+- [War Room non-default states](reference/footage/ref-gotham-warroom-look-states.md): public reference limits and Chromium verification of loading, dialogs, focus and selection
+- [Maverick component detail](reference/footage/ref-gotham-maverick-look-detail.md): shared FMV reference limits and detection context label containment
+- [Maverick non-default states](reference/footage/ref-gotham-maverick-look-states.md): evidence-limited state audit and local browser verification
+- [Satellites non-default states](reference/footage/ref-gotham-satellites-look-states.md): public source limits, catalog load/retry/empty states and disclosure checks

@@ -1,0 +1,7 @@
+# Ontology access requests
+
+`/ai-fde/api/ontology/access-request` and `/ontology-metadata/api/ontology/access-request` back `OntologyAccessRequestService` with persisted approval tasks (`taskType: "ontologyEntityAccessRequest"`) in the shared `approvals/tasks` PostgreSQL KV store.
+
+`POST /request` validates the tagged `entityRid`, creates an approval task and returns `{rid}`. `POST /getAccessRequestsForOntologyEntity` returns per-entity-kind maps of matching approval request RIDs. `POST /loadAccessRequestDetails` loads existing ontology access requests into `{accessRequests}`. `PUT /{accessRequestRid}` checks task ownership or admin privileges, merges request fields while keeping the original `entityRid`, and returns `{accessRequest}`. Shapes are inferred from the client bundle; no captured response exists. `server/test/ontology-access-requests.test.ts` dispatches all four operations through the router, verifies creation, kind-specific filtering, immutable entity identity, update and detail retrieval, and reads the persisted approval description back from PostgreSQL. The traced run records PostgreSQL writes for create/update and shared approval memory reads for both loaders. The test uses full endpoint paths so the operation inventory can match each call.
+
+Request reads return only requests the caller made, can review, or that concern an entity they were granted management of. Admins see all of them.

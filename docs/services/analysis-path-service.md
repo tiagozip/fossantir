@@ -1,0 +1,13 @@
+# AnalysisPathService
+
+All 25 listed operations run on `/contour/api` using the existing analysis, reference, dashboard and policy stores. Mutations persist through the existing PostgreSQL `contour/state` snapshot.
+
+Batch ref attachment validates every ref before inserting any: a malformed batch returns 400 and an unknown ref returns 404, leaving the analysis unchanged. Bulk group and ungrouped-order setters reject malformed lists before replacing stored values. Metadata setters retain parameter identifiers, update parameter groups, clean group membership and ordering on deletion, and synchronize names with Compass resources. References support insertion positions, stable reordering, removal and independent deep copies. Analysis copies preserve settings, parameters and dashboard references while assigning new reference RIDs. The session autopropagation setter respects another session's active lock. Out-of-sync repair removes missing references and repairs invalid heads; the result union distinguishes repair from no changes. ACL information reflects policies on the analysis or its source datasets.
+
+Contracts were read from bundle `88c51e30...js`; no matching captured API body exists. Existing response conventions are retained: metadata changes return the updated analysis, copies return the destination identifiers, and tag/reference deletion returns 204.
+
+`server/test/contour-analysis-path.test.ts` verifies all assigned paths through the service loader and router, persisted snapshots, copied node independence, locks and ACL changes. Marked analysis fixtures create real markings and grant the caller access before reading. Traced calls show PostgreSQL mutations and shared-store reads.
+
+The targeted probe recognizes all 25 paths under `contour`, and r17 test traces verify all 25 with PostgreSQL and shared-store work. A ref reorder may list only a subset; unlisted refs retain their relative order. Unknown or repeated refs and malformed lists return 400 without reordering. Missing analysis IDs return `Contour:DatasetViewNotFound`. A malformed tag replacement returns 400 and preserves the previous tags.
+
+Paths can start from another path. `copyRefToExistingAnalysis` with `copyDependentRefs=true` also copies every upstream path of the copied one that is attached to the source analysis, places them before it, and points the copy at them. Without the flag the copy keeps reading the original upstream path. `copyAnalysis` points its copied paths at each other the same way. `server/test/contour-analysis-copy-access.test.ts` covers both, and checks that viewers and outsiders are refused on the write operations.

@@ -1,0 +1,83 @@
+html.bp6-dark body.bp6-dark .gx-wb-log li.gx-wb-event {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 17px 10px 14px;
+	background: #252a31;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-head {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-head > .gx-avatar {
+	flex: none;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-actor {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-head time {
+	color: #abb3bf;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin-left: 25px;
+	padding: 8px 10px;
+	background: #383e47;
+	overflow-wrap: anywhere;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-log li.gx-wb-event .gx-wb-event-changes {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-log li.gx-wb-event .gx-wb-event-changes > li {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-values {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 4px;
+	min-width: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-event-from {
+	color: #abb3bf;
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-wb-event-body {
+		border: 1px solid CanvasText;
+	}
+}

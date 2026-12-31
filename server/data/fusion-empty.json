@@ -1,0 +1,94 @@
+{
+	"udfs": null,
+	"documentFormat": null,
+	"exports": [],
+	"shrinkwrap": {
+		"pathLookup": {},
+		"autoUpdating": true,
+		"referenceLookup": {},
+		"version": 0,
+		"type": "shrinkwrap_V3"
+	},
+	"regions": {},
+	"sheets": {
+		"sheet1": {
+			"cells": {},
+			"name": "Sheet1",
+			"isHidden": null,
+			"innerExpressionMap": {
+				"entries": [],
+				"nextKeyOpt": null
+			},
+			"cellFormatMap": {
+				"entries": [],
+				"nextKeyOpt": null
+			},
+			"stringMap": {
+				"entries": [],
+				"nextKeyOpt": null
+			},
+			"innerCellReferenceExprMap": {
+				"entries": [],
+				"nextKeyOpt": null
+			},
+			"rowBlacklist": {},
+			"lastFrozenColId": null,
+			"resultVersions": {},
+			"searchPanelHidden": null,
+			"gridHidden": null,
+			"columnBlacklist": {},
+			"columns": {},
+			"mergedCells": [],
+			"type": "sheet_state_v5",
+			"borderFormatMap": {
+				"entries": [],
+				"nextKeyOpt": null
+			},
+			"rows": {},
+			"lastFrozenRowId": null
+		}
+	},
+	"sheetOrdering": {
+		"sheet1": 0
+	},
+	"type": "document_state_V6",
+	"props": {
+		"template": {
+			"enabled": false
+		},
+		"defaultDisplayModeId": "edit",
+		"displayModeSettings": {
+			"edit": {
+				"searchPanelVisible": true,
+				"name": "Edit",
+				"mask": null,
+				"toolbarVisible": true,
+				"titlebarVisible": true,
+				"sheetSelectorVisible": true,
+				"showHiddenSheetIndicator": true,
+				"cellSelectionAllowed": true
+			},
+			"view": {
+				"searchPanelVisible": null,
+				"name": "View",
+				"mask": null,
+				"toolbarVisible": null,
+				"titlebarVisible": true,
+				"sheetSelectorVisible": true,
+				"showHiddenSheetIndicator": true,
+				"cellSelectionAllowed": true
+			},
+			"embed": {
+				"searchPanelVisible": null,
+				"name": "Embed",
+				"mask": null,
+				"toolbarVisible": null,
+				"titlebarVisible": null,
+				"sheetSelectorVisible": true,
+				"showHiddenSheetIndicator": null,
+				"cellSelectionAllowed": true
+			}
+		},
+		"type": "docProps_V5"
+	}
+}

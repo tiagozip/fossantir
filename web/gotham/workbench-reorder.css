@@ -1,0 +1,174 @@
+html.bp6-dark body.bp6-dark .gx-wb-save-error {
+	display: flex;
+	align-items: center;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 6px 12px;
+	background: #493324;
+	color: #f6f7f9;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-reorder-group {
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-before::before,
+html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-after::before {
+	position: absolute;
+	right: -1px;
+	left: -2px;
+	z-index: 2;
+	height: 2px;
+	border-radius: 2px;
+	background: #4c90f0;
+	box-shadow: 0 0 0 1px #111418;
+	content: "";
+	pointer-events: none;
+}
+
+@media (forced-colors: none) {
+	html.bp6-dark body.bp6-dark .gx-wb:not(.gx-lx) .gx-wb-card:not(.gx-on):is(.gx-insert-before, .gx-insert-after)::before {
+		left: -1px;
+	}
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-before::before {
+	top: -7px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-after::before {
+	bottom: -7px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-add {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-add-link {
+	justify-content: flex-start;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-add-results {
+	min-width: min(320px, calc(100vw - 8px));
+	max-width: calc(100vw - 8px);
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-add-results .bp6-menu-item {
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-add-results .bp6-menu-item-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-assignee-results {
+	width: min(280px, calc(100vw - 8px));
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-assignee-results .bp6-menu {
+	min-width: 0;
+	max-height: calc(100dvh - 8px);
+	overflow-y: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-assignee-results .bp6-menu-item:has(.bp6-menu-item-label) {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-assignee-results .bp6-menu-item-icon {
+	width: 20px;
+	grid-row: 1 / 3;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-assignee-results .bp6-menu-item-label {
+	grid-column: 2;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-stage-menu-label {
+	max-width: min(240px, calc(100vw - 80px));
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-link-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-link-row .gx-wb-req {
+	flex: 1;
+	min-width: 0;
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-wb-add .bp6-input:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-table tr.gx-on td {
+		border-top: 1px solid Highlight;
+		border-bottom: 1px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-table tr.gx-on td:first-child {
+		border-left: 2px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-tool.gx-on,
+	html.bp6-dark body.bp6-dark .gx-wb-btn.gx-on,
+	html.bp6-dark body.bp6-dark .gx-wb-view .bp6-button[aria-pressed="true"] {
+		outline: 1px solid Highlight !important;
+		outline-offset: -1px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-tabs .bp6-tab[aria-selected="true"] {
+		outline: 1px solid Highlight !important;
+		outline-offset: -1px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-before::before,
+	html.bp6-dark body.bp6-dark .gx-wb-card.gx-insert-after::before {
+		border-top: 2px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-diamond {
+		forced-color-adjust: none;
+		outline: 1px solid CanvasText;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-wb-card.gx-on {
+		border-color: Highlight;
+		outline: 1px solid Highlight !important;
+		outline-offset: 1px;
+	}
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-card:focus-visible {
+	outline: 2px solid #8abbff;
+	outline-offset: 1px;
+}
+
+html.bp6-dark body.bp6-dark .gx-wb-table tbody tr:focus-visible {
+	outline: 2px solid #8abbff;
+	outline-offset: -2px;
+}

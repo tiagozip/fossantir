@@ -1,0 +1,3 @@
+# Custom source exploration
+
+`POST /magritte-coordinator/api/explore/custom/{sourceId}/custom-request` resolves the source from the existing Magritte source store. The client's `{request:{type,getSapObjects|validateSapObjects|...}}` envelope selects the operation. `getSapObjects` filters the configured `sapObjects` list by query string and limit, `validateSapObjects` describes the submitted names, and `getAboutText`, `getContexts` and `getFeatureList` read the source description and configuration. Missing sources return `Magritte:SourceNotFound`. Responses use the client's `{response:{type,...}}` discriminated shape; no real body was captured.

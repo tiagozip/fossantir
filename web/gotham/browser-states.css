@@ -1,0 +1,230 @@
+html.bp6-dark body.bp6-dark :is(.gx-br-list, .gx-br-frame) > .gx-br-empty {
+	display: block;
+	margin: 0;
+	padding: 8px 12px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-new-dialog {
+	max-height: calc(100dvh - 64px);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-new-dialog .bp6-dialog-body {
+	min-height: 0;
+	overflow: auto;
+}
+
+@media (max-height: 180px) {
+	html.bp6-dark body.bp6-dark .gx-br-new-dialog .bp6-dialog-body {
+		padding-block: 0;
+	}
+}
+
+html.bp6-dark body.bp6-dark .gx-br-filters .bp6-tag-input .bp6-tag {
+	align-self: flex-start;
+	margin-top: -4px;
+	padding-inline-start: 4px;
+	font-size: 10px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-filters .bp6-tag-input .bp6-tag > .bp6-fill {
+	align-self: flex-start;
+	position: relative;
+	top: -2px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-filters > .bp6-tag-input .bp6-input-ghost {
+	max-width: 100%;
+	min-width: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-filters > .bp6-tag-input:has(.bp6-tag) .bp6-input-ghost:not(:focus) {
+	width: 0;
+	min-width: 1ch;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-tabs .bp6-tab[aria-selected="false"]:not([aria-disabled="true"]):not(:hover) {
+	color: var(--gx-br-text);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-view:has(> [role="alert"], > output) {
+	overflow-y: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-view .bp6-non-ideal-state .bp6-heading {
+	color: var(--gx-br-text);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-note-actions .bp6-button:not(:disabled):not(.bp6-disabled),
+html.bp6-dark body.bp6-dark .gx-br-doccard .bp6-button:not(:disabled):not(.bp6-disabled) {
+	color: var(--gx-br-text);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-objhead > span:not(.gx-br-objtext) .bp6-button:not(.browser-reader-actions):not(:disabled):not(.bp6-disabled) {
+	color: var(--gx-br-text);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-objhead > span:not(.gx-br-objtext) .browser-reader-actions.bp6-button:not(:disabled):not(.bp6-disabled) {
+	color: var(--gx-br-muted);
+}
+
+html.bp6-dark body.bp6-dark .gx-br-tags .bp6-tag.bp6-interactive:is(:hover, :active, :focus-visible) {
+	color: var(--gx-br-text);
+}
+
+.bp6-popover-transition-container:has(> .gx-br-tooltip),
+.gx-br-tooltip,
+.gx-br-tooltip .bp6-popover-content {
+	pointer-events: none;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-menu .bp6-popover-content,
+html.bp6-dark body.bp6-dark .gx-br-menu .bp6-menu {
+	background: #363f48;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-menu .bp6-popover-arrow-fill {
+	fill: #363f48;
+}
+
+html.bp6-dark body.bp6-dark :is(.gx-br-reader-menu, .gx-br-sort-menu, .gx-br-type-menu) .bp6-menu {
+	max-height: calc(100dvh - 96px);
+	overflow-y: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-br .gx-br-results-head .bp6-button:not(.gx-br-sortby)[aria-expanded="true"] {
+	background-color: #dfe0e4;
+	color: #495768;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu.bp6-popover-placement-bottom .bp6-popover-arrow > svg,
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu.bp6-popover-placement-bottom .bp6-popover-arrow::before {
+	translate: 5px -1.6px;
+	scale: 0.6;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu {
+	width: 160px;
+	min-width: 0;
+	padding: 6px 4px 3px;
+	max-height: calc(100dvh - 80px);
+	overflow-y: auto;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-header {
+	margin-block: 3px 1px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-header:not(:first-of-type) {
+	margin-top: 10px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-header:first-of-type {
+	margin-top: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-header .bp6-heading {
+	padding: 0 4px;
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 18px;
+	color: #a7b1bd;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-item {
+	min-height: 0;
+	padding: 2px 4px 2px 6px;
+	gap: 3px;
+	font-size: 10px;
+	line-height: 17px;
+	color: #b8bec7;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-item > .bp6-text-overflow-ellipsis {
+	white-space: nowrap;
+	overflow: hidden;
+	line-height: 17px;
+	text-overflow: ellipsis;
+	position: relative;
+	top: 1px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-item .bp6-menu-item-icon {
+	height: 17px;
+	width: 12px;
+	margin-right: 0;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-bulk-menu .bp6-menu-item .bp6-menu-item-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br :is(.bp6-button:not(.gx-br-search), .bp6-tab, .gx-br-mark):focus-visible {
+	outline-color: #2e72d5;
+}
+
+html.bp6-dark body.bp6-dark .gx-br .gx-br-result:focus-visible {
+	outline: 2px solid #2e72d5;
+	outline-offset: -2px;
+}
+
+html.bp6-dark body.bp6-dark .gx-br-body-hit {
+	color: inherit;
+	box-decoration-break: clone;
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-br-result.gx-active {
+		position: relative;
+		border-inline-start: 3px solid Highlight;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-br-result.gx-active::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border: 2px solid Highlight;
+		pointer-events: none;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-br-note.gx-active {
+		outline: 2px solid Highlight;
+		outline-offset: -1px;
+	}
+
+	html.bp6-dark body.bp6-dark :is(.gx-br, .gx-br-list-dialog, .gx-br-dossier-dialog) .bp6-spinner .bp6-spinner-head {
+		stroke: CanvasText;
+	}
+
+	.bp6-dialog:is(.gx-br-new-dialog, .gx-br-delete-dialog, .gx-br-list-dialog, .gx-br-dossier-dialog),
+	html.bp6-dark body.bp6-dark .gx-br-tooltip .bp6-popover-content {
+		outline: 1px solid CanvasText;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-br-body-hit {
+		forced-color-adjust: none;
+		background: Mark;
+		color: MarkText;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-br-mark.gx-active {
+		text-decoration: underline 2px Highlight;
+		text-underline-offset: 2px;
+	}
+
+	html.bp6-dark body.bp6-dark .gx-br .gx-br-note-actions .gx-object-search:focus-within {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
+html.bp6-dark body.bp6-dark .gx-br .gx-br-tip {
+	display: inline-flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.bp6-dark body.bp6-dark .gx-br-result,
+	html.bp6-dark body.bp6-dark .gx-br-mark {
+		transition: none;
+	}
+}

@@ -1,0 +1,372 @@
+{
+  "repo": "tiagozip/fossantir",
+  "tag": "bundles-2026-11-21",
+  "shards": [
+    {
+      "name": "foundry-bundles-0.duckdb",
+      "sha256": "43d6a0c23e9f4e8c2d9ea2c89602e509d62c0248a14f3b05ef1834d8d1c3def3",
+      "size": 31993856,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-0.duckdb"
+    },
+    {
+      "name": "foundry-bundles-1.duckdb",
+      "sha256": "28a1641fcea146e217f5484b2600168a2b1d4b07c2152053b31fbb274dbc722a",
+      "size": 50081792,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-1.duckdb"
+    },
+    {
+      "name": "foundry-bundles-2.duckdb",
+      "sha256": "104a352154239c6a737ba4bafbd0f13b6c686f4ead1b9f937b32efbb620065dc",
+      "size": 47460352,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-2.duckdb"
+    },
+    {
+      "name": "foundry-bundles-3.duckdb",
+      "sha256": "48b56cd4fe495bc7cc01a8dade0c2cbd7c3afe442211534505e4d227dbe5984c",
+      "size": 55586816,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-3.duckdb"
+    },
+    {
+      "name": "foundry-bundles-4.duckdb",
+      "sha256": "36559b4577a62dd9fe3911d3f2ec75fc90026f6f46d54f49d5bef73e8aa334c2",
+      "size": 50343936,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-4.duckdb"
+    },
+    {
+      "name": "foundry-bundles-5.duckdb",
+      "sha256": "22876c14b683bad23e1574ff73c9321acbd717c4ffb75faeb0b139ec1107d4ac",
+      "size": 57683968,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-5.duckdb"
+    },
+    {
+      "name": "foundry-bundles-6.duckdb",
+      "sha256": "d96e41fcd6bb323c7135f901998db4f6793017cf128130f1f4879fb5621bc54c",
+      "size": 73412608,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-6.duckdb"
+    },
+    {
+      "name": "foundry-bundles-7.duckdb",
+      "sha256": "f277964ae412cb6e9df0b41f659ab4af351addfa053792a3a7e1ef1f5a5dd424",
+      "size": 57159680,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-7.duckdb"
+    },
+    {
+      "name": "foundry-bundles-8.duckdb",
+      "sha256": "bfda7192bae8232f11548763ca548d2a0f5fef61b90607cf75b4f16767eaae6a",
+      "size": 52965376,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-8.duckdb"
+    },
+    {
+      "name": "foundry-bundles-9.duckdb",
+      "sha256": "0a0ca2cd0b25f2c8bb70b7ec972125df351624bca3ae7588548192ec3c88b31d",
+      "size": 50868224,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-9.duckdb"
+    },
+    {
+      "name": "foundry-bundles-10.duckdb",
+      "sha256": "4813b9215fd900592edaa3f9ea25d140a77b63abf3079ebb4410ae9774780b21",
+      "size": 72101888,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-10.duckdb"
+    },
+    {
+      "name": "foundry-bundles-11.duckdb",
+      "sha256": "a6a75e5649b08eb008bb9e211c690eb329f2160eaef907eb8d6f78487a950c6a",
+      "size": 69742592,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-11.duckdb"
+    },
+    {
+      "name": "foundry-bundles-12.duckdb",
+      "sha256": "ed9b63fb372a5bb6ac2f8917f0cc2054d2b4596c698b4f3c5998351216dd1739",
+      "size": 60829696,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-12.duckdb"
+    },
+    {
+      "name": "foundry-bundles-13.duckdb",
+      "sha256": "5041becf21f4bbac1adb693885d8ab82ad22d147ca439dcb005acf85777163cf",
+      "size": 61353984,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-13.duckdb"
+    },
+    {
+      "name": "foundry-bundles-14.duckdb",
+      "sha256": "bab4600341d4f80fd0454a7bee6ca84fe49d2b0cf598ff60c68b00f06971caba",
+      "size": 55848960,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-14.duckdb"
+    },
+    {
+      "name": "foundry-bundles-15.duckdb",
+      "sha256": "265793554b4971004c18c82807a35852ebcc06ee51a30a54f947a501ce110c92",
+      "size": 58732544,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-15.duckdb"
+    },
+    {
+      "name": "foundry-bundles-16.duckdb",
+      "sha256": "094fdf22f6c0a97d2330c02dfad67698aca2bb1c291858a28ec021919df7c74b",
+      "size": 58470400,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-16.duckdb"
+    },
+    {
+      "name": "foundry-bundles-17.duckdb",
+      "sha256": "df5c8e1809928c4d109bad17ee9a4343a7f2c9364ab79ad5ddeab56e4fbc25d9",
+      "size": 57683968,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-17.duckdb"
+    },
+    {
+      "name": "foundry-bundles-18.duckdb",
+      "sha256": "5f19d2090e057108e786e8a722ebd0e9b8b797aeadc1b85d67fc08d102a4e7ec",
+      "size": 60567552,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-18.duckdb"
+    },
+    {
+      "name": "foundry-bundles-19.duckdb",
+      "sha256": "4552884559926d822d2a0e5bb8f6984b99c4a6aad3634297630f7811896c1842",
+      "size": 59781120,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-19.duckdb"
+    },
+    {
+      "name": "foundry-bundles-20.duckdb",
+      "sha256": "463f9ac653fa801b1dfc5f6f8ff9339d9144ce501b0fdcc7dcdae9dbc892e82c",
+      "size": 55324672,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-20.duckdb"
+    },
+    {
+      "name": "foundry-bundles-21.duckdb",
+      "sha256": "ec184a95f7d6a65a4a9448f0b52d3e12ec417a659d5751c84962d369a21a289a",
+      "size": 57159680,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-21.duckdb"
+    },
+    {
+      "name": "foundry-bundles-22.duckdb",
+      "sha256": "9039d3db4765f731a4ef97cf0cd0ff48d262dd8fb92b692c85ee5c69fec10628",
+      "size": 62926848,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-22.duckdb"
+    },
+    {
+      "name": "foundry-bundles-23.duckdb",
+      "sha256": "307f3f9a2974a796139364f5a2e5ff30f31dd392e58875b1a96a9d755028a137",
+      "size": 56897536,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-23.duckdb"
+    },
+    {
+      "name": "foundry-bundles-24.duckdb",
+      "sha256": "5a649c3cc8964f44231f4872033c5fde830fe38ab7f67e3629ed06b92872ded5",
+      "size": 21770240,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-24.duckdb"
+    },
+    {
+      "name": "foundry-bundles-25.duckdb",
+      "sha256": "40c9be5e921b674cb9f09d720307cba095b04e59d3cb183ca58bc3abbdf7b599",
+      "size": 58732544,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-25.duckdb"
+    },
+    {
+      "name": "foundry-bundles-26.duckdb",
+      "sha256": "5c2c5d2a65337c0b514ecd3fa15ee63bbc6b96fd7b3b3027acfc62f9412b6f3f",
+      "size": 29372416,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-26.duckdb"
+    },
+    {
+      "name": "foundry-bundles-27.duckdb",
+      "sha256": "a2975b18c95dfcc3e6f3c990c2771bdc916ae6752a60728d9885761df8f3b204",
+      "size": 1847296,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-27.duckdb"
+    },
+    {
+      "name": "foundry-bundles-28.duckdb",
+      "sha256": "67e7555d549ebfea8d5c5682f727c26cc6926a5fd349e6e52d9964e5d801acd9",
+      "size": 58994688,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-28.duckdb"
+    },
+    {
+      "name": "foundry-bundles-29.duckdb",
+      "sha256": "1d1c737550062e860c99b400c843996512f73c5fd06eb3cf9da3bfca6b08155f",
+      "size": 55324672,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-29.duckdb"
+    },
+    {
+      "name": "foundry-bundles-30.duckdb",
+      "sha256": "1b004b93e9efc100ab1772c7c2a01257fc6112df48ba4998c43ec9e6c2ab9c9e",
+      "size": 55848960,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-30.duckdb"
+    },
+    {
+      "name": "foundry-bundles-31.duckdb",
+      "sha256": "d228d65863efb23d6c3977b2128698f1c35e7677987c09a2ea992c5082b923a3",
+      "size": 58994688,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-31.duckdb"
+    },
+    {
+      "name": "foundry-bundles-32.duckdb",
+      "sha256": "5b81c256117e1893e411b9eee6a1acd7eb2b412b5ff2cf5208ede9c24d8148ab",
+      "size": 55062528,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-32.duckdb"
+    },
+    {
+      "name": "foundry-bundles-33.duckdb",
+      "sha256": "d192e027c428f031f37be4ba645f597a1acf76c5650b9b96f456d16e88320d87",
+      "size": 55324672,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-33.duckdb"
+    },
+    {
+      "name": "foundry-bundles-34.duckdb",
+      "sha256": "c39e4f3d66d808e96a085ba86d7586ed74134fe51a57788ad8048027ebd95999",
+      "size": 56373248,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-34.duckdb"
+    },
+    {
+      "name": "foundry-bundles-35.duckdb",
+      "sha256": "944e4aabb6a3a9b785de1f6c931b0165dd0bfe19f36d94cce0062af479eaea10",
+      "size": 58470400,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-35.duckdb"
+    },
+    {
+      "name": "foundry-bundles-36.duckdb",
+      "sha256": "bc5eabd1067767162dd807db03e8326aca419088b4e1bb55d9a68ccb9dc6a160",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-36.duckdb"
+    },
+    {
+      "name": "foundry-bundles-37.duckdb",
+      "sha256": "fc80ecc91997534da31839d3d50240c5a9cc8a20af81d0f591ef99ed0f2769d0",
+      "size": 55586816,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-37.duckdb"
+    },
+    {
+      "name": "foundry-bundles-38.duckdb",
+      "sha256": "daa5458d9eb2c64797d5e291966c181db00a6a57b706b851f8dc24d3dd34a880",
+      "size": 61616128,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-38.duckdb"
+    },
+    {
+      "name": "foundry-bundles-39.duckdb",
+      "sha256": "e2e050d88553c2a14e475c088ab63407dc9fef33f17d65f3a0b1c731138a22d5",
+      "size": 57683968,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-39.duckdb"
+    },
+    {
+      "name": "foundry-bundles-40.duckdb",
+      "sha256": "a26610680cff0ccd49d943e1135cc135dc23efef8cd06053bcfa5c06e42b6de0",
+      "size": 56897536,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-40.duckdb"
+    },
+    {
+      "name": "foundry-bundles-41.duckdb",
+      "sha256": "3979fa3259eaffac78a2ef93ffef5bc118959c843efd5c4df7f9b51483a9fbae",
+      "size": 57683968,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-41.duckdb"
+    },
+    {
+      "name": "foundry-bundles-42.duckdb",
+      "sha256": "72f16977ddb243f3d423cbb55ae4c9ca8350a02445370f85cd9583425d8733b7",
+      "size": 56373248,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-42.duckdb"
+    },
+    {
+      "name": "foundry-bundles-43.duckdb",
+      "sha256": "ca47017bc7104ef1dd15ca121c56056b5d29370213f8e63ee62080c2aaf8b0f5",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-43.duckdb"
+    },
+    {
+      "name": "foundry-bundles-44.duckdb",
+      "sha256": "da495835b787656b03db2049dd438801191e7f0bf9cc7d59e9d2e2bf7c21a0dc",
+      "size": 57683968,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-44.duckdb"
+    },
+    {
+      "name": "foundry-bundles-45.duckdb",
+      "sha256": "ac6fc977cfd2c8d419a7f529cfec7d191370c91169735e2101417c710ae78f94",
+      "size": 59781120,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-45.duckdb"
+    },
+    {
+      "name": "foundry-bundles-46.duckdb",
+      "sha256": "2261c989ef79c7225d5941a36970ad519eff2dd82afdb08dc4e3603e08f6605f",
+      "size": 57946112,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-46.duckdb"
+    },
+    {
+      "name": "foundry-bundles-47.duckdb",
+      "sha256": "0ea96beff0ee0fa862cbd25b28bca85ec4af3a7bcf6534abfd082d36f3c36e43",
+      "size": 55324672,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-47.duckdb"
+    },
+    {
+      "name": "foundry-bundles-48.duckdb",
+      "sha256": "6455a087d02920bec1d3d2bd3bd2840b9f6b88e1d4839d5cef7477142831fce5",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-48.duckdb"
+    },
+    {
+      "name": "foundry-bundles-49.duckdb",
+      "sha256": "09c6f9ccd13287a66fb3968a4a2f4c8f9f7f17f22ea6dfe440d6e702ba027b24",
+      "size": 55062528,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-49.duckdb"
+    },
+    {
+      "name": "foundry-bundles-50.duckdb",
+      "sha256": "88a24ca330a0e7025f250d550243ce203750838f500cdd6401bf0d436a33d606",
+      "size": 58208256,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-50.duckdb"
+    },
+    {
+      "name": "foundry-bundles-51.duckdb",
+      "sha256": "4d672bc95feaa1daab8e39c131c31d66a42c3ea5e26d01becdcd13f8a75c83bd",
+      "size": 56373248,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-51.duckdb"
+    },
+    {
+      "name": "foundry-bundles-52.duckdb",
+      "sha256": "0e027a5c6b9906f88b07b285eaa26c63b3c36be6d6df69a2eed92dfbfb991464",
+      "size": 56373248,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-52.duckdb"
+    },
+    {
+      "name": "foundry-bundles-53.duckdb",
+      "sha256": "389ab9cdc9db70df27a045d9dba2b77b2ff30f39984a7719e32439592a5b2b7c",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-53.duckdb"
+    },
+    {
+      "name": "foundry-bundles-54.duckdb",
+      "sha256": "bf5c3120a6809a35329548b41ff711022235a3fcb41ba0fb6a5784ba65c8bedd",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-54.duckdb"
+    },
+    {
+      "name": "foundry-bundles-55.duckdb",
+      "sha256": "9c34aef8c5f15d562a54fdeea8defb7a8964426d1db6441f63133c5ed2cb13d4",
+      "size": 55062528,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-55.duckdb"
+    },
+    {
+      "name": "foundry-bundles-56.duckdb",
+      "sha256": "763f82dacef1c7f839b220088755f996fff797df0a36367b54674744745417d7",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-56.duckdb"
+    },
+    {
+      "name": "foundry-bundles-57.duckdb",
+      "sha256": "c93825abbb32a1ecbaeb5387683162bcda5563ce893ce3fa97cd6b9418d22acf",
+      "size": 55586816,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-57.duckdb"
+    },
+    {
+      "name": "foundry-bundles-58.duckdb",
+      "sha256": "18c560d3b4bc4a23a8b7b0f319374a33a71369d26c747d4cd3464d7e07f45df9",
+      "size": 57946112,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-58.duckdb"
+    },
+    {
+      "name": "foundry-bundles-59.duckdb",
+      "sha256": "b3d97a1a26756ea715d7322b573c566b7853ae399793aa7e90e49442d333a7dc",
+      "size": 56111104,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-59.duckdb"
+    },
+    {
+      "name": "foundry-bundles-60.duckdb",
+      "sha256": "aa3f23904f12bc610c56f556cf69ecce14c5b17ecc36d68e4d7436d922789d40",
+      "size": 42741760,
+      "url": "https://github.com/tiagozip/fossantir/releases/download/bundles-2026-11-21/foundry-bundles-60.duckdb"
+    }
+  ]
+}

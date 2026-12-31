@@ -1,0 +1,76 @@
+import { expect, test } from "bun:test";
+import { chromium } from "playwright";
+
+test("profile editor guards future versions, cancels drafts and allows an empty checklist without removing the last panel", async () => {
+	const build = await Bun.build({ entrypoints: [`${import.meta.dir}/fixtures/workbench-profile-editor.tsx`], target: "browser" });
+	expect(build.success).toBe(true);
+	const js = await build.outputs.find((output) => output.path.endsWith(".js"))?.text();
+	const css = await Bun.file(`${import.meta.dir}/../../node_modules/@blueprintjs/core/lib/css/blueprint.css`).text() + await build.outputs.find((output) => output.path.endsWith(".css"))?.text();
+	const server = Bun.serve({ port: 0, fetch: (request) => {
+		const path = new URL(request.url).pathname;
+		if (path === "/app.js") return new Response(js, { headers: { "content-type": "text/javascript" } });
+		if (path === "/app.css") return new Response(css, { headers: { "content-type": "text/css" } });
+		return new Response('<!doctype html><html class="bp6-dark"><head><link rel="stylesheet" href="/app.css"></head><body class="bp6-dark"><div id="root"></div><script type="module" src="/app.js"></script></body></html>', { headers: { "content-type": "text/html" } });
+	} });
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 320, height: 600 } });
+		await page.goto(`http://localhost:${server.port}`);
+		await page.getByRole("button", { name: "Edit future", exact: true }).click();
+		const dialog = page.getByRole("dialog");
+		await dialog.getByText("Unsupported profile configuration", { exact: true }).waitFor();
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isDisabled()).toBe(true);
+		await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+		expect(await page.getByLabel("Applied profile").textContent()).toBe("null");
+		await page.getByRole("button", { name: "Edit unavailable type", exact: true }).click();
+		const source = dialog.getByLabel("Property source", { exact: true });
+		expect(await source.inputValue()).toBe("retiredPermit");
+		await source.getByRole("option", { name: "retiredPermit (unavailable)", exact: true }).waitFor({ state: "attached" });
+		const unavailable = dialog.getByRole("checkbox", { name: "status", exact: true });
+		expect(await unavailable.isChecked()).toBe(true);
+		await unavailable.focus();
+		await page.keyboard.press("Space");
+		expect(await unavailable.count()).toBe(1);
+		expect(await unavailable.isChecked()).toBe(false);
+		expect(await unavailable.evaluate((element) => document.activeElement === element)).toBe(true);
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isDisabled()).toBe(true);
+		await page.keyboard.press("Space");
+		expect(await unavailable.isChecked()).toBe(true);
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isEnabled()).toBe(true);
+		await unavailable.focus();
+		await page.keyboard.press("Space");
+		await source.selectOption("");
+		expect(await source.inputValue()).toBe("");
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isEnabled()).toBe(true);
+		expect(await source.getByRole("option", { name: "retiredPermit (unavailable)", exact: true }).count()).toBe(1);
+		await source.selectOption("retiredPermit");
+		expect(await unavailable.isChecked()).toBe(false);
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isDisabled()).toBe(true);
+		await unavailable.focus();
+		await page.keyboard.press("Space");
+		expect(await unavailable.isChecked()).toBe(true);
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isEnabled()).toBe(true);
+		await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+		await page.getByRole("button", { name: "Edit default", exact: true }).click();
+		await dialog.getByLabel("Panel 1 title", { exact: true }).fill("Discard me");
+		await page.keyboard.press("Escape");
+		await dialog.waitFor({ state: "detached" });
+		await page.getByRole("button", { name: "Edit default", exact: true }).and(page.locator(":focus")).waitFor();
+		expect(await page.getByLabel("Applied profile").textContent()).toBe("null");
+		await page.getByRole("button", { name: "Edit default", exact: true }).click();
+		expect(await dialog.getByLabel("Panel 1 title", { exact: true }).inputValue()).toBe("Checklist");
+		for (let index = 0; index < 3; index++) await dialog.getByRole("button", { name: "Remove panel 2", exact: true }).click();
+		expect(await dialog.getByRole("button", { name: "Remove panel 1", exact: true }).isDisabled()).toBe(true);
+		for (let index = 0; index < 4; index++) await dialog.getByRole("button", { name: "Remove requirement 1", exact: true }).click();
+		expect(await dialog.getByRole("button", { name: "Apply profile", exact: true }).isEnabled()).toBe(true);
+		const footer = await dialog.getByRole("button", { name: "Apply profile", exact: true }).boundingBox();
+		expect(footer && footer.x >= 0 && footer.x + footer.width <= 320 && footer.y + footer.height <= 600).toBe(true);
+		await dialog.getByRole("button", { name: "Apply profile", exact: true }).click();
+		const applied = JSON.parse(await page.getByLabel("Applied profile").textContent() ?? "null");
+		expect(applied.tabs).toEqual([{ id: "checklist", kind: "checklist", label: "Checklist" }]);
+		expect(applied.checklist).toEqual([]);
+	} finally {
+		await browser.close();
+		await server.stop(true);
+	}
+}, 240_000);

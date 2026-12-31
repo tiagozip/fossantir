@@ -1,0 +1,48 @@
+const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? "playwright-core");
+const assert = require("node:assert/strict");
+const { capToken } = require("./cap-token.cjs");
+const base = process.env.FOSSANTIR_URL ?? "http://localhost:7028";
+const pw = process.env.FOSSANTIR_ADMIN_PASSWORD ?? "";
+const shot = process.env.FOSSANTIR_SHOT;
+(async () => {
+  const browser = await chromium.launch();
+  const login = async (username, password) => {
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const r = await ctx.request.post(`${base}/login/password`, { data: { capToken: await capToken(base), username, password }, headers: { origin: base } });
+    assert.equal(r.status(), 200);
+    return ctx;
+  };
+  const admin = await login("admin", pw);
+  await admin.request.post(`${base}/fossantir/api/admin/users`, { data: { username: "bob", password: "Bob-pass-12345!", displayName: "Bob Builder", email: "bob@example.com" }, headers: { origin: base } });
+  const bob = await login("bob", "Bob-pass-12345!");
+  const rid = "ri.fusion.main.document.welcome";
+  const errors = [];
+  const received = [];
+  const open = async (ctx, key) => {
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`${key} ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error" && m.text().includes("Unrecognized")) errors.push(`${key} ${m.text()}`); });
+    page.on("websocket", (ws) => { if (ws.url().includes("/fusion/ws/")) ws.on("framereceived", (f) => received.push({ key, data: String(f.payload) })); });
+    await page.goto(`${base}/workspace/fusion/spreadsheet/${rid}/spreadsheet/sheet1`);
+    await page.locator("canvas").first().waitFor({ timeout: 60000 });
+    await page.waitForTimeout(3000);
+    return page;
+  };
+  const pa = await open(admin, "admin");
+  const pb = await open(bob, "bob");
+  const box = await pb.locator("canvas").first().boundingBox();
+  await pb.mouse.click(box.x + 250, box.y + 120);
+  await pa.waitForTimeout(2000);
+  const gossip = received.filter((f) => f.key === "admin" && f.data.includes("otherSelection")).map((f) => JSON.parse(f.data));
+  console.log("admin received selection gossip:", JSON.stringify(gossip.at(-1)));
+  assert.ok(gossip.some((g) => g.gossip.otherSelection.selection?.username === "Bob Builder"));
+  if (shot) await pa.screenshot({ path: shot });
+  await pb.close();
+  await pa.waitForTimeout(1500);
+  const cleared = received.filter((f) => f.key === "admin" && f.data.includes("otherSelection")).map((f) => JSON.parse(f.data)).at(-1);
+  console.log("after bob leaves:", JSON.stringify(cleared));
+  assert.equal(cleared.gossip.otherSelection.selection, undefined);
+  console.log("errors:", errors);
+  assert.equal(errors.length, 0);
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

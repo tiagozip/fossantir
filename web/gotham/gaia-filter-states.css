@@ -1,0 +1,12 @@
+html.bp6-dark body.bp6-dark .gx-fp-total.gx-fp-total-unavailable {
+	height: auto;
+	min-height: 26px;
+	padding-block: 4px;
+}
+
+@media (forced-colors: active) {
+	html.bp6-dark body.bp6-dark .gx-gaia .gx-fp .bp6-button.gx-fp-row[aria-pressed="true"] {
+		outline: 1px solid Highlight;
+		outline-offset: -2px;
+	}
+}

@@ -1,0 +1,39 @@
+.bp6-dialog.gx-track-task-dialog {
+	box-sizing: border-box;
+	max-width: calc(100vw - 16px);
+	max-height: calc(100vh - 64px);
+	overflow-y: auto;
+}
+
+@media (max-height: 400px) {
+	.bp6-dialog.gx-track-task-dialog {
+		max-height: calc(100vh - 16px);
+		margin: 8px 0;
+	}
+}
+
+.gx-track-task-dialog .bp6-dialog-body,
+.gx-track-task-dialog .bp6-dialog-body p {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.gx-track-task-dialog .bp6-dialog-footer-actions {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.gx-track-task-dialog .bp6-dialog-footer-actions .bp6-button {
+	margin-left: 0;
+}
+
+.gx-track-task-dialog .gx-track-task-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 12px 0 0;
+	color: #e76a6e;
+	font-size: 12px;
+	line-height: 16px;
+	overflow-wrap: anywhere;
+}

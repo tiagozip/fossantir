@@ -1,0 +1,3 @@
+# Unit test runner
+
+The runner is available under both `/ai-fde/api/unit-test-run` (operations inventory) and `/eddie/api/unit-test-run` (pipeline builder's fetched client). `POST /ai-fde/api/unit-test-run/request` accepts `{type:"pipelineUnitTest", pipelineUnitTest:{pipeline, tests, testData}}`. It validates the testable pipeline through Eddie's existing buildability checker, records the result as a job in the postgres KV store and responds with `{result:{type:"success",success:{jobId,result}}}`. `POST /unit-test-run/result` retrieves the job by `{jobId}`; `POST /unit-test-run/cancel` changes its state so subsequent result lookups return an error. Unknown job IDs return a not-found error. Jobs execute synchronously; no distributed worker is involved.

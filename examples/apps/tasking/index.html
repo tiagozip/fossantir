@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasking board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Tasking board</h1>
+<form id="create">
+<input name="title" placeholder="New task" required>
+<input name="assignee" placeholder="Assignee">
+<input name="linked_type" placeholder="Object type" value="airports">
+<input name="linked_key" placeholder="Object key">
+<input name="due_date" type="date">
+<button type="submit">Add task</button>
+</form>
+<p id="error" role="alert"></p>
+</header>
+<main id="board">
+<section data-status="todo"><h2>To do</h2><ul></ul></section>
+<section data-status="in_progress"><h2>In progress</h2><ul></ul></section>
+<section data-status="done"><h2>Done</h2><ul></ul></section>
+</main>
+<aside id="detail" hidden>
+<button type="button" id="close" aria-label="Close">Close</button>
+<h2 id="detail-title"></h2>
+<p id="detail-description"></p>
+<label>Status
+<select id="detail-status">
+<option value="todo">To do</option>
+<option value="in_progress">In progress</option>
+<option value="done">Done</option>
+</select>
+</label>
+<label>Assignee <input id="detail-assignee"></label>
+<button type="button" id="save">Save</button>
+<h3>Linked object</h3>
+<pre id="detail-linked"></pre>
+<h3>Comments</h3>
+<ul id="comments"></ul>
+<form id="comment">
+<input name="body" placeholder="Add a comment" required>
+<button type="submit">Comment</button>
+</form>
+<h3>Audit trail</h3>
+<ol id="audit"></ol>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

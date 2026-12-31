@@ -1,0 +1,5 @@
+# CDC streaming extracts
+
+`CdcStreamingExtractService` is served under `/magritte-coordinator/api`. `POST /cdc/extract` creates an extract, `GET|POST|DELETE /cdc/extract/{streamingExtractId}` reads, updates, or deletes it, `POST /cdc/extracts/cdc/get-bulk` resolves requested IDs, and `GET /cdc/extracts/source/{sourceId}` filters by source. Definitions are stored in the existing Magritte extract store and preserve the submitted `cdcStreamingExtractConfig` rather than substituting a fixed adapter.
+
+`server/test/cdc-streaming-extract.test.ts` verifies all six paths: create/read/update round trips, bulk lookup excluding absent IDs, source isolation, PostgreSQL persistence, deletion and invalid/missing-resource requests. Traces show PostgreSQL writes and shared `services/magritte-coordinator` memory reads. These endpoints manage definitions, not a continuously running external CDC connector. The client renderer reads `cdcStreamingExtractConfig.cdcStreamingSourceAdapter.type`; no CDC response capture is shipped. The operations inventory's unhandled status is stale: router dispatch reaches this service at `magritteCoordinatorApi`.

@@ -1,0 +1,13 @@
+# report service adapter
+
+`server/services/report.ts` serves `/foundry-report/api`. Its ReportServiceAdapter contract is embedded in the report app bundle (`efa58a03…`); no captured report response is available. Existing response envelopes are retained.
+
+The fifteen adapter operations covered by `server/test/report-service.test.ts` create regular and autosaved reports, edit report and widget descriptions, read creator presence, duplicate and update reports, replace state, inspect export eligibility, obtain current widget state and compare widget update status. Mutations persist the existing report map, including snapshots and revisions, in PostgreSQL `kv` namespace `report`, key `reports`. Loading restores widget aliases and Compass resources. Copies have independent state. Create accepts the client's `name`, `parentFolderId` and autosaved `contextRid` fields as well as the existing aliases.
+
+Widget refresh returns the server's stored state rather than overwriting it with a stale client snapshot. Status compares the submitted `widgetState` structurally to the stored widget, returning `CURRENT`, `OUTDATED_LOGIC` or `DELETED`. This models local widgets; remote plugin data refresh is not implemented. Export upgrade checks the existing `report:export` permission rather than granting every report unconditionally.
+
+`GET /service/v0/type` and `/version` read optional deployment metadata from PostgreSQL `report/service-info` (`{type, version}`), defaulting to `report` and `1.0.0`. Generated client IDs are distinct UUIDs registered in `report-clients` with their user and creation time. Tests assert stored identities and configuration changes as well as write/read and copy isolation.
+
+## report to dashboard migration
+
+`POST /ai-fde/api/report-to-dashboard/migrate-from-reports` (ReportToAnalysisDashboardService) is routed from the ai-fde service to the contour service. Given `{ reportRid, dashboard, contourWidgets, migrationStrategyDetails.createAnalysisFromReport { folderRid, analysisName, markings }, parameterOverrides, textCellMedia }` it checks read access to the report and write access to the folder, creates a Contour analysis in that folder (default view `DASHBOARD`, markings from the report resource plus requested ones), turns `parameterOverrides` into analysis parameters, clones each referenced contour ref so the new analysis owns independent paths, stores the dashboard with board cells pointing at the clones, and returns `{ analysisRid }`. A widget that names a ref outside its source analysis returns 404, and report media cells are rejected because no media copy path exists. Covered by `server/test/report-dashboard-migration.test.ts`.

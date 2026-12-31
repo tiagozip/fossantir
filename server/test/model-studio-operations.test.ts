@@ -1,0 +1,64 @@
+import { expect, test } from "bun:test";
+import { kvGet } from "../db";
+import { dispatch, loadServices } from "../router";
+import { settleTraining } from "../services/models";
+
+await loadServices();
+
+const call = async (path: string, method = "GET", payload?: unknown) => {
+	const url = new URL(`http://localhost/models/api${path}`);
+	const req = new Request(url, { method, body: payload === undefined ? undefined : JSON.stringify(payload) });
+	const response = await dispatch(req, url, url.pathname);
+	if (!response) throw new Error(`Unhandled ${method} ${path}`);
+	return { status: response.status, value: await response.json() };
+};
+
+test("ModelStudioService persists configurations, versions, branches, rebase and run history", async () => {
+	const trainers = (await call("/studio/trainers")).value;
+	expect(trainers.length).toBeGreaterThan(0);
+	const trainer = trainers[0];
+	expect((await call(`/studio/trainers/${trainer.id}`)).value.id).toBe(trainer.id);
+	expect((await call(`/studio/trainers/${trainer.id}/${trainer.version}`)).value.version).toBe(trainer.version);
+	expect((await call(`/studio/trainers/${trainer.id}/invalid`)).status).toBe(404);
+	const defaults = (await call("/studio/default-trainers")).value;
+	expect(defaults.TABULAR_REGRESSION).toBeTruthy();
+	const registered = (await call("/studio/registered-trainers", "POST", { name: "Test trainer" })).value;
+	expect((await call(`/studio/registered-trainers/${registered.rid}`)).value.name).toBe("Test trainer");
+	const trainerVersionPath = `/studio/registered-trainers/${registered.rid}/version`;
+	const firstTrainerVersion = await call(trainerVersionPath, "POST", { description: "First", workerConfig: { image: "local:v1" } });
+	const secondTrainerVersion = await call(trainerVersionPath, "POST", { description: "Second", workerConfig: { image: "local:v2" } });
+	expect(firstTrainerVersion.status).toBe(200);
+	expect(secondTrainerVersion.status).toBe(200);
+	expect(firstTrainerVersion.value.version).toBe(1);
+	expect(secondTrainerVersion.value.version).toBe(2);
+	const trainerMetadata = (await call(`/studio/registered-trainers/${registered.rid}`)).value;
+	expect(trainerMetadata.versions.map((version: { description: string }) => version.description)).toEqual(["First", "Second"]);
+	const persisted = await kvGet<{ registeredTrainers: Array<{ rid: string; versions: unknown[] }> }>("models", "studio");
+	expect(persisted?.registeredTrainers.find((trainer) => trainer.rid === registered.rid)?.versions).toEqual(trainerMetadata.versions);
+	const studio = (await call("/studio", "POST", { name: "Branch lab" })).value.modelStudio;
+	const config = (await call(`/studio/${studio.rid}/config`, "POST", { name: "Pipeline" })).value.config;
+	const base = `/studio/${studio.rid}/config/${config.rid}`;
+	expect((await call(base)).value.name).toBe("Pipeline");
+	const main = (await call(base, "POST", { trainerId: trainer.id, changelog: "first" })).value;
+	const branch = "ri.branch.main.branch.example";
+	const feature = (await call(`${base}?branch=${branch}`, "POST", { trainerId: trainer.id, changelog: "feature" })).value;
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/versions`)).value.configVersions).toHaveLength(2);
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/version/${main.version}`)).value.changelog).toBe("first");
+	expect((await call(`${base}/version/${feature.version}`)).value.changelog).toBe("feature");
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/branches`)).value.branches[0].globalBranch.rid).toBe(branch);
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/global-branch/${branch}/checks`)).value.allowed).toBe(true);
+	expect((await call(`${base}/global-branch/missing/checks`)).value.allowed).toBe(false);
+	const request = { sourceBranch: { global: { nonDefault: branch } }, targetBranch: { global: {} }, strategy: "KEEP_SOURCE" };
+	expect((await call(`${base}/rebase/status`, "POST", request)).value.needsRebase).toBe(false);
+	await call(base, "POST", { trainerId: trainer.id, changelog: "newer main" });
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/rebase/status`, "POST", request)).value.needsRebase).toBe(true);
+	expect((await call(`/studio/${studio.rid}/config/${config.rid}/rebase`, "POST", request)).status).toBe(200);
+	expect((await call(`${base}/rebase/status`, "POST", request)).value.needsRebase).toBe(false);
+	expect((await call(`${base}/versions`)).value.configVersions).toHaveLength(4);
+	const launch = (await call(`${base}/launch`, "POST", {})).value;
+	expect(launch.run.modelStudioConfigRid).toBe(config.rid);
+	await settleTraining();
+	const runs = (await call(`/studio/${studio.rid}/config/${config.rid}/version/${3}/runs`)).value.runs;
+	expect(runs.some((run: { rid: string }) => run.rid === launch.run.rid)).toBe(true);
+	expect((await call(`${base}/version/${main.version}/runs`)).value.runs).toHaveLength(0);
+});
